@@ -1,4 +1,4 @@
-# WebAL — System Architecture & Integration Design
+# FlowLens — System Architecture & Integration Design
 
 ## 1. Existing Umami Architecture (v3.5.0)
 - **Framework:** Next.js `16.4.5` (App Router + Turbopack), React `19.3.1`, TypeScript.
@@ -44,3 +44,11 @@
 - **Next.js Bridge:**
   - A lightweight API route (`POST /api/websites/[websiteId]/sessions/anomalies`) queries aggregated session features from PostgreSQL via Prisma, invokes `ml/anomaly_detector.py` via `child_process.execFile`, and returns the scored sessions to the UI.
   - No background daemon, message queue, or external ML microservice is required.
+
+## 3. Phase 1 Integration Points (Prepared Routes & Components)
+- **Website Navigation Hook (`src/components/hooks/useWebsiteNavItems.tsx`):** Exposes `User Journey`, `Master Graph`, `Anomaly Detection`, and `Settings` alongside existing Umami sections.
+- **Global Navigation (`src/app/(main)/SideNav.tsx`, `src/app/(main)/MobileNav.tsx`):** Displays FlowLens branding and links `Dashboard`, `Boards`, `Websites`, `Links`, `Pixels`, and `Settings`.
+- **Placeholder Routes:**
+  - `/websites/[websiteId]/user-journey` → hooks into `getSessionActivity` & `useSessionActivityQuery` for Phase 2 React Flow rendering.
+  - `/websites/[websiteId]/master-graph` → hooks into `website_event` transition aggregation for Phase 2 site-wide React Flow graph.
+  - `/websites/[websiteId]/anomalies` → hooks into `getWebsiteSessions` + CPU-only `ml/anomaly_detector.py` for Phase 3 Isolation Forest scoring.
