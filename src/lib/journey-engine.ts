@@ -2,7 +2,7 @@ import type { SessionActivity } from './types';
 
 export type NodeColorRole = 'entry' | 'page' | 'event' | 'repeated' | 'exit' | 'error';
 
-export interface JourneyNodeData {
+export interface JourneyNodeData extends Record<string, unknown> {
   step: number;
   label: string;
   urlPath: string;
