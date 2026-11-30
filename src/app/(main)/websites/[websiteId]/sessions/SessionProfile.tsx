@@ -15,11 +15,13 @@ import {
   useMessages,
   useMobile,
   useNavigation,
+  useSessionActivityQuery,
   useWebsiteSessionQuery,
 } from '@/components/hooks';
 import { X } from '@/components/icons';
 import { Avatar } from '@/components/common/Avatar';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
+import { JourneyGraphView } from '@/components/journey/JourneyGraphView';
 import { SessionActivity } from './SessionActivity';
 import { SessionDeleteButton } from './SessionDeleteButton';
 import { SessionData } from './SessionData';
@@ -39,6 +41,13 @@ export function SessionProfile({
   onClose?: () => void;
 }) {
   const { data, isLoading, error } = useWebsiteSessionQuery(websiteId, sessionId);
+  const activityQuery = useSessionActivityQuery(
+    websiteId,
+    sessionId,
+    data?.firstAt,
+    data?.lastAt,
+    data?.distinctId,
+  );
   const config = useConfig();
   const { t, labels } = useMessages();
   const { isMobile } = useMobile();
@@ -97,6 +106,7 @@ export function SessionProfile({
             <Tabs>
               <TabList>
                 <Tab id="activity">{t(labels.activity)}</Tab>
+                <Tab id="journey">{labels.journey ? t(labels.journey) : 'Journey'}</Tab>
                 <Tab id="properties">{t(labels.properties)}</Tab>
                 {showReplays && <Tab id="replays">{t(labels.replays)}</Tab>}
               </TabList>
@@ -107,6 +117,14 @@ export function SessionProfile({
                   startDate={data?.firstAt}
                   endDate={data?.lastAt}
                   distinctId={data?.distinctId}
+                />
+              </TabPanel>
+              <TabPanel id="journey">
+                <JourneyGraphView
+                  sessionActivity={(activityQuery?.data as any[]) || []}
+                  showStats={true}
+                  showPlayback={true}
+                  height={500}
                 />
               </TabPanel>
               <TabPanel id="properties">
