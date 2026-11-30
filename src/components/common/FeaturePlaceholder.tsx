@@ -71,7 +71,9 @@ export function FeaturePlaceholder({
               {primaryAction.label}
             </LinkButton>
           )}
-          {secondaryAction && <LinkButton href={secondaryAction.href}>{secondaryAction.label}</LinkButton>}
+          {secondaryAction && (
+            <LinkButton href={secondaryAction.href}>{secondaryAction.label}</LinkButton>
+          )}
         </Row>
       )}
     </Column>
