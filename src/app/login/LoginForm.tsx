@@ -7,6 +7,7 @@ import {
   Heading,
   Icon,
   PasswordField,
+  Text,
   TextField,
 } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
@@ -41,7 +42,10 @@ export function LoginForm() {
       <Icon size="lg">
         <Logo />
       </Icon>
-      <Heading>umami</Heading>
+      <Heading>FlowLens</Heading>
+      <Text color="muted" size="sm">
+        Privacy-first behavioral web analytics
+      </Text>
       <Form
         onSubmit={handleSubmit}
         error={getErrorMessage(error)}
