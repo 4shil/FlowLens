@@ -1,7 +1,7 @@
-# WebAL — Development Roadmap
+# FlowLens — Development Roadmap
 
 ## Phase 0: Foundation & Baseline Verification (Sep 4–7, 2026)
-- [x] Clone upstream Umami (`v3.5.0`) into `WebAL` on branch `phase-0`.
+- [x] Clone upstream Umami (`v3.5.0`) into `FlowLens` (`4shil/FlowLens`) on branch `phase-0`.
 - [x] Inspect repository architecture, Prisma schema, event collection, session queries, and UI components.
 - [x] Configure Windows local environment (Node.js, `pnpm 12.3.4`, PostgreSQL 16).
 - [x] Build and run stock Umami locally; verify login, website registration, and `/api/send` event collection.

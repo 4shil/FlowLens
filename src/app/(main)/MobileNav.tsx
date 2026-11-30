@@ -3,7 +3,14 @@ import { WebsiteNav } from '@/app/(main)/websites/[websiteId]/WebsiteNav';
 import { IconLabel } from '@/components/common/IconLabel';
 import Link from '@/components/common/Link';
 import { useMessages, useNavigation } from '@/components/hooks';
-import { Globe, Grid2x2, LayoutDashboard, LinkIcon, PanelsLeftBottom } from '@/components/icons';
+import {
+  Globe,
+  Grid2x2,
+  LayoutDashboard,
+  LinkIcon,
+  PanelsLeftBottom,
+  Settings,
+} from '@/components/icons';
 import { MobileMenuButton } from '@/components/input/MobileMenuButton';
 import { UserButton } from '@/components/input/UserButton';
 import { Logo } from '@/components/svg';
@@ -52,6 +59,12 @@ export function MobileNav() {
       path: '/pixels',
       icon: <Grid2x2 />,
     },
+    {
+      id: 'settings',
+      label: t(labels.settings),
+      path: '/settings',
+      icon: <Settings />,
+    },
   ];
 
   return (
@@ -82,7 +95,7 @@ export function MobileNav() {
       </MobileMenuButton>
       <Row alignItems="center" justifyContent="center" flexGrow={1}>
         <IconLabel icon={<Logo />} style={{ width: 'auto' }}>
-          <Text weight="bold">umami</Text>
+          <Text weight="bold">FlowLens</Text>
         </IconLabel>
       </Row>
     </Grid>

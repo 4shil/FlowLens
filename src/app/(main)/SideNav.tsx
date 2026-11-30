@@ -23,6 +23,7 @@ import {
   LinkIcon,
   PanelLeft,
   PanelsLeftBottom,
+  Settings,
 } from '@/components/icons';
 import { UserButton } from '@/components/input/UserButton';
 import { Logo } from '@/components/svg';
@@ -67,6 +68,12 @@ export function SideNav(props: any) {
       path: '/pixels',
       icon: <Grid2x2 />,
     },
+    {
+      id: 'settings',
+      label: t(labels.settings),
+      path: '/settings',
+      icon: <Settings />,
+    },
   ];
 
   return (
@@ -99,7 +106,7 @@ export function SideNav(props: any) {
         >
           {!isCollapsed && (
             <IconLabel icon={<Logo />}>
-              <Text weight="bold">umami</Text>
+              <Text weight="bold">FlowLens</Text>
             </IconLabel>
           )}
           <PanelButton />
@@ -170,6 +177,7 @@ const PanelButton = (props: ButtonProps) => {
   const [isCollapsed, setIsCollapsed] = useGlobalState('sidenav-collapsed', false);
   return (
     <Button
+      aria-label="Toggle navigation"
       onPress={() => setIsCollapsed(!isCollapsed)}
       variant="zero"
       {...props}

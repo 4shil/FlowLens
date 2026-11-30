@@ -1,7 +1,7 @@
-# WebAL — Product Requirements Document (PRD)
+# FlowLens — Product Requirements Document (PRD)
 
 ## 1. Overview
-**WebAL** is a simplified BCA final-year project built on top of **Umami** (`v3.5.0`, MIT License), an open-source, privacy-first web analytics platform. WebAL preserves Umami's core analytics, authentication, and cookie-less event collection while extending it with visual user journey graphs, CPU-only ML session anomaly detection, and automated behavioral insights.
+**FlowLens** is a simplified BCA final-year project built on top of **Umami** (`v3.5.0`, MIT License), an open-source, privacy-first web analytics platform. FlowLens preserves Umami's core analytics, authentication, and cookie-less event collection while extending it with visual user journey graphs, CPU-only ML session anomaly detection, and automated behavioral insights.
 
 ## 2. Problem Statement
 Standard web analytics dashboards show aggregate pageview counts and tabular session logs, making it difficult to:
