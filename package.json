@@ -88,6 +88,7 @@
     "@umami/api-client": "workspace:*",
     "@umami/mcp": "workspace:*",
     "@umami/react-zen": "^0.255.0",
+    "@xyflow/react": "^13.0.3",
     "bcryptjs": "^3.0.2",
     "chalk": "^6.0.1",
     "chart.js": "^4.5.1",
