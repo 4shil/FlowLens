@@ -1,4 +1,4 @@
-# FlowLens — System Architecture & Integration Design
+# WebAL — System Architecture & Integration Design
 
 ## 1. Existing Umami Architecture (v3.5.0)
 - **Framework:** Next.js `16.4.5` (App Router + Turbopack), React `19.3.1`, TypeScript.

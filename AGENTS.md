@@ -1,4 +1,4 @@
-# AGENTS.md — FlowLens Engineering Guidelines
+# AGENTS.md — WebAL Engineering Guidelines
 
 ## 1. Environment & Tooling (Windows 11 Native)
 - **OS & Shell:** Windows 11 with PowerShell. Avoid WSL-only or Linux-only shell commands.
