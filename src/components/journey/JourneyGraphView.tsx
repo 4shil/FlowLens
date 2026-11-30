@@ -29,7 +29,11 @@ import styles from './JourneyGraph.module.css';
 import { JourneyNode } from './JourneyNode';
 import { JourneyStatsCard } from './JourneyStatsCard';
 import { NodeDetailPanel } from './NodeDetailPanel';
-import { useJourneyPlayback } from './useJourneyPlayback';
+import {
+  type JourneyPlaybackState,
+  type PlaybackSpeed,
+  useJourneyPlayback,
+} from './useJourneyPlayback';
 
 const nodeTypes = {
   journeyNode: JourneyNode,
@@ -65,24 +69,24 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
 
   // Playback hook
   const {
-    currentStep,
+    currentStepIndex,
     isPlaying,
     speed,
     play,
     pause,
-    reset,
-    stepForward,
-    stepBackward,
-    seekTo,
+    restart,
+    nextStep,
+    prevStep,
+    seekToStep,
     setSpeed,
-  } = useJourneyPlayback(totalSteps, { initialSpeed: 1, stepIntervalMs: 1200 });
+  } = useJourneyPlayback({ totalSteps, baseIntervalMs: 1200 });
 
   // Map nodes with playback highlighting and selection
   const displayNodes: Node[] = useMemo(() => {
     return rawNodes.map((n, index) => {
-      const isCurrent = currentStep !== null && index === currentStep;
-      const isPast = currentStep !== null && index < currentStep;
-      const isFuture = currentStep !== null && index > currentStep;
+      const isCurrent = index === currentStepIndex;
+      const isPast = index < currentStepIndex;
+      const isFuture = index > currentStepIndex;
 
       return {
         ...n,
@@ -94,14 +98,13 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
         },
       };
     });
-  }, [rawNodes, currentStep, selectedNodeData]);
+  }, [rawNodes, currentStepIndex, selectedNodeData]);
 
   // Map edges with playback highlighting
   const displayEdges: Edge[] = useMemo(() => {
     return rawEdges.map((e, index) => {
-      // The edge from step i to step i+1 connects index to index + 1
-      const isEdgeActive = currentStep !== null && index < currentStep;
-      const isCurrentTransition = currentStep !== null && index === currentStep - 1;
+      const isEdgeActive = index < currentStepIndex;
+      const isCurrentTransition = index === currentStepIndex - 1;
 
       return {
         ...e,
@@ -109,12 +112,12 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
         style: {
           stroke: isEdgeActive ? '#38bdf8' : '#475569',
           strokeWidth: isEdgeActive ? 2.5 : 1.5,
-          opacity: currentStep !== null && index >= currentStep ? 0.25 : 0.85,
+          opacity: index >= currentStepIndex ? 0.25 : 0.85,
           transition: 'all 0.25s ease',
         },
       };
     });
-  }, [rawEdges, currentStep]);
+  }, [rawEdges, currentStepIndex]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState(displayNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(displayEdges);
@@ -229,7 +232,7 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
             <button
               type="button"
               className={styles.closeButton}
-              onClick={reset}
+              onClick={restart}
               title="Restart journey"
               aria-label="Restart journey"
             >
@@ -239,8 +242,8 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
             <button
               type="button"
               className={styles.closeButton}
-              onClick={stepBackward}
-              disabled={currentStep === null || currentStep === 0}
+              onClick={prevStep}
+              disabled={currentStepIndex <= 0}
               title="Previous step"
               aria-label="Previous step"
             >
@@ -266,8 +269,8 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
             <button
               type="button"
               className={styles.closeButton}
-              onClick={stepForward}
-              disabled={currentStep !== null && currentStep >= totalSteps - 1}
+              onClick={nextStep}
+              disabled={currentStepIndex >= totalSteps - 1}
               title="Next step"
               aria-label="Next step"
             >
@@ -278,19 +281,19 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
               type="range"
               min={0}
               max={totalSteps - 1}
-              value={currentStep ?? 0}
-              onChange={e => seekTo(Number(e.target.value))}
+              value={currentStepIndex}
+              onChange={e => seekToStep(Number(e.target.value))}
               className={styles.scrubberTrack}
               aria-label="Playback timeline scrubber"
             />
 
             <span style={{ fontSize: '11px', color: 'var(--zen-fg)', minWidth: '45px', textAlign: 'center' }}>
-              {currentStep === null ? 'All' : `${currentStep + 1} / ${totalSteps}`}
+              {`${currentStepIndex + 1} / ${totalSteps}`}
             </span>
 
             <select
               value={speed}
-              onChange={e => setSpeed(Number(e.target.value))}
+              onChange={e => setSpeed(Number(e.target.value) as PlaybackSpeed)}
               className={styles.speedSelect}
               aria-label="Playback speed"
             >
