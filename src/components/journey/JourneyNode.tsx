@@ -1,6 +1,6 @@
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
-import React from 'react';
-import { Eye, FileText, Repeat, Zap } from '@/components/icons';
+import type React from 'react';
+import { Eye, Repeat, Zap } from '@/components/icons';
 import type { JourneyNodeData } from '@/lib/journey-engine';
 import styles from './JourneyGraph.module.css';
 
@@ -17,7 +17,6 @@ export const JourneyNode: React.FC<JourneyNodeComponentProps> = ({ data, selecte
     durationText,
     isEntry,
     isExit,
-    isRepeated,
     isLoop,
   } = data;
 
@@ -76,7 +75,9 @@ export const JourneyNode: React.FC<JourneyNodeComponentProps> = ({ data, selecte
       </div>
 
       <div className={styles.nodeFooter}>
-        <span className={styles.durationBadge}>{isExit ? 'Session End' : `Δt: ${durationText}`}</span>
+        <span className={styles.durationBadge}>
+          {isExit ? 'Session End' : `Δt: ${durationText}`}
+        </span>
         {isLoop && (
           <span className={styles.loopBadge} title="Navigation cycle / loop detected">
             <Repeat size={11} />

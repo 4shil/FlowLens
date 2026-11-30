@@ -133,7 +133,8 @@ export function useJourneyPlayback({
     };
   }, [isPlaying, speed, safeTotal, baseIntervalMs, clearTimer, onStepChange]);
 
-  const progressPercent = safeTotal > 1 ? Math.round((currentStepIndex / (safeTotal - 1)) * 100) : 100;
+  const progressPercent =
+    safeTotal > 1 ? Math.round((currentStepIndex / (safeTotal - 1)) * 100) : 100;
   const activeNodeId = safeTotal > 0 ? `step-${currentStepIndex + 1}` : null;
   const activeEdgeId =
     currentStepIndex > 0 ? `e-step-${currentStepIndex}-step-${currentStepIndex + 1}` : null;

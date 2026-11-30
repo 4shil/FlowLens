@@ -10,15 +10,9 @@ import {
   useNodesState,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Pause,
-  Play,
-  Repeat,
-  RotateCcw,
-  SkipBack,
-  SkipForward,
-} from '@/components/icons';
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pause, Play, RotateCcw, SkipBack, SkipForward } from '@/components/icons';
 import {
   type JourneyGraphResult,
   type JourneyNodeData,
@@ -29,11 +23,7 @@ import styles from './JourneyGraph.module.css';
 import { JourneyNode } from './JourneyNode';
 import { JourneyStatsCard } from './JourneyStatsCard';
 import { NodeDetailPanel } from './NodeDetailPanel';
-import {
-  type JourneyPlaybackState,
-  type PlaybackSpeed,
-  useJourneyPlayback,
-} from './useJourneyPlayback';
+import { type PlaybackSpeed, useJourneyPlayback } from './useJourneyPlayback';
 
 const nodeTypes = {
   journeyNode: JourneyNode,
@@ -85,7 +75,6 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
   const displayNodes: Node[] = useMemo(() => {
     return rawNodes.map((n, index) => {
       const isCurrent = index === currentStepIndex;
-      const isPast = index < currentStepIndex;
       const isFuture = index > currentStepIndex;
 
       return {
@@ -220,15 +209,16 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
 
         {/* Floating Node Details Panel */}
         {selectedNodeData && (
-          <NodeDetailPanel
-            nodeData={selectedNodeData}
-            onClose={() => setSelectedNodeData(null)}
-          />
+          <NodeDetailPanel nodeData={selectedNodeData} onClose={() => setSelectedNodeData(null)} />
         )}
 
         {/* Floating Playback Bar */}
         {showPlayback && totalSteps > 1 && (
-          <div className={styles.playbackBar} data-test="journey-playback-bar" data-testid="journey-playback-bar">
+          <div
+            className={styles.playbackBar}
+            data-test="journey-playback-bar"
+            data-testid="journey-playback-bar"
+          >
             <button
               type="button"
               className={styles.closeButton}
@@ -287,7 +277,14 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
               aria-label="Playback timeline scrubber"
             />
 
-            <span style={{ fontSize: '11px', color: 'var(--zen-fg)', minWidth: '45px', textAlign: 'center' }}>
+            <span
+              style={{
+                fontSize: '11px',
+                color: 'var(--zen-fg)',
+                minWidth: '45px',
+                textAlign: 'center',
+              }}
+            >
               {`${currentStepIndex + 1} / ${totalSteps}`}
             </span>
 

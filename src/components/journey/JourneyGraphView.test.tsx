@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { SessionActivity } from '@/lib/types';
 import { JourneyGraphView } from './JourneyGraphView';
 
@@ -60,7 +59,9 @@ describe('JourneyGraphView', () => {
       },
     ];
 
-    render(<JourneyGraphView sessionActivity={mockActivity} showStats={true} showPlayback={true} />);
+    render(
+      <JourneyGraphView sessionActivity={mockActivity} showStats={true} showPlayback={true} />,
+    );
 
     expect(screen.getByTestId('journey-graph-canvas')).toBeInTheDocument();
     expect(screen.getByTestId('journey-playback-bar')).toBeInTheDocument();

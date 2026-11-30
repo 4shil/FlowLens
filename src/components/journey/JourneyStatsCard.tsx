@@ -1,16 +1,5 @@
-import React from 'react';
-import {
-  Activity,
-  ArrowRight,
-  Clock,
-  Eye,
-  FileText,
-  Flag,
-  LogIn,
-  Repeat,
-  Timer,
-  Zap,
-} from '@/components/icons';
+import type React from 'react';
+import { Activity, Clock, Eye, FileText, Flag, LogIn, Repeat, Timer } from '@/components/icons';
 import type { JourneySessionStats } from '@/lib/journey-engine';
 import styles from './JourneyStatsCard.module.css';
 
@@ -35,13 +24,20 @@ export const JourneyStatsCard: React.FC<JourneyStatsCardProps> = ({ stats, class
   } = stats;
 
   return (
-    <div className={`${styles.statsContainer} ${className || ''}`} data-test="journey-stats-card" data-testid="journey-stats-card">
+    <div
+      className={`${styles.statsContainer} ${className || ''}`}
+      data-test="journey-stats-card"
+      data-testid="journey-stats-card"
+    >
       <div className={styles.header}>
         <div className={styles.title}>
           <Activity size={16} color="#38bdf8" />
           <span>Session Journey Metrics</span>
         </div>
-        <div className={styles.pillBadge} style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8' }}>
+        <div
+          className={styles.pillBadge}
+          style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8' }}
+        >
           {totalEvents} {totalEvents === 1 ? 'Step' : 'Steps'}
         </div>
       </div>
@@ -108,7 +104,11 @@ export const JourneyStatsCard: React.FC<JourneyStatsCardProps> = ({ stats, class
           </span>
           <span
             className={styles.detailVal}
-            title={mostRevisitedPage ? `${mostRevisitedPage.path} (${mostRevisitedPage.count} visits)` : 'None'}
+            title={
+              mostRevisitedPage
+                ? `${mostRevisitedPage.path} (${mostRevisitedPage.count} visits)`
+                : 'None'
+            }
           >
             {mostRevisitedPage ? `${mostRevisitedPage.path} (${mostRevisitedPage.count}x)` : '—'}
           </span>

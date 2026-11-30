@@ -1,17 +1,6 @@
-import React, { useMemo } from 'react';
-import {
-  Calendar,
-  Clock,
-  ExternalLink,
-  Eye,
-  FileText,
-  Globe,
-  Key,
-  Repeat,
-  Shield,
-  X,
-  Zap,
-} from '@/components/icons';
+import type React from 'react';
+import { useMemo } from 'react';
+import { Calendar, Clock, Eye, FileText, Globe, Repeat, Shield, X, Zap } from '@/components/icons';
 import type { JourneyNodeData } from '@/lib/journey-engine';
 import styles from './NodeDetailPanel.module.css';
 
@@ -21,14 +10,34 @@ export interface NodeDetailPanelProps {
 }
 
 export const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ nodeData, onClose }) => {
+  const urlQuery = nodeData?.urlQuery;
+
+  // Parse query params safely
+  const queryParams = useMemo(() => {
+    if (!urlQuery) return [];
+    try {
+      const clean = urlQuery.startsWith('?') ? urlQuery.slice(1) : urlQuery;
+      const params = new URLSearchParams(clean);
+      const items: Array<{ key: string; value: string; isRedacted: boolean }> = [];
+      params.forEach((value, key) => {
+        items.push({
+          key,
+          value,
+          isRedacted: value === '[REDACTED]',
+        });
+      });
+      return items;
+    } catch {
+      return [];
+    }
+  }, [urlQuery]);
+
   if (!nodeData) return null;
 
   const {
     step,
     label,
     urlPath,
-    urlQuery,
-    fullPath,
     eventName,
     eventType,
     colorRole,
@@ -56,26 +65,6 @@ export const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ nodeData, onCl
             : colorRole === 'event'
               ? 'Custom Event'
               : 'Page View';
-
-  // Parse query params safely
-  const queryParams = useMemo(() => {
-    if (!urlQuery) return [];
-    try {
-      const clean = urlQuery.startsWith('?') ? urlQuery.slice(1) : urlQuery;
-      const params = new URLSearchParams(clean);
-      const items: Array<{ key: string; value: string; isRedacted: boolean }> = [];
-      params.forEach((value, key) => {
-        items.push({
-          key,
-          value,
-          isRedacted: value === '[REDACTED]',
-        });
-      });
-      return items;
-    } catch {
-      return [];
-    }
-  }, [urlQuery]);
 
   return (
     <div className={styles.panel} data-test="node-detail-panel" data-testid="node-detail-panel">
@@ -162,7 +151,14 @@ export const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ nodeData, onCl
           </span>
           <div className={styles.fieldValue}>
             {formattedTime}
-            <span style={{ fontSize: '10px', color: 'var(--zen-fg-muted)', display: 'block', marginTop: '2px' }}>
+            <span
+              style={{
+                fontSize: '10px',
+                color: 'var(--zen-fg-muted)',
+                display: 'block',
+                marginTop: '2px',
+              }}
+            >
               {createdAt}
             </span>
           </div>

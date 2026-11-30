@@ -127,7 +127,7 @@ export function sanitizeQueryString(queryString?: string | null): string {
  * Normalizes a URL path (cleans slashes and strips trailing slash except for root).
  */
 export function normalizeUrlPath(path?: string | null): string {
-  if (!path || !path.trim()) {
+  if (!path?.trim()) {
     return '/';
   }
   let clean = path.trim();
@@ -192,8 +192,14 @@ export function getNodeColorHex(role: NodeColorRole): string {
  */
 export function calculateNodeLayout(
   index: number,
-  totalNodes: number,
-  options?: { nodeWidth?: number; nodeHeight?: number; xGap?: number; yGap?: number; rowCapacity?: number },
+  _totalNodes: number,
+  options?: {
+    nodeWidth?: number;
+    nodeHeight?: number;
+    xGap?: number;
+    yGap?: number;
+    rowCapacity?: number;
+  },
 ): { x: number; y: number } {
   const nodeWidth = options?.nodeWidth ?? 220;
   const nodeHeight = options?.nodeHeight ?? 90;
@@ -435,7 +441,8 @@ export function reconstructSessionJourney(
   // Calculate statistics
   const firstTime = new Date(deduplicated[0].createdAt).getTime();
   const lastTime = new Date(deduplicated[eventCountTotal - 1].createdAt).getTime();
-  const totalObservedDurationMs = !Number.isNaN(firstTime) && !Number.isNaN(lastTime) ? Math.max(0, lastTime - firstTime) : 0;
+  const totalObservedDurationMs =
+    !Number.isNaN(firstTime) && !Number.isNaN(lastTime) ? Math.max(0, lastTime - firstTime) : 0;
 
   let mostRevisitedPage: { path: string; count: number } | null = null;
   pageFrequency.forEach((count, key) => {

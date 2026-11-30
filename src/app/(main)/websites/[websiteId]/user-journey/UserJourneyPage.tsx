@@ -1,6 +1,6 @@
 'use client';
 import { Column, Loading } from '@umami/react-zen';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { WebsiteControls } from '@/app/(main)/websites/[websiteId]/WebsiteControls';
 import { Avatar } from '@/components/common/Avatar';
 import { DateDistance } from '@/components/common/DateDistance';
@@ -13,15 +13,7 @@ import {
   useSessionActivityQuery,
   useWebsiteSessionsQuery,
 } from '@/components/hooks';
-import {
-  Activity,
-  ExternalLink,
-  Eye,
-  RefreshCw,
-  Route,
-  Search,
-  Zap,
-} from '@/components/icons';
+import { ExternalLink, Eye, RefreshCw, Route, Search, Zap } from '@/components/icons';
 import { JourneyGraphView } from '@/components/journey/JourneyGraphView';
 import styles from './UserJourneyPage.module.css';
 
@@ -53,7 +45,8 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
   }, [rawSessions, searchTerm]);
 
   // If no session selected yet but we have sessions, pick the first one automatically
-  const activeSessionId = selectedSessionId || (filteredSessions.length > 0 ? filteredSessions[0].id : '');
+  const activeSessionId =
+    selectedSessionId || (filteredSessions.length > 0 ? filteredSessions[0].id : '');
 
   // Select session handler
   const handleSelectSession = (id: string) => {
@@ -101,7 +94,14 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
           {/* Sessions List */}
           <div className={styles.sessionList}>
             {filteredSessions.length === 0 && !sessionsQuery.isLoading && (
-              <div style={{ textAlign: 'center', color: 'var(--zen-fg-muted)', fontSize: '12px', marginTop: '30px' }}>
+              <div
+                style={{
+                  textAlign: 'center',
+                  color: 'var(--zen-fg-muted)',
+                  fontSize: '12px',
+                  marginTop: '30px',
+                }}
+              >
                 No sessions found for selected date range.
               </div>
             )}
@@ -198,7 +198,10 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
                     title="Refresh session activity"
                     aria-label="Refresh session activity"
                   >
-                    <RefreshCw size={12} className={activityQuery.isFetching ? 'animate-spin' : ''} />
+                    <RefreshCw
+                      size={12}
+                      className={activityQuery.isFetching ? 'animate-spin' : ''}
+                    />
                     <span>Refresh</span>
                   </button>
 
@@ -238,7 +241,11 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
                   <Loading />
                 </div>
               ) : (
-                <JourneyGraphView sessionActivity={activities} showStats={true} showPlayback={true} />
+                <JourneyGraphView
+                  sessionActivity={activities}
+                  showStats={true}
+                  showPlayback={true}
+                />
               )}
             </>
           ) : (
