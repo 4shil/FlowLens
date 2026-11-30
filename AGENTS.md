@@ -14,5 +14,9 @@
 
 ## 3. Execution & Verification Rules
 - **Single Primary Agent:** Execute work directly in the primary agent without spawning subagents.
-- **Local Git Only:** Use clean, atomic local commits per phase. Do not push to remotes or create PRs unless explicitly instructed.
+- **Git & PR Workflow (Phase 1+):**
+  - Use one branch and one merge-commit PR per phase (`--merge`, never squash).
+  - Use granular, meaningful Conventional Commits (`feat(...)`, `fix(...)`, `test(...)`, `docs(...)`, `perf(...)`, etc.) with actual author and committer timestamps.
+  - Never manufacture changes or empty commits to meet daily commit targets; report actual daily commit counts and any shortfall.
+  - Never bypass branch protection, failed checks, or unresolved merge conflicts; never push to upstream `umami-software/umami.git`.
 - **Honest Reporting:** Never fabricate test results, build outputs, or runtime checks. Report exact commands and observed outcomes.
