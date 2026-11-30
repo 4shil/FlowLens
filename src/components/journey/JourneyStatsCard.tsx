@@ -35,7 +35,7 @@ export const JourneyStatsCard: React.FC<JourneyStatsCardProps> = ({ stats, class
   } = stats;
 
   return (
-    <div className={`${styles.statsContainer} ${className || ''}`} data-testid="journey-stats-card">
+    <div className={`${styles.statsContainer} ${className || ''}`} data-test="journey-stats-card" data-testid="journey-stats-card">
       <div className={styles.header}>
         <div className={styles.title}>
           <Activity size={16} color="#38bdf8" />

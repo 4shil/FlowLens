@@ -78,7 +78,7 @@ export const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ nodeData, onCl
   }, [urlQuery]);
 
   return (
-    <div className={styles.panel} data-testid="node-detail-panel">
+    <div className={styles.panel} data-test="node-detail-panel" data-testid="node-detail-panel">
       <div className={styles.panelHeader}>
         <div className={styles.titleArea}>
           <span className={styles.stepBadge}>Step #{step}</span>
