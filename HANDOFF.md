@@ -10,6 +10,6 @@
 1. **Phases 0–5 (`v1.0.0`):** Core Umami analytics, FlowLens branding, User Journey Graph + playback, Master Graph + insights, CPU-only Isolation Forest Anomaly Detection, e-commerce demo + 210 automated sessions, benchmarks, and academic docs.
 2. **Phase 6.1 (PR #6):** Premium SaaS light/dark design tokens (`src/app/global.css`), upgraded shell & navigation (`App.tsx`, `SideNav.tsx`, `TopNav.tsx`, `MobileNav.tsx`, `WebsiteNav.tsx`), skeleton loading, empty/error states, and accessibility (`fl-skip-link`, `:focus-visible`, `prefers-reduced-motion`).
 
-## Next Step (Phase 6.4)
-1. Create branch `phase/06-4-customization` from `main`.
-2. Enable adding/removing/dragging/resizing widgets, renaming/duplicating dashboards, resetting layouts, JSON import/export, and per-user/per-website layout persistence.
+## Next Step (Phase 6.5)
+1. Create branch `phase/06-5-release` from `main`.
+2. Run final full validation (lint, type-check, Vitest, Python ML tests, production build, desktop/mobile Playwright checks), write `PHASE_6_5_REPORT.md`, and merge final PR.
