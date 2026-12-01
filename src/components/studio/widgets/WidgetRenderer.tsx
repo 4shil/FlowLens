@@ -3,10 +3,13 @@
 import type { WidgetInstance } from '@/lib/studio/types';
 import type { WidgetCardProps } from '../WidgetCard';
 import { BreakdownWidget } from './BreakdownWidget';
+import { CompactKpiStripWidget } from './CompactKpiStripWidget';
 import { IntelligenceWidgets } from './IntelligenceWidgets';
 import { KpiWidget } from './KpiWidget';
 import { SessionsAndFeedWidget } from './SessionsAndFeedWidget';
 import { TimeSeriesWidget } from './TimeSeriesWidget';
+import { UserFlowSankeyWidget } from './UserFlowSankeyWidget';
+import { WorldMapWidget } from './WorldMapWidget';
 
 export function WidgetRenderer({
   websiteId,
@@ -18,6 +21,12 @@ export function WidgetRenderer({
   cardProps?: Partial<WidgetCardProps>;
 }) {
   switch (widget.type) {
+    case 'compact_kpi_strip':
+      return <CompactKpiStripWidget websiteId={websiteId} widget={widget} cardProps={cardProps} />;
+    case 'world_map':
+      return <WorldMapWidget websiteId={websiteId} widget={widget} cardProps={cardProps} />;
+    case 'user_flow_sankey':
+      return <UserFlowSankeyWidget websiteId={websiteId} widget={widget} cardProps={cardProps} />;
     case 'kpi_card':
       return <KpiWidget websiteId={websiteId} widget={widget} cardProps={cardProps} />;
     case 'line_chart':

@@ -1,5 +1,8 @@
 export type WidgetType =
+  | 'compact_kpi_strip'
   | 'kpi_card'
+  | 'world_map'
+  | 'user_flow_sankey'
   | 'line_chart'
   | 'area_chart'
   | 'bar_chart'
@@ -56,6 +59,15 @@ export interface DashboardTemplate {
   title: string;
   description: string;
   badge?: string;
+  previewPattern?:
+    | 'overview'
+    | 'flow'
+    | 'visitors'
+    | 'behavior'
+    | 'audience'
+    | 'ml'
+    | 'live'
+    | 'blank';
   widgets: WidgetInstance[];
 }
 
