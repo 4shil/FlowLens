@@ -7,7 +7,10 @@
  * and /api/send ingestion pipeline into PostgreSQL.
  */
 
-import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('@playwright/test');
 
 const BASE_URL = process.env.FLOWLENS_URL || 'http://127.0.0.1:3000';
 const ADMIN_USERNAME = process.env.FLOWLENS_ADMIN_USER || 'admin';
