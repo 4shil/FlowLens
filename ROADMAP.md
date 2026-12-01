@@ -39,7 +39,8 @@
 - [x] Add `SessionAnomaly` schema, Node-to-Python bridge, secured `/anomalies` API endpoints, Anomaly Detection dashboard, and User Journey / Master Graph anomaly integrations.
 - [x] Verify Python tests, Vitest suites, production build, and live PostgreSQL + Playwright flow; merge PR #4 into `main`.
 
-## Phase 5: Automated Behavioral Insights & Final Evaluation (Oct 8–13, 2026)
-- [ ] Generate deterministic behavioral insights combining navigation graphs and Isolation Forest anomaly summaries.
-- [ ] Display insights summary card in Overview / Journeys UI.
-- [ ] Complete full academic project documentation, test evaluation report, and final polish.
+## Phase 5: Final Stabilization, Real-World Validation & Release (Oct 8–13, 2026)
+- [x] Harden ML reliability with preliminary-model warnings (`< 50` sessions), sample-size sweep (`15–200`), and independent scenario evaluation.
+- [x] Build e-commerce demonstration storefront (`public/demo-store/index.html`) and generate 210 automated test-browser sessions through `/script.js`.
+- [x] Optimize Node metadata status lookup, verify desktop + mobile UI, audit security/RBAC, and measure latency benchmarks.
+- [x] Complete academic & deployment documentation (`README.md`, `INSTALLATION.md`, `DEMO_GUIDE.md`, `USER_GUIDE.md`, `ARCHITECTURE.md`, `EVALUATION.md`, `LIMITATIONS.md`, `PHASE_5_REPORT.md`), merge PR #5, and tag `v1.0.0`.

@@ -5,4 +5,4 @@
 - **Phase 2 (Interactive User Journey Mapping):** Completed on `phase/02-user-journeys`, merged into `main` via PR #2 (`c704350b3`), and verified end-to-end with 23 passing tests and live runtime smoke validation.
 - **Phase 3 (Aggregated Website Navigation Graph / Master Graph):** Completed on `phase/03-master-graph`, merged into `main` via PR #3 (`23e30f2ab`), and verified with unit/API/UI tests, production build, and live Chromium Playwright validation.
 - **Phase 4 (CPU-Only ML Session Anomaly Detection):** Completed on `phase/04-machine-learning`, merged into `main` via PR #4 (`3e94f857a`), and verified with 9/9 Python tests, 14/14 Phase 4 Vitest tests, production build, and live PostgreSQL + Playwright validation.
-- **Phase 5 (Automated Behavioral Insights & Final Polish):** Ready to start.
+- **Phase 5 (Final Stabilization & Release `v1.0.0`):** Completed on `phase/05-testing-release`, merged into `main` via PR #5 (`47b7d5b03`), tagged `v1.0.0`, and verified end-to-end with 210 live automated test-browser sessions.
