@@ -2146,6 +2146,53 @@ export const operations = {
     ],
     hasBody: false,
   },
+  getWebsiteMasterGraph: {
+    operationId: 'getWebsiteMasterGraph',
+    method: 'get',
+    path: '/api/websites/{websiteId}/journeys/master-graph',
+    pathParams: ['websiteId'],
+    queryParams: [
+      'path',
+      'referrer',
+      'title',
+      'query',
+      'os',
+      'browser',
+      'device',
+      'country',
+      'region',
+      'city',
+      'tag',
+      'hostname',
+      'distinctId',
+      'language',
+      'event',
+      'utmSource',
+      'utmMedium',
+      'utmCampaign',
+      'utmContent',
+      'utmTerm',
+      'segment',
+      'cohort',
+      'eventType',
+      'excludeBounce',
+      'match',
+      'startAt',
+      'endAt',
+      'timezone',
+      'unit',
+      'eventMode',
+      'deviceFilter',
+      'browserFilter',
+      'entryPage',
+      'exitPage',
+      'minTransitionFrequency',
+      'maxNodes',
+      'simplifiedMode',
+      'limit',
+    ],
+    hasBody: false,
+  },
   getWebsiteMetrics: {
     operationId: 'getWebsiteMetrics',
     method: 'get',
@@ -4698,6 +4745,17 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'getWebsiteJourneys'>> {
     return this.execute('getWebsiteJourneys', input, options);
+  }
+
+  /**
+   * Get aggregated website master navigation graph
+   * `GET /api/websites/{websiteId}/journeys/master-graph`
+   */
+  getWebsiteMasterGraph(
+    input: OperationInput<'getWebsiteMasterGraph'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsiteMasterGraph'>> {
+    return this.execute('getWebsiteMasterGraph', input, options);
   }
 
   /**
