@@ -35,11 +35,17 @@ export function WorldMapWidget({
   const { data: realtimeData } = useRealtimeQuery(websiteId);
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
 
-  const countries = (countryData || []).filter(c => c.x);
-  const topCountries = countries.slice(0, widget.config?.limit || 5);
+  const countries = (countryData || []).filter(c => Boolean(c.x));
+  const unknownCount = (countryData || [])
+    .filter(c => !c.x)
+    .reduce((sum, c) => sum + (c.y || 0), 0);
+  const topCountries = countries.slice(0, widget.config?.limit || 6);
   const activeCountryCodes = new Set(Object.keys((realtimeData as any)?.countries || {}));
-
   const selectedEntry = selectedCountry ? countries.find(c => c.x === selectedCountry) : null;
+
+  const handleToggleCountry = (code: string) => {
+    setSelectedCountry(prev => (prev === code ? null : code));
+  };
 
   return (
     <WidgetCard
@@ -56,6 +62,7 @@ export function WorldMapWidget({
         selectedCountry ? (
           <button
             type="button"
+            data-test="world-map-clear-country"
             onClick={() => setSelectedCountry(null)}
             style={{
               fontSize: 11,
@@ -67,7 +74,8 @@ export function WorldMapWidget({
               cursor: 'pointer',
             }}
           >
-            {countryNames[selectedCountry] || selectedCountry} &times;
+            {countryNames[selectedCountry] || selectedCountry}
+            {selectedEntry ? ` (${selectedEntry.y})` : ''} &times;
           </button>
         ) : undefined
       }
@@ -77,8 +85,28 @@ export function WorldMapWidget({
         data-test="studio-world-map"
         style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
       >
-        <div style={{ minHeight: 210, width: '100%' }}>
-          <WorldMap websiteId={websiteId} data={selectedEntry ? [selectedEntry] : countryData} />
+        <div
+          style={{
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 10,
+            background: 'var(--zen-surface-sunken)',
+            padding: 8,
+          }}
+        >
+          <WorldMap
+            websiteId={websiteId}
+            data={countries}
+            selectedCountry={selectedCountry}
+            onSelectCountry={handleToggleCountry}
+            style={{
+              width: '100%',
+              maxWidth: widget.colSpan >= 4 ? 640 : 440,
+              maxHeight: widget.colSpan >= 4 ? 320 : 250,
+            }}
+          />
         </div>
 
         {topCountries.length > 0 ? (
@@ -90,7 +118,8 @@ export function WorldMapWidget({
                 <button
                   key={c.x}
                   type="button"
-                  onClick={() => setSelectedCountry(isSelected ? null : c.x)}
+                  data-test={`country-pill-${c.x}`}
+                  onClick={() => handleToggleCountry(c.x)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -126,7 +155,9 @@ export function WorldMapWidget({
           </div>
         ) : (
           <div style={{ fontSize: 12, color: 'var(--zen-fg-muted)' }}>
-            No country-level visitor records in this date range yet.
+            {unknownCount > 0
+              ? `${unknownCount} local sessions recorded from localhost (127.0.0.1) without GeoIP country codes.`
+              : 'No country-level visitor records in this date range yet.'}
           </div>
         )}
       </div>
