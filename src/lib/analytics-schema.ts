@@ -96,3 +96,14 @@ export const performanceMetricsQuerySchema = analyticsSchema({
 export const utmMetricsQuerySchema = analyticsSchema({
   type: z.enum(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']),
 });
+export const masterGraphQuerySchema = analyticsSchema({
+  eventMode: z.enum(['all', 'pageviews', 'events']).optional(),
+  deviceFilter: z.string().max(100).optional(),
+  browserFilter: z.string().max(100).optional(),
+  entryPage: z.string().max(500).optional(),
+  exitPage: z.string().max(500).optional(),
+  minTransitionFrequency: z.coerce.number().int().min(1).max(1000).optional(),
+  maxNodes: z.coerce.number().int().min(1).max(200).optional(),
+  simplifiedMode: z.enum(['true', 'false']).optional(),
+  limit: z.coerce.number().int().min(100).max(10000).optional(),
+});
