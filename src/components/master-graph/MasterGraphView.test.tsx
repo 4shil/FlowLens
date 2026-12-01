@@ -138,6 +138,7 @@ describe('MasterGraph components', () => {
     const filters: MasterGraphFilterState = {
       searchQuery: '',
       eventMode: 'all',
+      sessionClassification: 'all',
       deviceFilter: '',
       browserFilter: '',
       entryPage: '',

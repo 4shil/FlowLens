@@ -98,6 +98,7 @@ export const utmMetricsQuerySchema = analyticsSchema({
 });
 export const masterGraphQuerySchema = analyticsSchema({
   eventMode: z.enum(['all', 'pageviews', 'events']).optional(),
+  sessionClassification: z.enum(['all', 'normal', 'unusual']).optional(),
   deviceFilter: z.string().max(100).optional(),
   browserFilter: z.string().max(100).optional(),
   entryPage: z.string().max(500).optional(),
@@ -106,4 +107,14 @@ export const masterGraphQuerySchema = analyticsSchema({
   maxNodes: z.coerce.number().int().min(1).max(200).optional(),
   simplifiedMode: z.enum(['true', 'false']).optional(),
   limit: z.coerce.number().int().min(100).max(10000).optional(),
+});
+export const anomaliesQuerySchema = analyticsSchema({
+  classification: z.enum(['all', 'normal', 'unusual']).optional(),
+  search: z.string().max(200).optional(),
+});
+export const anomaliesActionSchema = z.object({
+  action: z.enum(['train', 'retrain', 'analyze', 'evaluate']),
+  startAt: z.coerce.number().int().min(0).max(8640000000000000).optional(),
+  endAt: z.coerce.number().int().min(0).max(8640000000000000).optional(),
+  contamination: z.coerce.number().min(0.01).max(0.45).optional(),
 });

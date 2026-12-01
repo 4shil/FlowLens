@@ -63,3 +63,15 @@ yarn-error.log*
 
 # internal notes
 /soc2.md
+
+# python ml environment and runtime artifacts
+/.venv
+/__pycache__
+**/__pycache__
+*.pyc
+/ml/artifacts/*.joblib
+/ml/artifacts/**/*.joblib
+/ml/artifacts/**/*.tmp
+/ml/artifacts/**/*.lock
+/ml/artifacts/*/metadata.json
+/.pytest_cache

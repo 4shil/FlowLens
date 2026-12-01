@@ -127,6 +127,16 @@ export const MasterNodeDetailPanel: React.FC<MasterNodeDetailPanelProps> = ({
           </span>
         </div>
 
+        <div className={styles.detailStatBox}>
+          <span className={styles.detailStatLabel}>Unusual Sessions Passing Through</span>
+          <span
+            className={styles.detailStatValue}
+            style={{ color: nodeData.unusualSessionCount > 0 ? '#f97316' : 'var(--zen-fg)' }}
+          >
+            {nodeData.unusualSessionCount}
+          </span>
+        </div>
+
         <div>
           <div className={styles.detailStatLabel} style={{ marginBottom: 6 }}>
             Most Common Next Pages

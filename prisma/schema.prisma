@@ -582,3 +582,20 @@ model ErrorRateLimit {
 
   @@map("error_rate_limit")
 }
+
+model SessionAnomaly {
+  id             String   @id() @map("anomaly_id") @db.Uuid
+  websiteId      String   @map("website_id") @db.Uuid
+  sessionId      String   @map("session_id") @db.Uuid
+  modelVersion   String   @map("model_version") @db.VarChar(50)
+  anomalyScore   Float    @map("anomaly_score")
+  classification String   @db.VarChar(20)
+  observations   Json
+  features       Json?
+  analyzedAt     DateTime @default(now()) @map("analyzed_at") @db.Timestamptz(6)
+
+  @@unique([websiteId, sessionId])
+  @@index([websiteId, analyzedAt])
+  @@index([websiteId, classification])
+  @@map("session_anomaly")
+}

@@ -6,6 +6,7 @@ import styles from './MasterGraph.module.css';
 export interface MasterGraphFilterState {
   searchQuery: string;
   eventMode: 'all' | 'pageviews' | 'events';
+  sessionClassification: 'all' | 'normal' | 'unusual';
   deviceFilter: string;
   browserFilter: string;
   entryPage: string;
@@ -85,6 +86,28 @@ export const MasterGraphFilters: React.FC<MasterGraphFiltersProps> = ({
             <option value="all">Pageviews &amp; Events</option>
             <option value="pageviews">Pageviews Only</option>
             <option value="events">Custom Events Only</option>
+          </select>
+        </div>
+
+        {/* Session Classification Filter */}
+        <div className={styles.filterGroup}>
+          <label className={styles.filterLabel} htmlFor="mg-session-class">
+            Session Type
+          </label>
+          <select
+            id="mg-session-class"
+            className={styles.filterSelect}
+            value={filters.sessionClassification}
+            onChange={e =>
+              update({
+                sessionClassification: e.target
+                  .value as MasterGraphFilterState['sessionClassification'],
+              })
+            }
+          >
+            <option value="all">All Sessions</option>
+            <option value="normal">Normal Sessions</option>
+            <option value="unusual">Unusual Sessions</option>
           </select>
         </div>
 

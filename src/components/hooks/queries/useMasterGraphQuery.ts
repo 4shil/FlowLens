@@ -13,6 +13,7 @@ export interface MasterGraphApiResponse {
 
 export interface MasterGraphQueryParams extends AnalyticsParameters {
   eventMode?: 'all' | 'pageviews' | 'events';
+  sessionClassification?: 'all' | 'normal' | 'unusual';
   deviceFilter?: string;
   browserFilter?: string;
   entryPage?: string;

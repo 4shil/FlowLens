@@ -11,6 +11,7 @@ export * from './context/useWebsite';
 
 // Query hooks
 export * from './queries/useActiveUsersQuery';
+export * from './queries/useAnomaliesQuery';
 export * from './queries/useApiKeysQuery';
 export * from './queries/useAttributionQuery';
 export * from './queries/useBoardQuery';
@@ -59,6 +60,7 @@ export * from './queries/useSavedDefinitionsQuery';
 export * from './queries/useSavedReplaysQuery';
 export * from './queries/useSearchConsoleQuery';
 export * from './queries/useSessionActivityQuery';
+export * from './queries/useSessionAnomalyQuery';
 export * from './queries/useSessionDataActivityStatsQuery';
 export * from './queries/useSessionDataPivotQuery';
 export * from './queries/useSessionDataPropertiesQuery';

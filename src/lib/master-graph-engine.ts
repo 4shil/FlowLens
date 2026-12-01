@@ -17,6 +17,7 @@ export interface RawNavigationEvent {
   os?: string | null;
   country?: string | null;
   hostname?: string | null;
+  anomalyClassification?: 'normal' | 'unusual' | string | null;
 }
 
 export interface NextPageSummary {
@@ -45,6 +46,7 @@ export interface MasterGraphNodeData extends Record<string, unknown> {
   mostCommonNextPages: NextPageSummary[];
   sampleSessionIds: string[];
   hasLoop: boolean;
+  unusualSessionCount: number;
 }
 
 export interface MasterGraphNode {
@@ -71,6 +73,7 @@ export interface MasterGraphEdgeData extends Record<string, unknown> {
   isSelfLoop: boolean;
   isCycleEdge: boolean;
   sampleSessionIds: string[];
+  unusualTransitionCount: number;
 }
 
 export interface MasterGraphEdge {
@@ -118,6 +121,7 @@ export interface MasterGraphResult {
 
 export interface MasterGraphOptions {
   eventMode?: 'all' | 'pageviews' | 'events';
+  sessionClassification?: 'all' | 'normal' | 'unusual';
   device?: string;
   browser?: string;
   entryPage?: string;
@@ -209,6 +213,7 @@ interface NormalizedTraceStep {
   kind: MasterNodeKind;
   timestampMs: number;
   sessionId: string;
+  isUnusual: boolean;
 }
 
 /**
@@ -435,6 +440,14 @@ export function buildMasterNavigationGraph(
       continue;
     }
 
+    // Session anomaly classification filter
+    if (options.sessionClassification === 'unusual' && evt.anomalyClassification !== 'unusual') {
+      continue;
+    }
+    if (options.sessionClassification === 'normal' && evt.anomalyClassification !== 'normal') {
+      continue;
+    }
+
     const traceKey = `${evt.sessionId}::${evt.visitId || 'default'}`;
     const list = tracesByKey.get(traceKey);
     if (list) {
@@ -485,6 +498,7 @@ export function buildMasterNavigationGraph(
         ...norm,
         timestampMs,
         sessionId: evt.sessionId,
+        isUnusual: evt.anomalyClassification === 'unusual',
       });
     }
 
@@ -532,6 +546,7 @@ export function buildMasterNavigationGraph(
     exitCount: number;
     sampleSessionIds: string[];
     sampleSessionSet: Set<string>;
+    unusualSessions: Set<string>;
   }
 
   interface EdgeAccumulator {
@@ -548,6 +563,7 @@ export function buildMasterNavigationGraph(
     maxDurationMs: number;
     sampleSessionIds: string[];
     sampleSessionSet: Set<string>;
+    unusualTransitionCount: number;
   }
 
   const nodeMap = new Map<string, NodeAccumulator>();
@@ -576,6 +592,7 @@ export function buildMasterNavigationGraph(
         exitCount: 0,
         sampleSessionIds: [],
         sampleSessionSet: new Set<string>(),
+        unusualSessions: new Set<string>(),
       };
       nodeMap.set(step.nodeId, acc);
     }
@@ -594,6 +611,9 @@ export function buildMasterNavigationGraph(
       const nodeAcc = ensureNode(step);
       nodeAcc.totalVisits++;
       nodeAcc.uniqueSessions.add(step.sessionId);
+      if (step.isUnusual) {
+        nodeAcc.unusualSessions.add(step.sessionId);
+      }
 
       if (
         !nodeAcc.sampleSessionSet.has(step.sessionId) &&
@@ -652,12 +672,16 @@ export function buildMasterNavigationGraph(
             maxDurationMs: 0,
             sampleSessionIds: [],
             sampleSessionSet: new Set<string>(),
+            unusualTransitionCount: 0,
           };
           edgeMap.set(edgeId, edgeAcc);
         }
 
         edgeAcc.transitionCount++;
         edgeAcc.uniqueSessions.add(step.sessionId);
+        if (step.isUnusual) {
+          edgeAcc.unusualTransitionCount++;
+        }
 
         if (
           !edgeAcc.sampleSessionSet.has(step.sessionId) &&
@@ -787,6 +811,7 @@ export function buildMasterNavigationGraph(
         mostCommonNextPages,
         sampleSessionIds: acc.sampleSessionIds,
         hasLoop: nodesInLoops.has(acc.id),
+        unusualSessionCount: acc.unusualSessions.size,
       },
     };
   });
@@ -831,6 +856,7 @@ export function buildMasterNavigationGraph(
         isSelfLoop,
         isCycleEdge,
         sampleSessionIds: acc.sampleSessionIds,
+        unusualTransitionCount: acc.unusualTransitionCount,
       },
     };
   });

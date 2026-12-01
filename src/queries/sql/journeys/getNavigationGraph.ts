@@ -59,10 +59,14 @@ async function relationalQuery(
       session.device as "device",
       session.browser as "browser",
       session.os as "os",
-      session.country as "country"
+      session.country as "country",
+      sa.classification as "anomalyClassification"
     from website_event
     ${cohortQuery}
     ${joinSessionQuery}
+    left join session_anomaly sa
+      on sa.website_id = website_event.website_id
+     and sa.session_id = website_event.session_id
     where website_event.website_id = {{websiteId::uuid}}
       and website_event.created_at between {{startDate}} and {{endDate}}
       and website_event.event_type != ${EVENT_TYPE.performance}

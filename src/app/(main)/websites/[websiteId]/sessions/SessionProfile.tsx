@@ -18,10 +18,12 @@ import {
   useMobile,
   useNavigation,
   useSessionActivityQuery,
+  useSessionAnomalyQuery,
   useWebsiteSessionQuery,
 } from '@/components/hooks';
 import { X } from '@/components/icons';
 import { JourneyGraphView } from '@/components/journey/JourneyGraphView';
+import { SessionAnomalyBanner } from '@/components/journey/SessionAnomalyBanner';
 import { SessionActivity } from './SessionActivity';
 import { SessionData } from './SessionData';
 import { SessionDeleteButton } from './SessionDeleteButton';
@@ -48,6 +50,8 @@ export function SessionProfile({
     data?.lastAt,
     data?.distinctId,
   );
+  const anomalyQuery = useSessionAnomalyQuery(websiteId, sessionId);
+  const sessionAnomaly = anomalyQuery?.data?.anomaly ?? null;
   const config = useConfig();
   const { t, labels } = useMessages();
   const { isMobile } = useMobile();
@@ -116,12 +120,16 @@ export function SessionProfile({
                 />
               </TabPanel>
               <TabPanel id="journey">
-                <JourneyGraphView
-                  sessionActivity={(activityQuery?.data as any[]) || []}
-                  showStats={true}
-                  showPlayback={true}
-                  height={500}
-                />
+                <Column gap="3">
+                  <SessionAnomalyBanner anomaly={sessionAnomaly} />
+                  <JourneyGraphView
+                    sessionActivity={(activityQuery?.data as any[]) || []}
+                    showStats={true}
+                    showPlayback={true}
+                    highlightRapidTransitions={sessionAnomaly?.classification === 'unusual'}
+                    height={500}
+                  />
+                </Column>
               </TabPanel>
               <TabPanel id="properties">
                 <SessionData sessionId={sessionId} websiteId={websiteId} />

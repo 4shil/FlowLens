@@ -96,6 +96,16 @@ export const MasterEdgeDetailPanel: React.FC<MasterEdgeDetailPanelProps> = ({
           </span>
         </div>
 
+        <div className={styles.detailStatBox}>
+          <span className={styles.detailStatLabel}>Unusual Transitions</span>
+          <span
+            className={styles.detailStatValue}
+            style={{ color: edgeData.unusualTransitionCount > 0 ? '#f97316' : 'var(--zen-fg)' }}
+          >
+            {edgeData.unusualTransitionCount}
+          </span>
+        </div>
+
         {(edgeData.isSelfLoop || edgeData.isCycleEdge) && (
           <div
             style={{

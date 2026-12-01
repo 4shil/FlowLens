@@ -19,6 +19,7 @@ export function MasterGraphPage({ websiteId }: { websiteId: string }) {
   const [filters, setFilters] = useState<MasterGraphFilterState>({
     searchQuery: '',
     eventMode: 'all',
+    sessionClassification: 'all',
     deviceFilter: '',
     browserFilter: '',
     entryPage: '',
@@ -37,6 +38,7 @@ export function MasterGraphPage({ websiteId }: { websiteId: string }) {
     {
       websiteId,
       eventMode: filters.eventMode,
+      sessionClassification: filters.sessionClassification,
       deviceFilter: filters.deviceFilter || undefined,
       browserFilter: filters.browserFilter || undefined,
       entryPage: filters.entryPage || undefined,
