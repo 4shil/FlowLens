@@ -68,27 +68,50 @@ export interface MlSessionInput {
   }>;
 }
 
-export function resolvePythonExecutable(cwd = process.cwd()): string {
-  const candidates = [
-    path.join(cwd, '.venv', 'Scripts', 'python.exe'),
-    path.join(cwd, '.venv', 'bin', 'python'),
-    'python',
+export function resolveMlRuntimeRoot(startDir = process.cwd()): {
+  cwd: string;
+  pythonBin: string;
+} {
+  const dirs = [
+    startDir,
+    path.resolve(startDir, '..'),
+    path.resolve(startDir, '..', '..'),
+    path.resolve(startDir, '..', '..', '..'),
   ];
-  for (const candidate of candidates) {
-    if (candidate === 'python' || fs.existsSync(candidate)) {
-      return candidate;
+
+  for (const dir of dirs) {
+    const winPy = path.join(dir, '.venv', 'Scripts', 'python.exe');
+    const posixPy = path.join(dir, '.venv', 'bin', 'python');
+    const hasMl = fs.existsSync(path.join(dir, 'ml', 'cli.py'));
+    if (hasMl && fs.existsSync(winPy)) {
+      return { cwd: dir, pythonBin: winPy };
+    }
+    if (hasMl && fs.existsSync(posixPy)) {
+      return { cwd: dir, pythonBin: posixPy };
     }
   }
-  return 'python';
+
+  for (const dir of dirs) {
+    if (fs.existsSync(path.join(dir, 'ml', 'cli.py'))) {
+      return { cwd: dir, pythonBin: 'python' };
+    }
+  }
+
+  return { cwd: startDir, pythonBin: 'python' };
+}
+
+export function resolvePythonExecutable(cwd = process.cwd()): string {
+  return resolveMlRuntimeRoot(cwd).pythonBin;
 }
 
 export async function runMlCli<T = Record<string, unknown>>(
   payload: Record<string, unknown>,
   options?: { timeoutMs?: number; cwd?: string },
 ): Promise<T> {
-  const cwd = options?.cwd ?? process.cwd();
+  const runtime = resolveMlRuntimeRoot(options?.cwd ?? process.cwd());
+  const cwd = runtime.cwd;
   const timeoutMs = options?.timeoutMs ?? 30000;
-  const pythonBin = resolvePythonExecutable(cwd);
+  const pythonBin = runtime.pythonBin;
 
   return new Promise((resolve, reject) => {
     const child = spawn(pythonBin, ['-m', 'ml.cli'], {
