@@ -1,11 +1,12 @@
 'use client';
-import { Column } from '@umami/react-zen';
-import { useEffect } from 'react';
+import { Column, Row } from '@umami/react-zen';
+import { useEffect, useState } from 'react';
 import { BoardControls } from '@/app/(main)/boards/[boardId]/BoardControls';
 import { BoardViewBody } from '@/app/(main)/boards/[boardId]/BoardViewBody';
 import { Empty } from '@/components/common/Empty';
 import { PageBody } from '@/components/common/PageBody';
 import { useBoard, useMessages, useNavigation } from '@/components/hooks';
+import { StudioDashboard } from '@/components/studio/StudioDashboard';
 import { DashboardProvider } from './DashboardProvider';
 import { DashboardViewHeader } from './DashboardViewHeader';
 
@@ -24,6 +25,7 @@ function DashboardContent() {
 
 export function DashboardViewPage() {
   const { teamId, router } = useNavigation();
+  const [mode, setMode] = useState<'studio' | 'classic'>('studio');
 
   useEffect(() => {
     if (teamId) {
@@ -38,10 +40,50 @@ export function DashboardViewPage() {
   return (
     <DashboardProvider>
       <PageBody>
-        <Column>
+        <Column gap="3">
           <DashboardViewHeader />
-          <BoardControls />
-          <DashboardContent />
+          <Row gap="2">
+            <button
+              type="button"
+              onClick={() => setMode('studio')}
+              style={{
+                padding: '6px 12px',
+                borderRadius: 8,
+                border: '1px solid var(--fl-border-subtle)',
+                background: mode === 'studio' ? 'var(--zen-primary)' : 'var(--zen-surface)',
+                color: mode === 'studio' ? 'var(--zen-primary-fg)' : 'var(--zen-fg)',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              FlowLens Studio
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('classic')}
+              style={{
+                padding: '6px 12px',
+                borderRadius: 8,
+                border: '1px solid var(--fl-border-subtle)',
+                background: mode === 'classic' ? 'var(--zen-primary)' : 'var(--zen-surface)',
+                color: mode === 'classic' ? 'var(--zen-primary-fg)' : 'var(--zen-fg)',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Classic Board
+            </button>
+          </Row>
+          {mode === 'studio' ? (
+            <StudioDashboard />
+          ) : (
+            <>
+              <BoardControls />
+              <DashboardContent />
+            </>
+          )}
         </Column>
       </PageBody>
     </DashboardProvider>
