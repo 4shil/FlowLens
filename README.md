@@ -1,135 +1,38 @@
-<p align="center">
-  <img src="https://content.umami.is/website/images/umami-logo.png" alt="Umami Logo" width="100">
-</p>
+# FlowLens — Behavioral Web Analytics & Session Anomaly Detection
 
-<h1 align="center">Umami</h1>
-
-<p align="center">
-  <i>Umami is an open-source web and product analytics platform. Understand acquisition, behavior, conversion, and retention with privacy-first analytics — no cookies, self-hosted or in the cloud.</i>
-</p>
-
-<p align="center">
-  <a href="https://github.com/umami-software/umami/releases"><img src="https://img.shields.io/github/release/umami-software/umami.svg" alt="GitHub Release" /></a>
-  <a href="https://github.com/umami-software/umami/blob/master/LICENSE"><img src="https://img.shields.io/github/license/umami-software/umami.svg" alt="MIT License" /></a>
-  <a href="https://github.com/umami-software/umami/actions"><img src="https://img.shields.io/github/actions/workflow/status/umami-software/umami/ci.yml" alt="Build Status" /></a>
-  <a href="https://cloud.umami.is/share/LGazGOecbDtaIwDr/umami.is" style="text-decoration: none;"><img src="https://img.shields.io/badge/Try%20Demo%20Now-Click%20Here-brightgreen" alt="Umami Demo" /></a>
-</p>
+FlowLens is a BCA final-year academic project built on top of the open-source [Umami](https://umami.is) (`v3.5.0`, MIT License) web analytics platform. It preserves Umami's privacy-first, cookie-less event collection and Next.js/PostgreSQL architecture while adding interactive individual session journey graphs, an aggregated website master navigation graph, and CPU-only Isolation Forest session anomaly detection.
 
 ---
 
-## 🚀 Getting Started
+## Upstream Attribution vs. Original FlowLens Contributions
 
-A detailed getting started guide can be found at [umami.is/docs](https://umami.is/docs/).
-
----
-
-## 🛠 Installing from Source
-
-### Requirements
-
-- A server with Node.js version 20.19+ (22 LTS recommended).
-- A PostgreSQL database version v12.14+.
-
-### Get the source code and install packages
-
-```bash
-git clone https://github.com/umami-software/umami.git
-cd umami
-pnpm install
-```
-
-### Configure Umami
-
-Create an `.env` file with the following:
-
-```bash
-DATABASE_URL=connection-url
-APP_SECRET=random-string  # generate with: openssl rand -hex 32
-```
-
-The connection URL format:
-
-```bash
-postgresql://username:mypassword@localhost:5432/mydb
-```
-
-### Build the Application
-
-```bash
-pnpm run build
-```
-
-The build step will create tables in your database if you are installing for the first time. It will also create a login user with username **admin** and password **umami**. You will be required to change this password after signing in.
-
-### Start the Application
-
-```bash
-pnpm run start
-```
-
-By default, this will launch the application on `http://localhost:3000`. You will need to either [proxy](https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/) requests from your web server or change the [port](https://nextjs.org/docs/api-reference/cli#production) to serve the application directly.
-
-To bind to the `HOSTNAME` and `PORT` set in your `.env` file, start with `pnpm run start:env` instead.
+| Component | Origin | Description |
+| --- | --- | --- |
+| Event SDK (`public/script.js`), `/api/send`, `Session` / `WebsiteEvent` storage, Auth & RBAC, Website Management, Settings, Overview Analytics, `@umami/react-zen` UI | **Reused Upstream (Umami `v3.5.0`, MIT)** | Core privacy-first web analytics platform |
+| **Individual User Journey Mapping** (`src/lib/journey-engine.ts`, `useJourneyPlayback.ts`, `UserJourneyPage.tsx`, `JourneyGraphView.tsx`, `SessionAnomalyBanner.tsx`) | **Original FlowLens (Phase 2 & 4)** | Chronological event-to-graph reconstruction, loop detection, step-by-step playback, and anomaly banner integration |
+| **Aggregated Master Navigation Graph** (`src/lib/master-graph-engine.ts`, `master-graph-insights.ts`, `getNavigationGraph.ts`, `MasterGraphPage.tsx`) | **Original FlowLens (Phase 3 & 4)** | Trace-isolated Directly-Follows Graph (DFG) discovery, transition weights, loop metrics, deterministic insights, and unusual-session filtering |
+| **CPU-Only ML Anomaly Detection** (`ml/`, `src/lib/ml-bridge.ts`, `sessionAnomalies.ts`, `SessionAnomaly` table, `AnomaliesPage.tsx`) | **Original FlowLens (Phase 4 & 5)** | 15-feature behavioral extraction, `scikit-learn` `IsolationForest`, atomic per-website model storage, statistical baseline comparison, and synthetic held-out benchmark |
+| **E-Commerce Demo & 210-Session Test Generator** (`public/demo-store/index.html`, `scripts/generate-demo-sessions.mjs`, `scripts/demo-seed.ps1`) | **Original FlowLens (Phase 5)** | Self-contained demonstration store connected to `/script.js` and automated Chromium session generator |
 
 ---
 
-## 🐳 Installing with Docker
+## Screenshots
 
-Umami provides Docker images as well as a Docker compose file for easy deployment.
-
-Docker image:
-
-```bash
-docker pull docker.umami.is/umami-software/umami:latest
-```
-
-Docker compose (Runs Umami with a PostgreSQL database):
-
-```bash
-docker compose up -d
-```
+![FlowLens Demo Overview](docs/screenshots/phase5-demo-overview.png)
+![FlowLens User Journey Graph](docs/screenshots/phase5-user-journey.png)
+![FlowLens Master Navigation Graph](docs/screenshots/phase5-master-graph.png)
+![FlowLens Anomaly Detection Dashboard](docs/screenshots/phase5-anomalies.png)
 
 ---
 
-## 🔄 Getting Updates
+## Quick Start (Windows 11)
 
-To get the latest features, simply do a pull, install any new dependencies, and rebuild:
-
-```bash
-git pull
-pnpm install
-pnpm build
-```
-
-To update the Docker image, simply pull the new images and rebuild:
-
-```bash
-docker compose pull
-docker compose up --force-recreate -d
-```
+1. See [`INSTALLATION.md`](INSTALLATION.md) for prerequisites (Node.js `>=20.19`, `pnpm 12.3.4`, PostgreSQL `16+`, `uv` + Python `3.12+`) and fresh setup.
+2. See [`DEMO_GUIDE.md`](DEMO_GUIDE.md) to seed 210 automated test-browser sessions against the built-in e-commerce demonstration storefront.
+3. See [`USER_GUIDE.md`](USER_GUIDE.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`EVALUATION.md`](EVALUATION.md), and [`LIMITATIONS.md`](LIMITATIONS.md) for full documentation.
 
 ---
 
-## 🛟 Support
+## License & Attribution
 
-<p align="center">
-  <a href="https://github.com/umami-software/umami"><img src="https://img.shields.io/badge/GitHub--blue?style=social&logo=github" alt="GitHub" /></a>
-  <a href="https://twitter.com/umami_software"><img src="https://img.shields.io/badge/Twitter--blue?style=social&logo=twitter" alt="Twitter" /></a>
-  <a href="https://linkedin.com/company/umami-software"><img src="https://img.shields.io/badge/LinkedIn--blue?style=social&logo=linkedin" alt="LinkedIn" /></a>
-  <a href="https://umami.is/discord"><img src="https://img.shields.io/badge/Discord--blue?style=social&logo=discord" alt="Discord" /></a>
-</p>
-
-[release-shield]: https://img.shields.io/github/release/umami-software/umami.svg
-[releases-url]: https://github.com/umami-software/umami/releases
-[license-shield]: https://img.shields.io/github/license/umami-software/umami.svg
-[license-url]: https://github.com/umami-software/umami/blob/master/LICENSE
-[build-shield]: https://img.shields.io/github/actions/workflow/status/umami-software/umami/ci.yml
-[build-url]: https://github.com/umami-software/umami/actions
-[github-shield]: https://img.shields.io/badge/GitHub--blue?style=social&logo=github
-[github-url]: https://github.com/umami-software/umami
-[twitter-shield]: https://img.shields.io/badge/Twitter--blue?style=social&logo=twitter
-[twitter-url]: https://twitter.com/umami_software
-[linkedin-shield]: https://img.shields.io/badge/LinkedIn--blue?style=social&logo=linkedin
-[linkedin-url]: https://linkedin.com/company/umami-software
-[discord-shield]: https://img.shields.io/badge/Discord--blue?style=social&logo=discord
-[discord-url]: https://discord.com/invite/4dz4zcXYrQ
+FlowLens preserves the **MIT License** ([`LICENSE`](LICENSE)) of Umami Software, Inc. All upstream Umami copyrights and attribution notices remain intact.

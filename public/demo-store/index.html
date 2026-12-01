@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowLens Demo Store — Minimal E-Commerce Showcase</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--fg);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    nav a, nav button {
+      background: none;
+      border: none;
+      color: var(--fg);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    nav a:hover, nav button:hover {
+      background: #f1f5f9;
+    }
+    .search-bar {
+      display: flex;
+      gap: 6px;
+    }
+    .search-bar input {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--fg);
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+    main {
+      max-width: 1024px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+    .banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #1e3a8a;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .price {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    footer {
+      max-width: 1024px;
+      margin: 40px auto 24px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" id="nav-home" data-nav="/demo-store">FlowLens Demo Store</a>
+    <nav>
+      <button type="button" data-nav="/demo-store">Home</button>
+      <button type="button" data-nav="/demo-store/catalog">Catalog</button>
+      <button type="button" data-nav="/demo-store/cart" id="nav-cart">Cart (<span id="cart-count">0</span>)</button>
+    </nav>
+    <form class="search-bar" id="search-form">
+      <input type="text" id="search-input" placeholder="Search products..." aria-label="Search products" />
+      <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+  </header>
+
+  <main>
+    <div class="banner">
+      <span>
+        <strong>Demonstration Environment:</strong> Anonymous pageviews &amp; events are sent to FlowLens SDK (`/script.js`). No PII or real payment data is collected.
+      </span>
+      <span id="tracker-status" class="badge">Tracker: checking...</span>
+    </div>
+    <div id="app"></div>
+  </main>
+
+  <footer>
+    FlowLens BCA Final-Year Project — Demonstration E-Commerce Storefront (Umami MIT-licensed telemetry SDK).
+  </footer>
+
+  <script>
+    (function () {
+      const PRODUCTS = [
+        { id: 'desk-lamp', name: 'Minimal LED Desk Lamp', category: 'Workspace', price: 39.0, desc: 'Warm dimmable aluminum desk lamp for study and coding setups.' },
+        { id: 'mech-keycap', name: 'PBT Keycap Set', category: 'Peripherals', price: 45.0, desc: 'Matte dye-sublimated PBT keycaps with crisp legends.' },
+        { id: 'usb-hub', name: 'USB-C 6-Port Hub', category: 'Peripherals', price: 32.0, desc: 'Compact aluminum USB-C hub with HDMI and gigabit Ethernet.' },
+        { id: 'notebook', name: 'Dot-Grid Hardcover Notebook', category: 'Stationery', price: 16.0, desc: '160-page lay-flat notebook for architecture sketches.' },
+        { id: 'stand', name: 'Ergonomic Laptop Stand', category: 'Workspace', price: 49.0, desc: 'Foldable ventilated stand raising screen height by 15 cm.' },
+        { id: 'mousepad', name: 'Wool Felt Desk Mat', category: 'Workspace', price: 24.0, desc: 'Soft 90x40 cm desk mat with anti-slip backing.' }
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      const websiteId = params.get('websiteId') || localStorage.getItem('flowlens_demo_website_id') || '';
+      if (websiteId) {
+        localStorage.setItem('flowlens_demo_website_id', websiteId);
+      }
+
+      const statusEl = document.getElementById('tracker-status');
+      if (websiteId) {
+        const s = document.createElement('script');
+        s.defer = true;
+        s.src = '/script.js';
+        s.setAttribute('data-website-id', websiteId);
+        s.onload = () => {
+          statusEl.textContent = 'Tracker: active (' + websiteId.slice(0, 8) + ')';
+        };
+        s.onerror = () => {
+          statusEl.textContent = 'Tracker: failed to load /script.js';
+        };
+        document.head.appendChild(s);
+      } else {
+        statusEl.textContent = 'Tracker: pass ?websiteId=<ID> to enable';
+      }
+
+      let cart = [];
+      try {
+        cart = JSON.parse(sessionStorage.getItem('flowlens_demo_cart') || '[]');
+      } catch (_) {
+        cart = [];
+      }
+
+      function saveCart() {
+        sessionStorage.setItem('flowlens_demo_cart', JSON.stringify(cart));
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById('cart-count').textContent = String(totalQty);
+      }
+
+      function trackEvent(name, data) {
+        try {
+          if (window.umami && typeof window.umami.track === 'function') {
+            window.umami.track(name, data);
+          }
+        } catch (_) {}
+      }
+
+      function navigate(path) {
+        if (window.location.pathname + window.location.search !== path) {
+          history.pushState({}, '', path);
+        }
+        render();
+      }
+
+      function renderHome() {
+        return `
+          <div class="card" style="margin-bottom: 18px;">
+            <span class="badge">Homepage</span>
+            <h1 style="margin: 4px 0;">Welcome to FlowLens Demo Store</h1>
+            <p class="muted">Explore our curated workspace accessories to generate realistic anonymous browsing journeys, cart interactions, and simulated checkouts.</p>
+            <div class="row">
+              <button type="button" class="btn" data-nav="/demo-store/catalog" id="cta-browse">Browse Catalog</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/search?q=desk" id="cta-search">Search "desk"</button>
+            </div>
+          </div>
+          <h2>Featured Products</h2>
+          <div class="grid">
+            ${PRODUCTS.slice(0, 3).map(p => `
+              <div class="card">
+                <div>
+                  <span class="badge">${p.category}</span>
+                  <h3 style="margin: 8px 0 4px;">${p.name}</h3>
+                  <p class="muted">${p.desc}</p>
+                </div>
+                <div class="row" style="justify-content: space-between;">
+                  <span class="price">$${p.price.toFixed(2)}</span>
+                  <button type="button" class="btn btn-secondary" data-nav="/demo-store/product/${p.id}" data-product="${p.id}">View</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderCatalog(filterCat) {
+        const cats = ['All', 'Workspace', 'Peripherals', 'Stationery'];
+        const filtered = !filterCat || filterCat === 'All'
+          ? PRODUCTS
+          : PRODUCTS.filter(p => p.category === filterCat);
+        return `
+          <div class="row" style="justify-content: space-between; margin-bottom: 16px;">
+            <div>
+              <span class="badge">Catalog</span>
+              <h1 style="margin: 4px 0 0;">Product Catalog</h1>
+            </div>
+            <div class="row">
+              ${cats.map(c => `
+                <button type="button" class="btn ${filterCat === c ? '' : 'btn-secondary'}" data-cat="${c}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid">
+            ${filtered.map(p => `
+              <div class="card">
+                <div>
+                  <span class="badge">${p.category}</span>
+                  <h3 style="margin: 8px 0 4px;">${p.name}</h3>
+                  <p class="muted">${p.desc}</p>
+                </div>
+                <div class="row" style="justify-content: space-between;">
+                  <span class="price">$${p.price.toFixed(2)}</span>
+                  <button type="button" class="btn" data-nav="/demo-store/product/${p.id}" data-product="${p.id}">Details</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderProduct(id) {
+        const product = PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+        return `
+          <div class="card">
+            <div><span class="badge">${product.category} &bull; Product Details</span></div>
+            <h1 style="margin: 4px 0;">${product.name}</h1>
+            <p class="muted">${product.desc}</p>
+            <p class="price">$${product.price.toFixed(2)}</p>
+            <div class="row">
+              <button type="button" class="btn" id="add-to-cart-btn" data-add="${product.id}">Add to Cart</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/catalog">Back to Catalog</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/cart">Go to Cart</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSearch(query) {
+        const q = (query || '').trim().toLowerCase();
+        const matches = q
+          ? PRODUCTS.filter(p => (p.name + ' ' + p.desc + ' ' + p.category).toLowerCase().includes(q))
+          : PRODUCTS;
+        return `
+          <span class="badge">Search Results</span>
+          <h1 style="margin: 4px 0 12px;">Search: "${q || 'all'}" (${matches.length})</h1>
+          <div class="grid">
+            ${matches.map(p => `
+              <div class="card">
+                <div>
+                  <span class="badge">${p.category}</span>
+                  <h3 style="margin: 8px 0 4px;">${p.name}</h3>
+                </div>
+                <div class="row" style="justify-content: space-between;">
+                  <span class="price">$${p.price.toFixed(2)}</span>
+                  <button type="button" class="btn" data-nav="/demo-store/product/${p.id}">View</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderCart() {
+        const total = cart.reduce((s, item) => s + item.price * item.qty, 0);
+        return `
+          <div class="card">
+            <span class="badge">Shopping Cart</span>
+            <h1 style="margin: 4px 0 12px;">Your Cart</h1>
+            ${cart.length === 0
+              ? '<p class="muted">Your cart is empty. Browse the catalog to add items.</p>'
+              : cart.map(item => `
+                <div class="cart-item">
+                  <div>
+                    <strong>${item.name}</strong>
+                    <div class="muted">Qty: ${item.qty} &times; $${item.price.toFixed(2)}</div>
+                  </div>
+                  <button type="button" class="btn btn-secondary" data-remove="${item.id}">Remove</button>
+                </div>
+              `).join('')
+            }
+            <div class="row" style="justify-content: space-between; margin-top: 16px;">
+              <strong>Total: $${total.toFixed(2)}</strong>
+              <div class="row">
+                <button type="button" class="btn btn-secondary" data-nav="/demo-store/catalog">Continue Shopping</button>
+                ${cart.length > 0 ? '<button type="button" class="btn" id="proceed-checkout-btn">Proceed to Checkout</button>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCheckout() {
+        const total = cart.reduce((s, item) => s + item.price * item.qty, 0);
+        return `
+          <div class="card">
+            <span class="badge">Simulated Checkout</span>
+            <h1 style="margin: 4px 0 8px;">Simulated Order Checkout</h1>
+            <p class="muted">No personal details, addresses, or payment credentials are collected or transmitted.</p>
+            <div style="margin: 12px 0;">
+              <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Delivery Speed (Non-PII Demo Option)</label>
+              <select id="shipping-option" style="padding:8px; border:1px solid var(--border); border-radius:6px;">
+                <option value="standard">Standard Demo Delivery (Free)</option>
+                <option value="express">Express Demo Delivery ($0.00)</option>
+              </select>
+            </div>
+            <p><strong>Order Summary Total:</strong> $${total.toFixed(2)}</p>
+            <div class="row">
+              <button type="button" class="btn" id="complete-order-btn">Complete Simulated Order</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/cart">Back to Cart</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderConfirmation() {
+        return `
+          <div class="card">
+            <span class="badge" style="background:#dcfce7; color:#166534;">Order Confirmed</span>
+            <h1 style="margin: 4px 0 8px;">Simulated Order Complete</h1>
+            <p class="muted">Thank you for testing the FlowLens demonstration e-commerce journey.</p>
+            <div class="row">
+              <button type="button" class="btn" data-nav="/demo-store">Return to Homepage</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/catalog">Browse Catalog</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        saveCart();
+        const path = window.location.pathname;
+        const q = new URLSearchParams(window.location.search);
+        const app = document.getElementById('app');
+
+        if (path.startsWith('/demo-store/catalog')) {
+          app.innerHTML = renderCatalog(q.get('category') || 'All');
+        } else if (path.startsWith('/demo-store/product/')) {
+          const id = path.replace('/demo-store/product/', '').split('/')[0];
+          trackEvent('view_product', { productId: id });
+          app.innerHTML = renderProduct(id);
+        } else if (path.startsWith('/demo-store/search')) {
+          app.innerHTML = renderSearch(q.get('q') || '');
+        } else if (path.startsWith('/demo-store/cart')) {
+          app.innerHTML = renderCart();
+        } else if (path.startsWith('/demo-store/checkout')) {
+          app.innerHTML = renderCheckout();
+        } else if (path.startsWith('/demo-store/order-confirmation')) {
+          app.innerHTML = renderConfirmation();
+        } else {
+          app.innerHTML = renderHome();
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        const navTarget = e.target.closest('[data-nav]');
+        if (navTarget) {
+          e.preventDefault();
+          navigate(navTarget.getAttribute('data-nav'));
+          return;
+        }
+        const catBtn = e.target.closest('[data-cat]');
+        if (catBtn) {
+          const cat = catBtn.getAttribute('data-cat');
+          trackEvent('filter_category', { category: cat });
+          navigate('/demo-store/catalog?category=' + encodeURIComponent(cat));
+          return;
+        }
+        const addBtn = e.target.closest('[data-add]');
+        if (addBtn) {
+          const id = addBtn.getAttribute('data-add');
+          const p = PRODUCTS.find(x => x.id === id);
+          if (p) {
+            const existing = cart.find(x => x.id === id);
+            if (existing) existing.qty += 1;
+            else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+            saveCart();
+            trackEvent('add_to_cart', { productId: p.id, price: p.price });
+            addBtn.textContent = 'Added!';
+            setTimeout(() => { addBtn.textContent = 'Add to Cart'; }, 600);
+          }
+          return;
+        }
+        const removeBtn = e.target.closest('[data-remove]');
+        if (removeBtn) {
+          const id = removeBtn.getAttribute('data-remove');
+          cart = cart.filter(x => x.id !== id);
+          saveCart();
+          trackEvent('remove_from_cart', { productId: id });
+          render();
+          return;
+        }
+        if (e.target.id === 'proceed-checkout-btn') {
+          trackEvent('begin_checkout', { items: cart.length });
+          navigate('/demo-store/checkout');
+          return;
+        }
+        if (e.target.id === 'complete-order-btn') {
+          const shipping = document.getElementById('shipping-option')?.value || 'standard';
+          trackEvent('complete_order', { shipping, items: cart.length });
+          cart = [];
+          saveCart();
+          navigate('/demo-store/order-confirmation');
+        }
+      });
+
+      document.getElementById('search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const term = document.getElementById('search-input').value.trim();
+        trackEvent('search_products', { queryLength: term.length });
+        navigate('/demo-store/search?q=' + encodeURIComponent(term));
+      });
+
+      window.addEventListener('popstate', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

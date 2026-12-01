@@ -6,11 +6,20 @@ import json
 import sys
 from typing import Any
 
-from ml.evaluate import evaluate_synthetic_benchmark
+from ml.evaluate import (
+    evaluate_independent_scenarios,
+    evaluate_sample_size_sweep,
+    evaluate_synthetic_benchmark,
+)
 from ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION
 from ml.model_store import load_model_metadata
 from ml.predict import predict_sessions
-from ml.train import DEFAULT_CONTAMINATION, MIN_TRAINING_SAMPLES, train_website_model
+from ml.train import (
+    DEFAULT_CONTAMINATION,
+    MIN_TRAINING_SAMPLES,
+    RECOMMENDED_MIN_TRAINING_SAMPLES,
+    train_website_model,
+)
 
 
 def handle_command(payload: dict[str, Any]) -> dict[str, Any]:
@@ -42,12 +51,21 @@ def handle_command(payload: dict[str, Any]) -> dict[str, Any]:
                 "feature_schema_version": FEATURE_SCHEMA_VERSION,
                 "feature_names": list(FEATURE_NAMES),
                 "min_required_samples": MIN_TRAINING_SAMPLES,
+                "recommended_min_samples": RECOMMENDED_MIN_TRAINING_SAMPLES,
             }
         return meta
 
     if action == "evaluate":
         contamination = float(payload.get("contamination", DEFAULT_CONTAMINATION))
         return evaluate_synthetic_benchmark(contamination=contamination)
+
+    if action == "evaluate_sweep":
+        contamination = float(payload.get("contamination", DEFAULT_CONTAMINATION))
+        return evaluate_sample_size_sweep(contamination=contamination)
+
+    if action == "evaluate_scenarios":
+        contamination = float(payload.get("contamination", DEFAULT_CONTAMINATION))
+        return evaluate_independent_scenarios(contamination=contamination)
 
     return {"status": "error", "message": f"Unknown ML CLI action: {action}"}
 

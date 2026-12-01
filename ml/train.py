@@ -28,6 +28,7 @@ from ml.model_store import (
 DEFAULT_SEED = 42
 DEFAULT_CONTAMINATION = 0.08
 MIN_TRAINING_SAMPLES = 15
+RECOMMENDED_MIN_TRAINING_SAMPLES = 50
 
 
 def train_website_model(
@@ -95,6 +96,13 @@ def train_website_model(
         model_version = f"iforest-v{version_number}"
 
         trained_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        is_preliminary = sample_count < RECOMMENDED_MIN_TRAINING_SAMPLES
+        preliminary_warning = (
+            f"Preliminary model trained on {sample_count} sessions. Collect at least "
+            f"{RECOMMENDED_MIN_TRAINING_SAMPLES} sessions and retrain for more stable anomaly boundaries."
+            if is_preliminary
+            else None
+        )
 
         artifact = {
             "model": model,
@@ -110,6 +118,9 @@ def train_website_model(
             "score_calibration": {"min": score_min, "max": score_max},
             "trained_at": trained_at,
             "sample_count": sample_count,
+            "recommended_min_samples": RECOMMENDED_MIN_TRAINING_SAMPLES,
+            "is_preliminary": is_preliminary,
+            "preliminary_warning": preliminary_warning,
             "training_duration_ms": duration_ms,
         }
 
@@ -124,6 +135,9 @@ def train_website_model(
             "random_state": int(random_state),
             "sample_count": sample_count,
             "min_required_samples": min_samples,
+            "recommended_min_samples": RECOMMENDED_MIN_TRAINING_SAMPLES,
+            "is_preliminary": is_preliminary,
+            "preliminary_warning": preliminary_warning,
             "training_duration_ms": duration_ms,
             "trained_at": trained_at,
             "baseline_stats": baseline_stats,

@@ -106,3 +106,28 @@ def test_evaluation_and_cli_benchmark():
 
     cli_eval = handle_command({"action": "evaluate"})
     assert cli_eval["benchmark_type"] == "synthetic_held_out"
+
+    sweep = handle_command({"action": "evaluate_sweep"})
+    assert sweep["benchmark_type"] == "sample_size_sweep"
+    assert [row["train_samples"] for row in sweep["sweep"]] == [15, 30, 50, 100, 200]
+    assert sweep["sweep"][0]["is_preliminary"] is True
+    assert sweep["sweep"][2]["is_preliminary"] is False
+
+    scenarios = handle_command({"action": "evaluate_scenarios"})
+    assert scenarios["benchmark_type"] == "independent_scenarios"
+    assert "rapid_navigation" in scenarios["scenarios"]
+    assert "homepage_browsing" in scenarios["scenarios"]
+
+
+def test_preliminary_model_warning_threshold(tmp_path: Path):
+    small_data = generate_synthetic_dataset(n_normal=18, n_unusual=2, seed=42)
+    small_meta = train_website_model("site-small", small_data, artifacts_root=tmp_path)
+    assert small_meta["status"] == "trained"
+    assert small_meta["is_preliminary"] is True
+    assert "Preliminary model" in str(small_meta["preliminary_warning"])
+
+    adequate_data = generate_synthetic_dataset(n_normal=50, n_unusual=5, seed=42)
+    adequate_meta = train_website_model("site-adequate", adequate_data, artifacts_root=tmp_path)
+    assert adequate_meta["status"] == "trained"
+    assert adequate_meta["is_preliminary"] is False
+    assert adequate_meta["preliminary_warning"] is None
