@@ -516,7 +516,7 @@ export function StudioDashboard({
                   rel="noreferrer"
                   style={quickExplorerLinkStyle()}
                 >
-                  Demo Store &nearr;
+                  {'Demo Store \u2197'}
                 </a>
               </div>
             )}
