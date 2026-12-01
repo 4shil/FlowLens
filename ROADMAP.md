@@ -26,10 +26,12 @@
 - [x] Merge PR #2 into `main` and delete phase branch.
 
 ## Phase 3: Aggregated Website Navigation Graph / Master Graph (Sep 22–29, 2026)
-- [ ] Implement multi-session transition aggregation query (`getNavigationGraph.ts`) to compute weighted directed transitions.
-- [ ] Add `/api/websites/[websiteId]/journeys/master-graph` route with authentication and filtering.
-- [ ] Build interactive Master Graph visualization on `/websites/[websiteId]/master-graph` with node clustering, edge weights, and threshold pruning.
-- [ ] Add unit tests and verify production build.
+- [x] Implement Directly-Follows Graph (DFG) aggregation engine (`src/lib/master-graph-engine.ts`) with trace isolation (`sessionId::visitId`), URL sanitization, duration metrics, loop detection, visual scaling, and layered layout.
+- [x] Implement deterministic statistical insights engine (`src/lib/master-graph-insights.ts`) with evidence-backed non-speculative findings.
+- [x] Implement bounded SQL query (`src/queries/sql/journeys/getNavigationGraph.ts`), secured `/api/websites/[websiteId]/journeys/master-graph` route, and OpenAPI contract (`getWebsiteMasterGraph`).
+- [x] Build interactive Master Graph visualization on `/websites/[websiteId]/master-graph` with custom nodes/edges, search, fullscreen, simplified view, filter controls, node/edge inspection drawers linked to Phase 2 User Journey Explorer, and lightweight polling.
+- [x] Verify all Phase 3 unit/API/UI tests, production build, and live Playwright Chromium UI flow.
+- [x] Merge PR #3 into `main` and delete phase branch.
 
 ## Phase 4: CPU-Only ML Session Anomaly Detection (Sep 30–Oct 7, 2026)
 - [ ] Initialize Python environment with `scikit-learn` and `numpy` (CPU-only).
@@ -37,6 +39,6 @@
 - [ ] Add anomaly scoring endpoints and surface anomaly badges in `SessionsTable.tsx` and `SessionProfile.tsx`.
 
 ## Phase 5: Automated Behavioral Insights & Final Evaluation (Oct 8–13, 2026)
-- [ ] Generate deterministic behavioral insights from top navigation paths, drop-off nodes, and Isolation Forest anomaly summaries.
+- [ ] Generate deterministic behavioral insights combining navigation graphs and Isolation Forest anomaly summaries.
 - [ ] Display insights summary card in Overview / Journeys UI.
 - [ ] Complete full academic project documentation, test evaluation report, and final polish.
