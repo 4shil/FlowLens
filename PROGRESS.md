@@ -10,4 +10,4 @@
 - **Phase 6.2 (Widget Engine & Bento Layout System):** Completed on `phase/06-2-widget-engine`, merged into `main` via PR #7 (`1a592cf2e`), and verified with `tsc`, Biome, and Vitest (4/4 tests).
 - **Phase 6.3 (Predefined Dashboard Templates):** Completed on `phase/06-3-templates`, merged into `main` via PR #8 (`f60ed5d67`), and verified with Vitest (7/7 tests), `pnpm run build`, and Playwright browser checks.
 - **Phase 6.4 (Dashboard Studio Customization & Persistence):** Completed on `phase/06-4-customization`, merged into `main` via PR #9 (`adee9ad73`), and verified with Vitest (12/12 tests), `pnpm run build`, and Playwright PostgreSQL save/load + JSON import checks.
-- **Phase 6.5 (Testing, Polish & Release):** Ready to start (`phase/06-5-release`).
+- **Phase 6.5 (Testing, Polish & Studio Release `v1.1.0`):** Completed on `phase/06-5-release`, merged into `main` via PR #10 (`4f65d67f2`), tagged `v1.1.0`, and verified with 10/10 Python tests, 34/34 FlowLens Vitest tests, and Playwright Light/Dark/mobile checks.
