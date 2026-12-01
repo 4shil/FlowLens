@@ -51,3 +51,4 @@
 - [x] **Phase 6.3:** Predefined template dashboards (`PR #8` merged into `main`).
 - [x] **Phase 6.4:** Dashboard Studio customization, JSON import/export, and persistence (`PR #9` merged into `main`).
 - [x] **Phase 6.5:** Final Phase 6 testing, polish, and `v1.1.0` release (`PR #10` merged into `main`).
+- [x] **Phase 6.6:** Curated templates (`Overview`, `User Flow`, `Visitor Intelligence`, `Behavior Analytics`, `Global Audience`, `ML Intelligence`, `Live Monitor`), interactive World Map & User Flow Sankey centerpieces, and clean view-first UX (`PR #11` merged into `main`).
