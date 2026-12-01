@@ -1,0 +1,429 @@
+.pageContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.controlsCard {
+  background: var(--zen-surface, #1e293b);
+  border: 1px solid var(--zen-border, #334155);
+  border-radius: var(--zen-radius, 8px);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 130px;
+}
+
+.filterLabel {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--zen-fg-muted, #94a3b8);
+}
+
+.filterSelect,
+.filterInput {
+  background: var(--zen-surface-sunken, #0f172a);
+  border: 1px solid var(--zen-border, #334155);
+  color: var(--zen-fg, #f8fafc);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  outline: none;
+}
+
+.filterSelect:focus,
+.filterInput:focus {
+  border-color: #38bdf8;
+}
+
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--zen-surface-sunken, #0f172a);
+  border: 1px solid var(--zen-border, #334155);
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-width: 190px;
+}
+
+.searchField {
+  background: transparent;
+  border: none;
+  color: var(--zen-fg, #f8fafc);
+  font-size: 12px;
+  width: 100%;
+  outline: none;
+}
+
+.statusBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--zen-border, rgba(255, 255, 255, 0.08));
+  font-size: 12px;
+  color: var(--zen-fg-muted, #94a3b8);
+}
+
+.legendList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--zen-fg-muted, #94a3b8);
+}
+
+.legendDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actionButton {
+  background: var(--zen-surface-sunken, #0f172a);
+  border: 1px solid var(--zen-border, #334155);
+  color: var(--zen-fg, #f8fafc);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.actionButton:hover {
+  border-color: #38bdf8;
+}
+
+.actionButtonActive {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.graphWrapper {
+  --zen-surface: #1e293b;
+  --zen-surface-sunken: #0f172a;
+  --zen-fg: #f8fafc;
+  --zen-fg-muted: #94a3b8;
+  --zen-border: #334155;
+  --zen-border-strong: #64748b;
+  width: 100%;
+  height: 620px;
+  min-height: 480px;
+  position: relative;
+  border-radius: var(--zen-radius, 8px);
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+.graphWrapperFullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh !important;
+  z-index: 9999;
+  border-radius: 0;
+  border: none;
+}
+
+.nodeCard {
+  background: var(--zen-surface, #1e293b);
+  border: 1px solid var(--zen-border, #334155);
+  border-left-width: 5px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nodeCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  border-color: var(--zen-border-strong, #64748b);
+}
+
+.nodeSelected {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+}
+
+.nodeSearchMatch {
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.55);
+  border-color: #22c55e;
+}
+
+.nodeDimmed {
+  opacity: 0.35;
+}
+
+.nodeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.roleBadge {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.4px;
+}
+
+.nodeTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zen-fg, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nodeMetricsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--zen-fg-muted, #94a3b8);
+  gap: 6px;
+}
+
+.metricPill {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.edgeLabelPill {
+  background: var(--zen-surface, #1e293b);
+  border: 1px solid var(--zen-border, #334155);
+  color: var(--zen-fg, #f8fafc);
+  border-radius: 12px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: all;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.edgeLabelSelected {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+}
+
+.detailDrawer {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 340px;
+  max-width: calc(100% - 28px);
+  max-height: calc(100% - 28px);
+  background: var(--zen-surface, #1e293b);
+  border: 1px solid var(--zen-border, #334155);
+  border-radius: var(--zen-radius, 8px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.detailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--zen-border, rgba(255, 255, 255, 0.08));
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.detailBody {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+  overflow-y: auto;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.detailStatBox {
+  background: var(--zen-surface-sunken, #0f172a);
+  border: 1px solid var(--zen-border, rgba(255, 255, 255, 0.06));
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailStatLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--zen-fg-muted, #94a3b8);
+}
+
+.detailStatValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--zen-fg, #f8fafc);
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  color: var(--zen-fg-muted, #94a3b8);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.closeButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--zen-fg, #f8fafc);
+}
+
+.insightsCard {
+  background: var(--zen-surface, #1e293b);
+  border: 1px solid var(--zen-border, #334155);
+  border-radius: var(--zen-radius, 8px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.insightsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.insightItem {
+  background: var(--zen-surface-sunken, #0f172a);
+  border: 1px solid var(--zen-border, rgba(255, 255, 255, 0.08));
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.insightItem:hover {
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.sessionLinkList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sessionLinkChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.sessionLinkChip:hover {
+  background: rgba(56, 189, 248, 0.22);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.summaryBox {
+  background: var(--zen-surface, #1e293b);
+  border: 1px solid var(--zen-border, #334155);
+  border-radius: var(--zen-radius, 8px);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
