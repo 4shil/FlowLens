@@ -47,7 +47,7 @@
 
 ## Phase 6: Dashboard Studio, Templates & Premium UI Upgrade
 - [x] **Phase 6.1:** Premium UI shell, light/dark SaaS design tokens, skeleton/empty/error states, keyboard skip-link, and reduced-motion support (PR #6 merged into `main`).
-- [ ] **Phase 6.2:** Widget engine and responsive bento dashboard layout system (`phase/06-2-widget-engine`).
+- [x] **Phase 6.2:** Widget engine and responsive bento dashboard layout system (`PR #7` merged into `main`).
 - [ ] **Phase 6.3:** Predefined template dashboards (`phase/06-3-templates`).
 - [ ] **Phase 6.4:** Dashboard Studio customization, JSON import/export, and persistence (`phase/06-4-customization`).
 - [ ] **Phase 6.5:** Final Phase 6 testing, polish, and release (`phase/06-5-release`).
