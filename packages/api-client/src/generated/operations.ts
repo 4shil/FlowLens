@@ -1570,6 +1570,46 @@ export const operations = {
     queryParams: ['startAt', 'endAt', 'search', 'page', 'pageSize', 'maxResults', 'period'],
     hasBody: false,
   },
+  getWebsiteAnomalies: {
+    operationId: 'getWebsiteAnomalies',
+    method: 'get',
+    path: '/api/websites/{websiteId}/anomalies',
+    pathParams: ['websiteId'],
+    queryParams: [
+      'path',
+      'referrer',
+      'title',
+      'query',
+      'os',
+      'browser',
+      'device',
+      'country',
+      'region',
+      'city',
+      'tag',
+      'hostname',
+      'distinctId',
+      'language',
+      'event',
+      'utmSource',
+      'utmMedium',
+      'utmCampaign',
+      'utmContent',
+      'utmTerm',
+      'segment',
+      'cohort',
+      'eventType',
+      'excludeBounce',
+      'match',
+      'startAt',
+      'endAt',
+      'timezone',
+      'unit',
+      'classification',
+      'search',
+    ],
+    hasBody: false,
+  },
   getWebsiteAttribution: {
     operationId: 'getWebsiteAttribution',
     method: 'get',
@@ -2182,6 +2222,7 @@ export const operations = {
       'timezone',
       'unit',
       'eventMode',
+      'sessionClassification',
       'deviceFilter',
       'browserFilter',
       'entryPage',
@@ -2804,6 +2845,14 @@ export const operations = {
     queryParams: ['startAt', 'endAt', 'distinctId', 'period'],
     hasBody: false,
   },
+  getWebsiteSessionAnomaly: {
+    operationId: 'getWebsiteSessionAnomaly',
+    method: 'get',
+    path: '/api/websites/{websiteId}/sessions/{sessionId}/anomaly',
+    pathParams: ['websiteId', 'sessionId'],
+    queryParams: [],
+    hasBody: false,
+  },
   getWebsiteSessionProperties: {
     operationId: 'getWebsiteSessionProperties',
     method: 'get',
@@ -3152,6 +3201,14 @@ export const operations = {
     pathParams: ['websiteId'],
     queryParams: [],
     hasBody: false,
+  },
+  runWebsiteAnomalyAction: {
+    operationId: 'runWebsiteAnomalyAction',
+    method: 'post',
+    path: '/api/websites/{websiteId}/anomalies',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
   },
   saveWebsiteReplay: {
     operationId: 'saveWebsiteReplay',
@@ -4484,6 +4541,17 @@ export abstract class GeneratedUmamiClient {
   }
 
   /**
+   * Get website session anomaly scores and ML model status
+   * `GET /api/websites/{websiteId}/anomalies`
+   */
+  getWebsiteAnomalies(
+    input: OperationInput<'getWebsiteAnomalies'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsiteAnomalies'>> {
+    return this.execute('getWebsiteAnomalies', input, options);
+  }
+
+  /**
    * Get website attribution
    * Attributes conversions for a page path or custom event to referrers, paid ads, and UTM parameters using a first-click or last-click model.
    * `GET /api/websites/{websiteId}/attribution`
@@ -5023,6 +5091,17 @@ export abstract class GeneratedUmamiClient {
   }
 
   /**
+   * Get stored ML anomaly result for a single session
+   * `GET /api/websites/{websiteId}/sessions/{sessionId}/anomaly`
+   */
+  getWebsiteSessionAnomaly(
+    input: OperationInput<'getWebsiteSessionAnomaly'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsiteSessionAnomaly'>> {
+    return this.execute('getWebsiteSessionAnomaly', input, options);
+  }
+
+  /**
    * Get a session's custom properties
    * Returns custom property records, data types, and values for the specified website session.
    * `GET /api/websites/{websiteId}/sessions/{sessionId}/properties`
@@ -5212,6 +5291,17 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'resetWebsite'>> {
     return this.execute('resetWebsite', input, options);
+  }
+
+  /**
+   * Train, retrain, analyze, or evaluate session anomaly model
+   * `POST /api/websites/{websiteId}/anomalies`
+   */
+  runWebsiteAnomalyAction(
+    input: OperationInput<'runWebsiteAnomalyAction'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'runWebsiteAnomalyAction'>> {
+    return this.execute('runWebsiteAnomalyAction', input, options);
   }
 
   /**
