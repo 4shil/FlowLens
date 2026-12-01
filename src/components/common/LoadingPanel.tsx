@@ -11,6 +11,8 @@ export interface LoadingPanelProps extends ColumnProps {
   isFetching?: boolean;
   loadingIcon?: 'dots' | 'spinner';
   loadingPlacement?: 'center' | 'absolute' | 'inline';
+  skeleton?: boolean;
+  skeletonHeight?: number | string;
   renderEmpty?: () => ReactNode;
   children: ReactNode;
 }
@@ -23,14 +25,30 @@ export function LoadingPanel({
   isFetching,
   loadingIcon = 'dots',
   loadingPlacement = 'absolute',
+  skeleton = false,
+  skeletonHeight = 140,
   renderEmpty = () => <Empty />,
   children,
   ...props
 }: LoadingPanelProps): ReactNode {
   const empty = isEmpty ?? checkEmpty(data);
 
-  // Show loading spinner only if no data exists
+  // Show loading skeleton or spinner only if no data exists
   if (isLoading || isFetching) {
+    if (skeleton) {
+      return (
+        <Column
+          role="status"
+          aria-busy="true"
+          aria-label="Loading content"
+          width="100%"
+          gap="2"
+          {...props}
+        >
+          <div className="fl-skeleton" style={{ width: '100%', height: skeletonHeight }} />
+        </Column>
+      );
+    }
     return (
       <Column position="relative" height="100%" width="100%" {...props}>
         <Loading icon={loadingIcon} placement={loadingPlacement} />

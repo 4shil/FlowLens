@@ -15,8 +15,13 @@ export function Empty({ message }: EmptyProps) {
       justifyContent="center"
       width="100%"
       height="100%"
-      minHeight="70px"
+      minHeight="84px"
+      padding="4"
       flexGrow={1}
+      style={{
+        borderRadius: 'var(--fl-radius-card, 12px)',
+        border: '1px dashed var(--fl-border-subtle, rgba(148, 163, 184, 0.25))',
+      }}
     >
       {message || t(messages.noDataAvailable)}
     </Row>

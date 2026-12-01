@@ -12,10 +12,11 @@
 }
 
 .card {
-  background: var(--zen-surface);
-  border: 1px solid var(--zen-border);
-  border-radius: var(--zen-radius, 8px);
-  padding: 16px;
+  background: var(--fl-surface-card, var(--zen-surface));
+  border: 1px solid var(--fl-border-subtle, var(--zen-border));
+  border-radius: var(--fl-radius-card, 14px);
+  box-shadow: var(--fl-shadow-card, none);
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;

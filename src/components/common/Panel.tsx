@@ -36,6 +36,7 @@ export function Panel({
   allowFullscreen,
   toolbar,
   style,
+  className,
   children,
   height,
   width,
@@ -52,12 +53,11 @@ export function Panel({
     <Column
       paddingY="6"
       paddingX={{ base: '3', md: '6' }}
-      border
-      borderRadius
       backgroundColor="surface"
       position="relative"
       gap
       {...props}
+      className={['fl-card', className].filter(Boolean).join(' ')}
       style={{ ...style, ...(isFullscreen ? fullscreenStyles : { height, width }) }}
     >
       {title && <Heading>{title}</Heading>}
@@ -67,14 +67,24 @@ export function Panel({
           {toolbar}
           {allowFullscreen &&
             (isFullscreen ? (
-              <Button size="sm" variant="quiet" onPress={handleFullscreen}>
+              <Button
+                size="sm"
+                variant="quiet"
+                aria-label="Exit fullscreen"
+                onPress={handleFullscreen}
+              >
                 <Icon>
                   <X />
                 </Icon>
               </Button>
             ) : (
               <TooltipTrigger delay={0}>
-                <Button size="sm" variant="quiet" onPress={handleFullscreen}>
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  aria-label={t(labels.maximize)}
+                  onPress={handleFullscreen}
+                >
                   <Icon>
                     <Maximize />
                   </Icon>
