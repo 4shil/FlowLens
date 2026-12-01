@@ -27,7 +27,13 @@ const STORAGE_TEMPLATE_KEY = 'flowlens_studio_template_id';
 const STORAGE_WEBSITE_KEY = 'flowlens_studio_website_id';
 const CURATED_TEMPLATES = DASHBOARD_TEMPLATES.filter(t => t.id !== 'blank-custom');
 
-export function StudioDashboard({ editing = false }: { editing?: boolean }) {
+export function StudioDashboard({
+  editing = false,
+  fixedWebsiteId,
+}: {
+  editing?: boolean;
+  fixedWebsiteId?: string;
+}) {
   const { get, post, del } = useApi();
   const { data: websitesRes, isLoading: websitesLoading } = useUserWebsitesQuery(
     {},
@@ -43,11 +49,18 @@ export function StudioDashboard({ editing = false }: { editing?: boolean }) {
   });
 
   const [selectedWebsiteId, setSelectedWebsiteId] = useState<string>(() => {
+    if (fixedWebsiteId) return fixedWebsiteId;
     if (typeof window !== 'undefined') {
       return localStorage.getItem(STORAGE_WEBSITE_KEY) || '';
     }
     return '';
   });
+
+  useEffect(() => {
+    if (fixedWebsiteId) {
+      setSelectedWebsiteId(fixedWebsiteId);
+    }
+  }, [fixedWebsiteId]);
 
   const [savedLayouts, setSavedLayouts] = useState<StudioDashboardLayout[]>([]);
   const [activeLayoutId, setActiveLayoutId] = useState<string>('');
@@ -354,7 +367,7 @@ export function StudioDashboard({ editing = false }: { editing?: boolean }) {
               </label>
             )}
 
-            {websites.length > 0 && (
+            {!fixedWebsiteId && websites.length > 0 && (
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
                 <span style={{ color: 'var(--zen-fg-muted)' }}>Website:</span>
                 <select
@@ -462,6 +475,51 @@ export function StudioDashboard({ editing = false }: { editing?: boolean }) {
                 </button>
               );
             })}
+            {selectedWebsiteId && (
+              <div
+                data-test="studio-quick-explorers"
+                style={{
+                  marginLeft: 'auto',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 6,
+                  alignItems: 'center',
+                }}
+              >
+                <Link
+                  href={`/websites/${selectedWebsiteId}/sessions`}
+                  style={quickExplorerLinkStyle()}
+                >
+                  Sessions
+                </Link>
+                <Link
+                  href={`/websites/${selectedWebsiteId}/user-journey`}
+                  style={quickExplorerLinkStyle()}
+                >
+                  User Journey
+                </Link>
+                <Link
+                  href={`/websites/${selectedWebsiteId}/master-graph`}
+                  style={quickExplorerLinkStyle()}
+                >
+                  Master Graph
+                </Link>
+                <Link
+                  href={`/websites/${selectedWebsiteId}/anomalies`}
+                  style={quickExplorerLinkStyle()}
+                >
+                  Anomaly Detection
+                </Link>
+                <a
+                  href={`/demo-store/index.html?websiteId=${selectedWebsiteId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={quickExplorerLinkStyle()}
+                >
+                  Demo Store &nearr;
+                </a>
+              </div>
+            )}
           </nav>
         )}
 
@@ -661,5 +719,18 @@ function actionBtnStyle(primary: boolean) {
     fontSize: 12,
     fontWeight: 600,
     cursor: 'pointer',
+  };
+}
+
+function quickExplorerLinkStyle() {
+  return {
+    padding: '4px 10px',
+    borderRadius: 999,
+    border: '1px solid var(--fl-border-subtle)',
+    background: 'var(--zen-surface)',
+    color: 'var(--zen-fg)',
+    fontSize: 11.5,
+    fontWeight: 500,
+    textDecoration: 'none',
   };
 }
