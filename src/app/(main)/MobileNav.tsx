@@ -68,7 +68,14 @@ export function MobileNav() {
   ];
 
   return (
-    <Grid columns="auto 1fr" flexGrow={1} backgroundColor="surface-sunken" borderRadius>
+    <Grid
+      columns="auto 1fr"
+      flexGrow={1}
+      className="fl-card"
+      paddingX="2"
+      paddingY="1"
+      alignItems="center"
+    >
       <MobileMenuButton>
         {({ close }) => {
           return (
