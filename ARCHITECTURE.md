@@ -50,5 +50,19 @@
 - **Global Navigation (`src/app/(main)/SideNav.tsx`, `src/app/(main)/MobileNav.tsx`):** Displays FlowLens branding and links `Dashboard`, `Boards`, `Websites`, `Links`, `Pixels`, and `Settings`.
 - **Placeholder Routes:**
   - `/websites/[websiteId]/user-journey` → hooks into `getSessionActivity` & `useSessionActivityQuery` for Phase 2 React Flow rendering.
-  - `/websites/[websiteId]/master-graph` → hooks into `website_event` transition aggregation for Phase 2 site-wide React Flow graph.
-  - `/websites/[websiteId]/anomalies` → hooks into `getWebsiteSessions` + CPU-only `ml/anomaly_detector.py` for Phase 3 Isolation Forest scoring.
+  - `/websites/[websiteId]/master-graph` → aggregates multi-session `website_event` transitions via `getNavigationGraphEvents` and `buildMasterNavigationGraph`.
+  - `/websites/[websiteId]/anomalies` → hooks into `getWebsiteSessions` + CPU-only `ml/anomaly_detector.py` for Phase 4 Isolation Forest scoring.
+
+## 4. Phase 3 Master Graph Process Discovery (Directly-Follows Graph)
+- **Bounded Event Retrieval (`src/queries/sql/journeys/getNavigationGraph.ts`):**
+  - Queries recent `website_event` rows joined with `session` metadata (`device`, `browser`, `os`, `country`) using `parseFilters(..., { joinSession: true })`, bounded by `limit` (default `5000`, max `10000`) to ensure fast execution on ordinary laptops.
+- **API Route & OpenAPI Contract (`src/app/api/websites/[websiteId]/journeys/master-graph/`):**
+  - Enforces `canViewWebsiteSection(auth, websiteId, 'journeys')` to guarantee tenant/website isolation.
+  - Validates query parameters (`masterGraphQuerySchema`) and returns `{ graph, insights, generatedAt }`.
+- **Directly-Follows Graph (DFG) Algorithm (`src/lib/master-graph-engine.ts`):**
+  1. **Trace Isolation:** Groups events strictly by `${sessionId}::${visitId}` so unrelated sessions never produce artificial transitions.
+  2. **Normalization & Sanitization:** Strips jitter duplicates (`<= 250ms`), normalizes URL paths, redacts sensitive query parameters (`[REDACTED]`), and classifies `page`, `event`, and `error` nodes.
+  3. **Transition Aggregation:** Computes node metrics (`totalVisits`, `uniqueVisitors`, `entryCount`, `exitCount`, `observedExitRate`) and edge metrics (`transitionCount`, `uniqueSessions`, `avgDurationMs`, `percentageOfSourceOutgoing`, `isCycleEdge`).
+  4. **Pruning & Layered Layout:** Filters edges below `minTransitionFrequency`, bounds nodes to `maxNodes` (`simplifiedMode` support), and places nodes into left-to-right BFS ranks seeded by entry pages.
+- **Deterministic Statistical Insights (`src/lib/master-graph-insights.ts`):**
+  - Extracts evidence-backed statistical summaries (top traffic node, entry point, dominant transition, high observed exit share, repeated loops, longest observed inter-event interval, rare paths) without speculative causal claims.
