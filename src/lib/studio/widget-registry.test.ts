@@ -7,8 +7,11 @@ import {
 } from './widget-registry';
 
 describe('widget-registry', () => {
-  it('registers all 14 required FlowLens Studio widget types with valid size constraints', () => {
-    expect(ALL_WIDGET_TYPES).toHaveLength(14);
+  it('registers all 17 FlowLens Studio widget types with valid size constraints', () => {
+    expect(ALL_WIDGET_TYPES).toHaveLength(17);
+    expect(ALL_WIDGET_TYPES).toContain('world_map');
+    expect(ALL_WIDGET_TYPES).toContain('user_flow_sankey');
+    expect(ALL_WIDGET_TYPES).toContain('compact_kpi_strip');
     for (const type of ALL_WIDGET_TYPES) {
       const def = getWidgetDefinition(type);
       expect(def.minColSpan).toBeGreaterThanOrEqual(1);
