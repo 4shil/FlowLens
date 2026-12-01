@@ -15,7 +15,12 @@ import { IconLabel } from '@/components/common/IconLabel';
 import Link from '@/components/common/Link';
 import { OverlayScrollArea } from '@/components/common/OverlayScrollArea';
 import styles from '@/components/common/OverlayScrollArea.module.css';
-import { useGlobalState, useMessages, useNavigation } from '@/components/hooks';
+import {
+  useGlobalState,
+  useMessages,
+  useNavigation,
+  useUserWebsitesQuery,
+} from '@/components/hooks';
 import {
   Globe,
   Grid2x2,
@@ -23,15 +28,31 @@ import {
   LinkIcon,
   PanelLeft,
   PanelsLeftBottom,
+  Route,
   Settings,
+  ShieldAlert,
+  User,
 } from '@/components/icons';
 import { UserButton } from '@/components/input/UserButton';
-import { Logo } from '@/components/svg';
+import { Logo, Network } from '@/components/svg';
 
 export function SideNav(props: any) {
   const { t, labels } = useMessages();
   const { pathname, renderUrl, websiteId, teamId } = useNavigation();
   const [isCollapsed] = useGlobalState('sidenav-collapsed', false);
+  const { data: userWebsites } = useUserWebsitesQuery(
+    { teamId },
+    { pageSize: 10 },
+    { enabled: !websiteId },
+  );
+  const websiteList: Array<{ id: string; name: string }> = userWebsites?.data || [];
+  const savedSiteId =
+    typeof window !== 'undefined' ? localStorage.getItem('flowlens_studio_website_id') : null;
+  const activeSite =
+    websiteList.find(w => w.id === savedSiteId) ||
+    websiteList.find(w => w.name.includes('FlowLens Demo Store')) ||
+    websiteList[0];
+  const quickSiteId = websiteId || activeSite?.id;
 
   const links = [
     ...(!teamId
@@ -163,6 +184,85 @@ export function SideNav(props: any) {
                 </Link>
               );
             })}
+            {quickSiteId && (
+              <Column gap="1" marginTop="3" paddingTop="2" border="top">
+                {!isCollapsed && (
+                  <Row paddingX="3" marginBottom="1">
+                    <Text size="xs" weight="bold" color="muted">
+                      FLOWLENS STUDIO
+                    </Text>
+                  </Row>
+                )}
+                {[
+                  {
+                    id: 'quick-sessions',
+                    label: 'Sessions',
+                    href: renderUrl(`/websites/${quickSiteId}/sessions`, false),
+                    icon: <User />,
+                  },
+                  {
+                    id: 'quick-journey',
+                    label: 'User Journey',
+                    href: renderUrl(`/websites/${quickSiteId}/user-journey`, false),
+                    icon: <Route />,
+                  },
+                  {
+                    id: 'quick-master',
+                    label: 'Master Graph',
+                    href: renderUrl(`/websites/${quickSiteId}/master-graph`, false),
+                    icon: <Network />,
+                  },
+                  {
+                    id: 'quick-anomalies',
+                    label: 'Anomaly Detection',
+                    href: renderUrl(`/websites/${quickSiteId}/anomalies`, false),
+                    icon: <ShieldAlert />,
+                  },
+                ].map(item => {
+                  const rowEl = (
+                    <Row
+                      tabIndex={0}
+                      alignItems="center"
+                      justifyContent={isCollapsed ? 'center' : undefined}
+                      className="fl-nav-item"
+                      hover={{ backgroundColor: 'surface-sunken' }}
+                      minHeight="9"
+                    >
+                      <IconLabel icon={item.icon} label={isCollapsed ? '' : item.label} padding />
+                    </Row>
+                  );
+                  return (
+                    <Link key={item.id} href={item.href} role="button">
+                      {isCollapsed ? (
+                        <TooltipTrigger delay={0}>
+                          {rowEl}
+                          <Tooltip placement="right">{item.label}</Tooltip>
+                        </TooltipTrigger>
+                      ) : (
+                        rowEl
+                      )}
+                    </Link>
+                  );
+                })}
+                <a
+                  href={`/demo-store/index.html?websiteId=${quickSiteId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ textDecoration: 'none', color: 'inherit' }}
+                >
+                  <Row
+                    tabIndex={0}
+                    alignItems="center"
+                    justifyContent={isCollapsed ? 'center' : undefined}
+                    className="fl-nav-item"
+                    hover={{ backgroundColor: 'surface-sunken' }}
+                    minHeight="9"
+                  >
+                    <IconLabel icon={<Globe />} label={isCollapsed ? '' : 'Demo Store'} padding />
+                  </Row>
+                </a>
+              </Column>
+            )}
           </Column>
         )}
       </OverlayScrollArea>
