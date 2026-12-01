@@ -46,6 +46,7 @@ async function launchBrowser() {
 const BASE_URL = process.env.FLOWLENS_URL || 'http://127.0.0.1:3000';
 const ADMIN_USERNAME = process.env.FLOWLENS_ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.FLOWLENS_ADMIN_PASSWORD || 'umami';
+const DEMO_WEBSITE_ID = process.env.DEMO_WEBSITE_ID || '';
 const TOTAL_SESSIONS = Number(process.env.DEMO_SESSION_COUNT || 210);
 const CONCURRENCY = Number(process.env.DEMO_CONCURRENCY || 6);
 
@@ -225,14 +226,20 @@ async function runSingleSession(browser, websiteId, item) {
 
 async function main() {
   const t0 = Date.now();
-  const login = await apiJson('/api/auth/login', {
-    method: 'POST',
-    body: { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
-  });
-  const token = login.token;
-  if (!token) throw new Error('Failed to authenticate admin user.');
+  let token = '';
+  let website = null;
 
-  const website = await ensureDemoWebsite(token);
+  if (DEMO_WEBSITE_ID) {
+    website = { id: DEMO_WEBSITE_ID, name: 'FlowLens Demo Store' };
+  } else {
+    const login = await apiJson('/api/auth/login', {
+      method: 'POST',
+      body: { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
+    });
+    token = login.token;
+    if (!token) throw new Error('Failed to authenticate admin user.');
+    website = await ensureDemoWebsite(token);
+  }
   const { plan, counts } = buildScenarioPlan(TOTAL_SESSIONS);
 
   console.log(
@@ -269,6 +276,23 @@ async function main() {
     await Promise.all(workers);
   } finally {
     await browser.close();
+  }
+
+  if (!token) {
+    console.log(
+      JSON.stringify(
+        {
+          status: 'ok',
+          elapsedSec: Number(((Date.now() - t0) / 1000).toFixed(2)),
+          completedSessions: completed,
+          failedSessions: failed,
+          websiteId: website.id,
+        },
+        null,
+        2,
+      ),
+    );
+    return;
   }
 
   const endAt = Date.now() + 60_000;
