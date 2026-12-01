@@ -7,10 +7,37 @@
  * and /api/send ingestion pipeline into PostgreSQL.
  */
 
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('@playwright/test');
+
+async function launchBrowser() {
+  if (process.env.PLAYWRIGHT_EXECUTABLE_PATH) {
+    return chromium.launch({
+      headless: true,
+      executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH,
+    });
+  }
+  try {
+    return await chromium.launch({ headless: true });
+  } catch {
+    const pwCache = path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright');
+    if (fs.existsSync(pwCache)) {
+      const dirs = fs.readdirSync(pwCache).filter(d => d.startsWith('chromium-')).sort().reverse();
+      for (const dir of dirs) {
+        const exe = path.join(pwCache, dir, 'chrome-win64', 'chrome.exe');
+        if (fs.existsSync(exe)) {
+          return chromium.launch({ headless: true, executablePath: exe });
+        }
+      }
+    }
+    return chromium.launch({ headless: true, channel: 'msedge' });
+  }
+}
 
 const BASE_URL = process.env.FLOWLENS_URL || 'http://127.0.0.1:3000';
 const ADMIN_USERNAME = process.env.FLOWLENS_ADMIN_USER || 'admin';
@@ -199,7 +226,7 @@ async function main() {
     }),
   );
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchBrowser();
   let completed = 0;
   let failed = 0;
 
