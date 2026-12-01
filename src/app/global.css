@@ -4,11 +4,51 @@
 
 /* Preserve the brand accent when Zen applies its light or dark theme tokens. */
 :root,
-[data-theme="light"],
+[data-theme="light"] {
+  --zen-primary: oklch(58.5% 0.215 258.5);
+  --zen-primary-fg: oklch(98.5% 0 0);
+  --zen-surface: #ffffff;
+  --zen-surface-raised: #f5f7fb;
+  --zen-surface-sunken: #eef2f8;
+  --zen-border: rgba(15, 23, 42, 0.08);
+  --fl-surface-card: #ffffff;
+  --fl-surface-glass: rgba(245, 247, 251, 0.84);
+  --fl-border-subtle: rgba(15, 23, 42, 0.08);
+  --fl-border-strong: rgba(15, 23, 42, 0.14);
+  --fl-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --fl-shadow-shell: 0 2px 8px rgba(15, 23, 42, 0.04), 0 10px 24px rgba(15, 23, 42, 0.03);
+  --fl-radius-card: 14px;
+  --fl-radius-shell: 16px;
+  --fl-radius-pill: 10px;
+  --fl-nav-active-bg: rgba(37, 99, 235, 0.09);
+  --fl-nav-active-fg: #1d4ed8;
+  --fl-skeleton-base: #e8edf5;
+  --fl-skeleton-shine: #f4f7fb;
+  --fl-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px rgba(37, 99, 235, 0.55);
+}
+
 [data-theme="dark"],
 .dark {
-  --zen-primary: oklch(62.3% 0.214 259.815);
+  --zen-primary: oklch(64.5% 0.205 259.5);
   --zen-primary-fg: oklch(98.5% 0 0);
+  --zen-surface: #111827;
+  --zen-surface-raised: #0b1120;
+  --zen-surface-sunken: #1e293b;
+  --zen-border: rgba(148, 163, 184, 0.14);
+  --fl-surface-card: #111827;
+  --fl-surface-glass: rgba(11, 17, 32, 0.84);
+  --fl-border-subtle: rgba(148, 163, 184, 0.14);
+  --fl-border-strong: rgba(148, 163, 184, 0.24);
+  --fl-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.2);
+  --fl-shadow-shell: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --fl-radius-card: 14px;
+  --fl-radius-shell: 16px;
+  --fl-radius-pill: 10px;
+  --fl-nav-active-bg: rgba(59, 130, 246, 0.16);
+  --fl-nav-active-fg: #93c5fd;
+  --fl-skeleton-base: #1e293b;
+  --fl-skeleton-shine: #283548;
+  --fl-focus-ring: 0 0 0 2px #0b1120, 0 0 0 4px rgba(96, 165, 250, 0.65);
 }
 
 /* Zen's rem-based typography and spacing assume the browser's default root size. */
@@ -116,5 +156,100 @@ select:is(:-webkit-autofill, :autofill):focus {
   .rr-controller__btns .label {
     margin: 0 4px;
     font-size: 12px;
+  }
+}
+
+/* FlowLens Phase 6.1: Premium SaaS surface, navigation, skeleton, and accessibility utilities */
+.fl-shell-sidebar {
+  background-color: var(--fl-surface-card);
+  border: 1px solid var(--fl-border-subtle);
+  border-radius: var(--fl-radius-shell);
+  box-shadow: var(--fl-shadow-shell);
+}
+
+.fl-shell-topbar {
+  background-color: var(--fl-surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--fl-border-subtle);
+}
+
+.fl-card {
+  background-color: var(--fl-surface-card);
+  border: 1px solid var(--fl-border-subtle);
+  border-radius: var(--fl-radius-card);
+  box-shadow: var(--fl-shadow-card);
+}
+
+.fl-nav-item {
+  border-radius: var(--fl-radius-pill);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.fl-nav-item-active {
+  background-color: var(--fl-nav-active-bg);
+  color: var(--fl-nav-active-fg);
+}
+
+.fl-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 9999;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background-color: var(--zen-primary);
+  color: var(--zen-primary-fg);
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.fl-skip-link:focus {
+  left: 12px;
+  box-shadow: var(--fl-focus-ring);
+}
+
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--fl-focus-ring);
+}
+
+@keyframes fl-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.fl-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--fl-skeleton-base) 25%,
+    var(--fl-skeleton-shine) 50%,
+    var(--fl-skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: 10px;
+  animation: fl-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .fl-skeleton {
+    animation: none;
+    background: var(--fl-skeleton-base);
   }
 }

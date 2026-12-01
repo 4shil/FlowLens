@@ -78,16 +78,17 @@ export function SideNav(props: any) {
 
   return (
     <Column
+      as="nav"
+      aria-label="Primary navigation"
       {...props}
+      className={['fl-shell-sidebar', props.className].filter(Boolean).join(' ')}
       backgroundColor="surface"
-      border
-      borderRadius
       padding="2"
       flexGrow="1"
       minHeight="0"
       margin="2"
       style={{
-        width: isCollapsed ? '60px' : '240px',
+        width: isCollapsed ? '64px' : '244px',
         transition: 'width 0.2s ease-in-out',
         overflow: 'hidden',
       }}
@@ -132,9 +133,8 @@ export function SideNav(props: any) {
                   tabIndex={0}
                   alignItems="center"
                   justifyContent={isCollapsed ? 'center' : undefined}
+                  className={`fl-nav-item ${isSelected ? 'fl-nav-item-active' : ''}`}
                   hover={{ backgroundColor: 'surface-sunken' }}
-                  backgroundColor={isSelected ? 'surface-sunken' : undefined}
-                  borderRadius
                   minHeight="9"
                 >
                   <IconLabel
@@ -146,7 +146,12 @@ export function SideNav(props: any) {
                 </Row>
               );
               return (
-                <Link key={id} href={renderUrl(path, false)} role="button">
+                <Link
+                  key={id}
+                  href={renderUrl(path, false)}
+                  role="button"
+                  aria-current={isSelected ? 'page' : undefined}
+                >
                   {isCollapsed ? (
                     <TooltipTrigger delay={0}>
                       {content}

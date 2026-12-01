@@ -37,16 +37,18 @@ export function TopNav() {
 
   return (
     <Row
+      as="header"
+      aria-label="Workspace context"
+      className="fl-shell-topbar"
       position="sticky"
       top="0"
       alignItems="center"
       justifyContent="flex-start"
       paddingY="2"
-      paddingX="3"
+      paddingX="4"
       paddingRight="5"
       width="100%"
       zIndex={100}
-      backgroundColor="surface-raised"
     >
       <Row alignItems="center">
         <TeamsButton />

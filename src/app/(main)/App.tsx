@@ -92,7 +92,8 @@ export function App({ children }) {
             This team is temporarily unavailable.
           </Text>
           <Text color="muted">
-            This team&apos;s subscription payment is overdue. Please contact the team owner to restore access.
+            This team&apos;s subscription payment is overdue. Please contact the team owner to
+            restore access.
           </Text>
         </Column>
       </Grid>
@@ -104,7 +105,11 @@ export function App({ children }) {
       columns={{ base: '1fr', lg: 'auto 1fr' }}
       rows={{ base: 'auto 1fr', lg: '1fr' }}
       height="screen"
+      backgroundColor="surface-raised"
     >
+      <a href="#fl-main-content" className="fl-skip-link">
+        Skip to main content
+      </a>
       <Row display={{ base: 'flex', lg: 'none' }} alignItems="center" gap padding="3">
         <MobileNav />
       </Row>
@@ -114,9 +119,13 @@ export function App({ children }) {
       <Column overflowX="hidden" minHeight="0" position="relative">
         <TopNav />
         <Column
+          as="main"
+          id="fl-main-content"
+          tabIndex={-1}
           alignItems="center"
+          paddingTop="2"
           aria-hidden={accessBlocked || undefined}
-          style={accessBlocked ? { pointerEvents: 'none' } : undefined}
+          style={accessBlocked ? { pointerEvents: 'none', outline: 'none' } : { outline: 'none' }}
         >
           {children}
         </Column>
