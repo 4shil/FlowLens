@@ -31,6 +31,7 @@ export async function GET(
 
   const graph = buildMasterNavigationGraph(rawEvents, {
     eventMode: query.eventMode,
+    sessionClassification: query.sessionClassification,
     device: query.deviceFilter,
     browser: query.browserFilter,
     entryPage: query.entryPage,
