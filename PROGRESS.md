@@ -8,4 +8,5 @@
 - **Phase 5 (Final Stabilization & Release `v1.0.0`):** Completed on `phase/05-testing-release`, merged into `main` via PR #5 (`47b7d5b03`), tagged `v1.0.0`, and verified end-to-end with 210 live automated test-browser sessions.
 - **Phase 6.1 (Premium UI Shell & Design System):** Completed on `phase/06-1-ui-shell`, merged into `main` via PR #6 (`9346ad829`), and verified with Vitest, `pytest`, `pnpm run build`, and Playwright desktop/mobile checks.
 - **Phase 6.2 (Widget Engine & Bento Layout System):** Completed on `phase/06-2-widget-engine`, merged into `main` via PR #7 (`1a592cf2e`), and verified with `tsc`, Biome, and Vitest (4/4 tests).
-- **Phase 6.3 (Template Dashboards):** In progress (`phase/06-3-templates`).
+- **Phase 6.3 (Predefined Dashboard Templates):** Completed on `phase/06-3-templates`, merged into `main` via PR #8 (`f60ed5d67`), and verified with Vitest (7/7 tests), `pnpm run build`, and Playwright browser checks.
+- **Phase 6.4 (Dashboard Studio Customization & Persistence):** Ready to start (`phase/06-4-customization`).
