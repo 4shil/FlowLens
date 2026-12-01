@@ -34,9 +34,10 @@
 - [x] Merge PR #3 into `main` and delete phase branch.
 
 ## Phase 4: CPU-Only ML Session Anomaly Detection (Sep 30–Oct 7, 2026)
-- [ ] Initialize Python environment with `scikit-learn` and `numpy` (CPU-only).
-- [ ] Implement `ml/anomaly_detector.py` using `IsolationForest` on anonymous session behavioral features + unit tests.
-- [ ] Add anomaly scoring endpoints and surface anomaly badges in `SessionsTable.tsx` and `SessionProfile.tsx`.
+- [x] Initialize Python environment with `scikit-learn` and `numpy` (CPU-only via `uv`).
+- [x] Implement `ml/` pipeline (`features.py`, `dataset.py`, `model_store.py`, `insights.py`, `train.py`, `predict.py`, `evaluate.py`, `cli.py`) using `IsolationForest` on 15 anonymous session behavioral features + 9 unit tests.
+- [x] Add `SessionAnomaly` schema, Node-to-Python bridge, secured `/anomalies` API endpoints, Anomaly Detection dashboard, and User Journey / Master Graph anomaly integrations.
+- [x] Verify Python tests, Vitest suites, production build, and live PostgreSQL + Playwright flow; merge PR #4 into `main`.
 
 ## Phase 5: Automated Behavioral Insights & Final Evaluation (Oct 8–13, 2026)
 - [ ] Generate deterministic behavioral insights combining navigation graphs and Isolation Forest anomaly summaries.
