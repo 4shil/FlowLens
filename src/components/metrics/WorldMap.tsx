@@ -17,9 +17,18 @@ import styles from './WorldMap.module.css';
 export interface WorldMapProps extends ColumnProps {
   websiteId?: string;
   data?: any[];
+  selectedCountry?: string | null;
+  onSelectCountry?: (countryCode: string) => void;
 }
 
-export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
+export function WorldMap({
+  websiteId,
+  data,
+  selectedCountry,
+  onSelectCountry,
+  style,
+  ...props
+}: WorldMapProps) {
   const [tooltip, setTooltipPopup] = useState();
   const { theme } = useTheme();
   const { colors } = getThemeColors(theme);
@@ -40,6 +49,9 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
 
   const getFillColor = (code: string) => {
     if (code === 'AQ') return;
+    if (selectedCountry && code === selectedCountry) {
+      return colors.map.baseColor;
+    }
     const country = metrics?.find(({ x }) => x === code);
 
     if (!country) {
@@ -75,10 +87,14 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
           margin: 'auto 0',
           overflow: 'hidden',
           '--map-hover-color': colors.map.hoverColor,
+          ...style,
         } as CSSProperties
       }
     >
-      <ComposableMap projection="geoMercator">
+      <ComposableMap
+        projection="geoMercator"
+        style={{ width: '100%', height: 'auto', maxHeight: style?.maxHeight }}
+      >
         <ZoomableGroup zoom={0.8} minZoom={0.7} center={[0, 40]}>
           <Geographies geography={`${process.env.basePath || ''}${MAP_FILE}`}>
             {({ geographies }) => {
@@ -93,6 +109,21 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
                     stroke={colors.map.strokeColor}
                     opacity={getOpacity(code)}
                     className={styles.geography}
+                    style={
+                      onSelectCountry
+                        ? {
+                            default: {
+                              cursor: 'pointer',
+                              strokeWidth: selectedCountry && code === selectedCountry ? 1.5 : 0.6,
+                            },
+                          }
+                        : undefined
+                    }
+                    onClick={() => {
+                      if (code && code !== 'AQ') {
+                        onSelectCountry?.(code);
+                      }
+                    }}
                     onMouseOver={() => handleHover(code)}
                     onMouseOut={() => setTooltipPopup(null)}
                   />
