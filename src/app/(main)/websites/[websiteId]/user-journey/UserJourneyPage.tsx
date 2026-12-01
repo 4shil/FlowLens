@@ -11,10 +11,12 @@ import {
   useFormat,
   useNavigation,
   useSessionActivityQuery,
+  useSessionAnomalyQuery,
   useWebsiteSessionsQuery,
 } from '@/components/hooks';
 import { ExternalLink, Eye, RefreshCw, Route, Search, Zap } from '@/components/icons';
 import { JourneyGraphView } from '@/components/journey/JourneyGraphView';
+import { SessionAnomalyBanner } from '@/components/journey/SessionAnomalyBanner';
 import styles from './UserJourneyPage.module.css';
 
 export function UserJourneyPage({ websiteId }: { websiteId: string }) {
@@ -60,6 +62,8 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
     dateRange.startDate,
     dateRange.endDate,
   );
+  const anomalyQuery = useSessionAnomalyQuery(websiteId, activeSessionId);
+  const sessionAnomaly = anomalyQuery?.data?.anomaly ?? null;
 
   const activities = (activityQuery?.data as any[]) || [];
 
@@ -225,6 +229,9 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
                 </div>
               </div>
 
+              {/* ML Session Anomaly Summary (when analyzed) */}
+              <SessionAnomalyBanner anomaly={sessionAnomaly} />
+
               {/* Activity Loading / Graph */}
               {activityQuery.isLoading ? (
                 <div
@@ -245,6 +252,7 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
                   sessionActivity={activities}
                   showStats={true}
                   showPlayback={true}
+                  highlightRapidTransitions={sessionAnomaly?.classification === 'unusual'}
                 />
               )}
             </>

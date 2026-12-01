@@ -34,6 +34,7 @@ export interface JourneyGraphViewProps {
   precomputedGraph?: JourneyGraphResult;
   showStats?: boolean;
   showPlayback?: boolean;
+  highlightRapidTransitions?: boolean;
   height?: number | string;
   className?: string;
 }
@@ -43,6 +44,7 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
   precomputedGraph,
   showStats = true,
   showPlayback = true,
+  highlightRapidTransitions = false,
   height = 560,
   className = '',
 }) => {
@@ -89,24 +91,30 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
     });
   }, [rawNodes, currentStepIndex, selectedNodeData]);
 
-  // Map edges with playback highlighting
+  // Map edges with playback and rapid-transition highlighting
   const displayEdges: Edge[] = useMemo(() => {
     return rawEdges.map((e, index) => {
       const isEdgeActive = index < currentStepIndex;
       const isCurrentTransition = index === currentStepIndex - 1;
+      const isRapid =
+        highlightRapidTransitions &&
+        typeof e.data?.durationMs === 'number' &&
+        e.data.durationMs > 0 &&
+        e.data.durationMs <= 1500;
 
       return {
         ...e,
-        animated: isCurrentTransition || e.animated,
+        animated: isCurrentTransition || isRapid || e.animated,
         style: {
-          stroke: isEdgeActive ? '#38bdf8' : '#475569',
-          strokeWidth: isEdgeActive ? 2.5 : 1.5,
+          stroke: isRapid ? '#f97316' : isEdgeActive ? '#38bdf8' : '#475569',
+          strokeWidth: isRapid || isEdgeActive ? 2.5 : 1.5,
+          strokeDasharray: isRapid ? '5 3' : undefined,
           opacity: index >= currentStepIndex ? 0.25 : 0.85,
           transition: 'all 0.25s ease',
         },
       };
     });
-  }, [rawEdges, currentStepIndex]);
+  }, [rawEdges, currentStepIndex, highlightRapidTransitions]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState(displayNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(displayEdges);
