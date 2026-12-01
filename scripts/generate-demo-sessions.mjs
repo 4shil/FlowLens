@@ -27,7 +27,11 @@ async function launchBrowser() {
   } catch {
     const pwCache = path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright');
     if (fs.existsSync(pwCache)) {
-      const dirs = fs.readdirSync(pwCache).filter(d => d.startsWith('chromium-')).sort().reverse();
+      const dirs = fs
+        .readdirSync(pwCache)
+        .filter(d => d.startsWith('chromium-'))
+        .sort()
+        .reverse();
       for (const dir of dirs) {
         const exe = path.join(pwCache, dir, 'chrome-win64', 'chrome.exe');
         if (fs.existsSync(exe)) {
@@ -47,6 +51,15 @@ const CONCURRENCY = Number(process.env.DEMO_CONCURRENCY || 6);
 
 const PRODUCTS = ['desk-lamp', 'mech-keycap', 'usb-hub', 'notebook', 'stand', 'mousepad'];
 const SEARCH_TERMS = ['desk', 'hub', 'lamp', 'notebook', 'stand'];
+// Documented public GeoIP test addresses resolved through geo/GeoLite2-City.mmdb (US, IN, NL, FR, JP, BR)
+const DEMO_GEO_IPS = [
+  '8.8.8.8',
+  '49.44.0.1',
+  '193.0.14.129',
+  '193.51.24.1',
+  '133.11.0.1',
+  '200.160.2.3',
+];
 
 function buildScenarioPlan(total) {
   const plan = [];
@@ -116,6 +129,9 @@ async function runSingleSession(browser, websiteId, item) {
   const context = await browser.newContext({
     userAgent: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36 FlowLens-TestBrowser/1.0 Session/${index} Scenario/${scenario}`,
     viewport: { width: 1280, height: 800 },
+    extraHTTPHeaders: {
+      'x-forwarded-for': DEMO_GEO_IPS[index % DEMO_GEO_IPS.length],
+    },
   });
 
   const page = await context.newPage();
@@ -128,9 +144,12 @@ async function runSingleSession(browser, websiteId, item) {
       waitUntil: 'networkidle',
       timeout: 20000,
     });
-    await page.waitForFunction(() => Boolean(window.umami && typeof window.umami.track === 'function'), {
-      timeout: 10000,
-    });
+    await page.waitForFunction(
+      () => Boolean(window.umami && typeof window.umami.track === 'function'),
+      {
+        timeout: 10000,
+      },
+    );
 
     if (scenario === 'normal_browsing') {
       await page.waitForTimeout(140);
