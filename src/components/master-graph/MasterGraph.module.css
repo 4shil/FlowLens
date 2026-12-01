@@ -141,13 +141,20 @@
 }
 
 .graphWrapper {
+  --zen-surface: #1e293b;
+  --zen-surface-sunken: #0f172a;
+  --zen-fg: #f8fafc;
+  --zen-fg-muted: #94a3b8;
+  --zen-border: #334155;
+  --zen-border-strong: #64748b;
   width: 100%;
   height: 620px;
   min-height: 480px;
   position: relative;
   border-radius: var(--zen-radius, 8px);
-  border: 1px solid var(--zen-border, #334155);
-  background: var(--zen-surface-sunken, #0f172a);
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
   overflow: hidden;
 }
 
@@ -238,11 +245,12 @@
 }
 
 .metricPill {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 10px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .edgeLabelPill {
