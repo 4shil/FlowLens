@@ -6,3 +6,5 @@
 - **Phase 3 (Aggregated Website Navigation Graph / Master Graph):** Completed on `phase/03-master-graph`, merged into `main` via PR #3 (`23e30f2ab`), and verified with unit/API/UI tests, production build, and live Chromium Playwright validation.
 - **Phase 4 (CPU-Only ML Session Anomaly Detection):** Completed on `phase/04-machine-learning`, merged into `main` via PR #4 (`3e94f857a`), and verified with 9/9 Python tests, 14/14 Phase 4 Vitest tests, production build, and live PostgreSQL + Playwright validation.
 - **Phase 5 (Final Stabilization & Release `v1.0.0`):** Completed on `phase/05-testing-release`, merged into `main` via PR #5 (`47b7d5b03`), tagged `v1.0.0`, and verified end-to-end with 210 live automated test-browser sessions.
+- **Phase 6.1 (Premium UI Shell & Design System):** Completed on `phase/06-1-ui-shell`, merged into `main` via PR #6 (`9346ad829`), and verified with Vitest, `pytest`, `pnpm run build`, and Playwright desktop/mobile checks.
+- **Phase 6.2 (Widget Engine & Dashboard Layout System):** Ready to start (`phase/06-2-widget-engine`).
