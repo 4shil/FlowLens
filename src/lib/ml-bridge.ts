@@ -107,12 +107,45 @@ export function resolvePythonExecutable(cwd = process.cwd()): string {
   return resolveMlRuntimeRoot(cwd).pythonBin;
 }
 
+function sanitizeWebsiteIdForPath(websiteId: string): string {
+  return String(websiteId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+}
+
+function readModelMetadataFast(cwd: string, websiteId: string): MlModelMetadata | null {
+  const safeId = sanitizeWebsiteIdForPath(websiteId);
+  if (!safeId) return null;
+
+  const metaPath = path.join(cwd, 'ml', 'artifacts', safeId, 'metadata.json');
+  if (!fs.existsSync(metaPath)) {
+    return {
+      status: 'untrained',
+      website_id: websiteId,
+      feature_schema_version: '1.0.0',
+      min_required_samples: 15,
+      recommended_min_samples: 50,
+    };
+  }
+
+  try {
+    const raw = fs.readFileSync(metaPath, 'utf8');
+    return JSON.parse(raw) as MlModelMetadata;
+  } catch {
+    return null;
+  }
+}
+
 export async function runMlCli<T = Record<string, unknown>>(
   payload: Record<string, unknown>,
   options?: { timeoutMs?: number; cwd?: string },
 ): Promise<T> {
   const runtime = resolveMlRuntimeRoot(options?.cwd ?? process.cwd());
   const cwd = runtime.cwd;
+  if (payload?.action === 'status' && typeof payload?.websiteId === 'string') {
+    const fastMeta = readModelMetadataFast(cwd, payload.websiteId);
+    if (fastMeta) {
+      return fastMeta as T;
+    }
+  }
   const timeoutMs = options?.timeoutMs ?? 30000;
   const pythonBin = runtime.pythonBin;
 
