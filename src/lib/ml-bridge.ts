@@ -13,6 +13,9 @@ export interface MlModelMetadata {
   random_state?: number;
   sample_count?: number;
   min_required_samples?: number;
+  recommended_min_samples?: number;
+  is_preliminary?: boolean;
+  preliminary_warning?: string | null;
   training_duration_ms?: number;
   artifact_size_bytes?: number;
   trained_at?: string;

@@ -230,6 +230,16 @@ export function AnomaliesPage({ websiteId }: { websiteId: string }) {
             </div>
           )}
 
+          {isTrained && modelStatus?.is_preliminary && (
+            <div className={styles.noticeBanner} data-test="anomalies-preliminary-notice">
+              <AlertTriangle size={14} color="#f97316" />
+              <span>
+                {modelStatus.preliminary_warning ||
+                  `Preliminary model trained on ${modelStatus.sample_count ?? 0} sessions. Collect at least ${modelStatus.recommended_min_samples ?? 50} sessions and retrain for more stable anomaly boundaries.`}
+              </span>
+            </div>
+          )}
+
           {isTrained && modelStatus && (
             <div style={{ fontSize: 12, color: 'var(--zen-fg-muted)', lineHeight: 1.6 }}>
               <div>
