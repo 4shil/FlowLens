@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Empty } from '@/components/common/Empty';
+import Link from '@/components/common/Link';
 import { useApi, useUserWebsitesQuery } from '@/components/hooks';
 import { WebsiteDateFilter } from '@/components/input/WebsiteDateFilter';
 import {
@@ -24,6 +25,7 @@ import { WidgetRenderer } from './widgets/WidgetRenderer';
 
 const STORAGE_TEMPLATE_KEY = 'flowlens_studio_template_id';
 const STORAGE_WEBSITE_KEY = 'flowlens_studio_website_id';
+const CURATED_TEMPLATES = DASHBOARD_TEMPLATES.filter(t => t.id !== 'blank-custom');
 
 export function StudioDashboard({ editing = false }: { editing?: boolean }) {
   const { get, post, del } = useApi();
@@ -35,9 +37,9 @@ export function StudioDashboard({ editing = false }: { editing?: boolean }) {
 
   const [templateId, setTemplateId] = useState<string>(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem(STORAGE_TEMPLATE_KEY) || 'executive-overview';
+      return localStorage.getItem(STORAGE_TEMPLATE_KEY) || 'overview';
     }
-    return 'executive-overview';
+    return 'overview';
   });
 
   const [selectedWebsiteId, setSelectedWebsiteId] = useState<string>(() => {
@@ -403,10 +405,67 @@ export function StudioDashboard({ editing = false }: { editing?: boolean }) {
             </label>
 
             {selectedWebsiteId && <WebsiteDateFilter websiteId={selectedWebsiteId} />}
+
+            {!editing && (
+              <Link
+                href="/dashboard/edit"
+                data-test="studio-customize-link"
+                style={{
+                  ...actionBtnStyle(false),
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                }}
+              >
+                Customize
+              </Link>
+            )}
           </div>
         </div>
 
-        {/* Customization Action Bar (Edit Mode) */}
+        {/* Floating Pill Template Switcher (Clean View Mode) */}
+        {!editing && (
+          <nav
+            aria-label="Dashboard templates"
+            data-test="studio-template-pills"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 6,
+              paddingTop: 8,
+              borderTop: '1px solid var(--fl-border-subtle)',
+            }}
+          >
+            {CURATED_TEMPLATES.map(tpl => {
+              const active = tpl.id === templateId && !activeLayoutId;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  data-test={`template-pill-${tpl.id}`}
+                  onClick={() => {
+                    setActiveLayoutId('');
+                    handleSelectTemplate(tpl);
+                  }}
+                  style={{
+                    padding: '5px 12px',
+                    borderRadius: 999,
+                    border: '1px solid var(--fl-border-subtle)',
+                    background: active ? 'var(--fl-nav-active-bg)' : 'var(--zen-surface-sunken)',
+                    color: active ? 'var(--fl-nav-active-fg)' : 'var(--zen-fg-muted)',
+                    fontSize: 12,
+                    fontWeight: active ? 600 : 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {tpl.title}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+
+        {/* Customization Action Bar (Edit Mode Only) */}
         {editing && (
           <div
             data-test="studio-edit-actions"
@@ -452,7 +511,7 @@ export function StudioDashboard({ editing = false }: { editing?: boolean }) {
               onClick={handleResetLayout}
               style={actionBtnStyle(false)}
             >
-              Reset Layout
+              Reset to Template
             </button>
             <button
               type="button"

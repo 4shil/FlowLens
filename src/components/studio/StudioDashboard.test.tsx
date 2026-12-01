@@ -49,7 +49,14 @@ vi.mock('@/components/hooks', () => ({
   }),
   useMasterGraphQuery: () => ({
     data: {
-      graph: { summary: { totalSessions: 50 }, nodes: [{ id: 'n1' }], edges: [] },
+      graph: {
+        summary: { totalSessions: 50 },
+        nodes: [
+          { id: 'n1', data: { label: '/demo-store' } },
+          { id: 'n2', data: { label: '/demo-store/catalog' } },
+        ],
+        edges: [{ id: 'e1', source: 'n1', target: 'n2', data: { transitionCount: 12 } }],
+      },
       insights: [],
     },
     isLoading: false,
@@ -58,6 +65,10 @@ vi.mock('@/components/hooks', () => ({
     data: { totals: { visitors: 2 }, events: [] },
     isLoading: false,
   }),
+  useCountryNames: () => ({
+    countryNames: { US: 'United States', IN: 'India' },
+  }),
+  useLocale: () => ({ locale: 'en-US' }),
   useMessages: () => ({
     t: (m: any) => (typeof m === 'string' ? m : m?.defaultMessage || 'Message'),
     messages: {
@@ -65,6 +76,10 @@ vi.mock('@/components/hooks', () => ({
       error: { defaultMessage: 'Error' },
     },
   }),
+}));
+
+vi.mock('@/components/metrics/WorldMap', () => ({
+  WorldMap: () => <div data-testid="mock-world-map" />,
 }));
 
 vi.mock('@/components/input/WebsiteDateFilter', () => ({
@@ -76,6 +91,16 @@ vi.mock('@/components/common/Link', () => ({
 }));
 
 describe('StudioDashboard', () => {
+  it('hides editing controls in view mode and exposes curated template pills + Customize', () => {
+    const { container } = render(<StudioDashboard editing={false} />);
+
+    expect(container.querySelector('[data-test="studio-template-pills"]')).toBeTruthy();
+    expect(container.querySelector('[data-test="studio-edit-actions"]')).toBeNull();
+    expect(container.querySelector('[data-test="studio-world-map"]')).toBeTruthy();
+    expect(container.querySelector('[data-test="studio-user-flow-sankey"]')).toBeTruthy();
+    expect(screen.getByText('Customize')).toBeTruthy();
+  });
+
   it('supports template switching, adding/removing widgets, renaming, and JSON import', () => {
     const { container } = render(<StudioDashboard editing />);
 

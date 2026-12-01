@@ -1,6 +1,46 @@
 import type { WidgetDefinition, WidgetInstance, WidgetType } from './types';
 
 export const WIDGET_REGISTRY: Record<WidgetType, WidgetDefinition> = {
+  compact_kpi_strip: {
+    type: 'compact_kpi_strip',
+    label: 'Compact KPI Strip',
+    description: 'Visitors, sessions, and pageviews with period deltas in one compact bar.',
+    category: 'metrics',
+    defaultTitle: 'Traffic Snapshot',
+    defaultSubtitle: 'Visitors, sessions, and pageviews',
+    minColSpan: 2,
+    maxColSpan: 4,
+    defaultColSpan: 4,
+    defaultRowSpan: 1,
+    defaultConfig: { showComparison: true },
+  },
+  world_map: {
+    type: 'world_map',
+    label: 'Global World Map',
+    description: 'Interactive country-level visitor density map with tooltips and country filter.',
+    category: 'behavior',
+    defaultTitle: 'Global Visitor Map',
+    defaultSubtitle: 'Country-level visitor density',
+    minColSpan: 2,
+    maxColSpan: 4,
+    defaultColSpan: 2,
+    defaultRowSpan: 1,
+    defaultConfig: { limit: 6 },
+  },
+  user_flow_sankey: {
+    type: 'user_flow_sankey',
+    label: 'User Flow Sankey',
+    description:
+      'Interactive aggregate Sankey flow diagram linking directly to Master Graph & Journeys.',
+    category: 'intelligence',
+    defaultTitle: 'User Flow Diagram',
+    defaultSubtitle: 'Aggregated navigation transitions (click to explore)',
+    minColSpan: 2,
+    maxColSpan: 4,
+    defaultColSpan: 2,
+    defaultRowSpan: 1,
+    defaultConfig: { limit: 8 },
+  },
   kpi_card: {
     type: 'kpi_card',
     label: 'KPI Card',

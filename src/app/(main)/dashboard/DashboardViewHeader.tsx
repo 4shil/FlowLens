@@ -10,8 +10,8 @@ export function DashboardViewHeader() {
 
   return (
     <PageHeader title={t(labels.dashboard)}>
-      <LinkButton href={renderUrl('/dashboard/edit', false)}>
-        <IconLabel icon={<LayoutDashboard />}>{t(labels.design)}</IconLabel>
+      <LinkButton href={renderUrl('/dashboard/edit', false)} data-test="dashboard-customize-btn">
+        <IconLabel icon={<LayoutDashboard />}>Customize</IconLabel>
       </LinkButton>
     </PageHeader>
   );
