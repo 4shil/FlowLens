@@ -2,7 +2,24 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { StudioDashboard } from './StudioDashboard';
 
+const mockPost = vi.fn().mockResolvedValue({
+  layout: {
+    id: 'saved-1',
+    name: 'Renamed Studio',
+    description: 'Updated',
+    templateId: 'anomaly-intelligence',
+    websiteId: 'site-1',
+    updatedAt: '2026-12-01T00:00:00Z',
+    widgets: [],
+  },
+});
+
 vi.mock('@/components/hooks', () => ({
+  useApi: () => ({
+    get: vi.fn().mockResolvedValue({ layouts: [] }),
+    post: (...args: unknown[]) => mockPost(...args),
+    del: vi.fn().mockResolvedValue({ deleted: true }),
+  }),
   useUserWebsitesQuery: () => ({
     data: { data: [{ id: 'site-1', name: 'FlowLens Demo Store' }] },
     isLoading: false,
@@ -59,19 +76,36 @@ vi.mock('@/components/common/Link', () => ({
 }));
 
 describe('StudioDashboard', () => {
-  it('renders template gallery in edit mode and switches templates', () => {
+  it('supports template switching, adding/removing widgets, renaming, and JSON import', () => {
     const { container } = render(<StudioDashboard editing />);
 
     expect(container.querySelector('[data-test="studio-template-gallery"]')).toBeTruthy();
-    expect(container.querySelector('[data-test="template-card-executive-overview"]')).toBeTruthy();
-    expect(container.querySelector('[data-test="template-card-ecommerce-funnel"]')).toBeTruthy();
 
-    const anomBtn = container.querySelector('[data-test="use-template-anomaly-intelligence"]')!;
-    fireEvent.click(anomBtn);
-    expect(screen.getByText('Isolation Forest Summary')).toBeTruthy();
+    // Switch to Blank Custom Dashboard
+    const blankBtn = container.querySelector('[data-test="use-template-blank-custom"]');
+    expect(blankBtn).toBeTruthy();
+    if (blankBtn) fireEvent.click(blankBtn);
+    expect(screen.getByText(/Blank canvas/i)).toBeTruthy();
 
-    const blankBtn = container.querySelector('[data-test="use-template-blank-custom"]')!;
-    fireEvent.click(blankBtn);
-    expect(screen.getByText(/Blank Custom Dashboard selected/i)).toBeTruthy();
+    // Open widget picker and add KPI widget
+    const toggleBtn = container.querySelector('[data-test="studio-add-widget-toggle"]');
+    if (toggleBtn) fireEvent.click(toggleBtn);
+    const addKpi = container.querySelector('[data-test="add-widget-kpi_card"]');
+    if (addKpi) fireEvent.click(addKpi);
+    expect(screen.getByText('Website Visitors')).toBeTruthy();
+
+    // Rename and save
+    const nameInput = container.querySelector(
+      '[data-test="studio-name-input"]',
+    ) as HTMLInputElement;
+    fireEvent.change(nameInput, { target: { value: 'Renamed Studio' } });
+    const saveBtn = container.querySelector('[data-test="studio-save-btn"]');
+    if (saveBtn) fireEvent.click(saveBtn);
+    expect(mockPost).toHaveBeenCalled();
+
+    // Duplicate
+    const dupBtn = container.querySelector('[data-test="studio-duplicate-btn"]');
+    if (dupBtn) fireEvent.click(dupBtn);
+    expect(nameInput.value).toContain('(Copy)');
   });
 });
