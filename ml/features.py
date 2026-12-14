@@ -147,9 +147,176 @@ def compute_transition_baseline(sessions: list[dict[str, Any]]) -> dict[str, int
     return dict(counts)
 
 
+def compute_sequence_baseline(sessions: list[dict[str, Any]]) -> dict[str, Any]:
+    """Computes 1-hop bigram, 2-hop trigram, and node visit baselines for rare sequence detection."""
+    bigrams: Counter[str] = Counter()
+    trigrams: Counter[str] = Counter()
+    node_counts: Counter[str] = Counter()
+    total_transitions = 0
+
+    for session in sessions or []:
+        events = session.get("events") or []
+        cleaned = _prepare_chronological_events(events)
+        for item in cleaned:
+            node_counts[item["node_id"]] += 1
+        for i in range(len(cleaned) - 1):
+            bigrams[f"{cleaned[i]['node_id']}=>{cleaned[i + 1]['node_id']}"] += 1
+            total_transitions += 1
+        for i in range(len(cleaned) - 2):
+            trigrams[
+                f"{cleaned[i]['node_id']}=>{cleaned[i + 1]['node_id']}=>{cleaned[i + 2]['node_id']}"
+            ] += 1
+
+    return {
+        "bigrams": dict(bigrams),
+        "trigrams": dict(trigrams),
+        "node_counts": dict(node_counts),
+        "total_transitions": total_transitions,
+    }
+
+
+def extract_session_diagnostics(
+    session: dict[str, Any],
+    transition_baseline: dict[str, int] | None = None,
+    sequence_baseline: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Extracts detailed step-level patterns (loops, rapid bursts, repeats, rare paths, errors)."""
+    cleaned = _prepare_chronological_events(session.get("events") or [])
+    if not cleaned:
+        return {
+            "rare_transitions": [],
+            "rare_trigrams": [],
+            "loop_nodes": [],
+            "loop_details": [],
+            "repeated_actions": [],
+            "rapid_transitions": [],
+            "rapid_transition_count": 0,
+            "burst_max_10s": 0,
+            "unseen_transition_count": 0,
+            "unseen_trigram_count": 0,
+            "mean_trigram_rarity": 0.0,
+            "max_trigram_rarity": 0.0,
+            "error_nodes": [],
+        }
+
+    t_base = transition_baseline or {}
+    max_freq = max(t_base.values()) if t_base else 0
+    trigrams = (sequence_baseline or {}).get("trigrams") or {}
+    max_tri_freq = max(trigrams.values()) if trigrams else 0
+
+    rare_transitions: list[dict[str, Any]] = []
+    rare_trigrams: list[dict[str, Any]] = []
+    rapid_transitions: list[dict[str, Any]] = []
+    repeated_counts: Counter[str] = Counter()
+
+    for i in range(len(cleaned) - 1):
+        curr = cleaned[i]
+        nxt = cleaned[i + 1]
+        delta_s = max(0.0, (nxt["ts"] - curr["ts"]) / 1000.0)
+        if delta_s <= 1.5:
+            rapid_transitions.append(
+                {
+                    "from": curr["node_id"],
+                    "to": nxt["node_id"],
+                    "delta_sec": round(delta_s, 3),
+                    "step": i + 1,
+                }
+            )
+        if curr["node_id"] == nxt["node_id"]:
+            repeated_counts[curr["node_id"]] += 1
+
+        if max_freq > 0:
+            t_key = f"{curr['node_id']}=>{nxt['node_id']}"
+            freq = t_base.get(t_key, 0)
+            rarity = 1.0 - (math.log1p(freq) / math.log1p(max_freq))
+            if freq == 0 or rarity >= 0.8:
+                rare_transitions.append(
+                    {
+                        "from": curr["node_id"],
+                        "to": nxt["node_id"],
+                        "baseline_count": int(freq),
+                        "rarity": round(rarity, 4),
+                        "step": i + 1,
+                    }
+                )
+
+    trigram_rarity_scores: list[float] = []
+    unseen_trigram_count = 0
+    if max_tri_freq > 0 and len(cleaned) >= 3:
+        for i in range(len(cleaned) - 2):
+            tri_key = f"{cleaned[i]['node_id']}=>{cleaned[i + 1]['node_id']}=>{cleaned[i + 2]['node_id']}"
+            freq = trigrams.get(tri_key, 0)
+            rarity = 1.0 - (math.log1p(freq) / math.log1p(max_tri_freq))
+            trigram_rarity_scores.append(rarity)
+            if freq == 0:
+                unseen_trigram_count += 1
+            if freq == 0 or rarity >= 0.8:
+                rare_trigrams.append(
+                    {
+                        "sequence": tri_key,
+                        "step": i + 1,
+                        "baseline_count": int(freq),
+                        "rarity": round(rarity, 4),
+                    }
+                )
+
+    last_seen_idx: dict[str, int] = {}
+    loop_nodes_set: list[str] = []
+    loop_details_by_node: dict[str, dict[str, Any]] = {}
+    error_nodes: list[dict[str, Any]] = []
+    for idx, item in enumerate(cleaned):
+        nid = item["node_id"]
+        if nid in last_seen_idx and last_seen_idx[nid] < idx - 1:
+            if nid not in loop_nodes_set:
+                loop_nodes_set.append(nid)
+            detail = loop_details_by_node.get(nid)
+            if detail is None:
+                loop_details_by_node[nid] = {"node": nid, "revisits": 1, "first_step": idx + 1}
+            else:
+                detail["revisits"] += 1
+        last_seen_idx[nid] = idx
+        if item["is_error"]:
+            error_nodes.append({"node": nid, "url_path": item["url_path"], "step": idx + 1})
+
+    # Burst intensity: maximum number of events inside any rolling 10-second window.
+    burst_max_10s = 0
+    window_start = 0
+    for idx, item in enumerate(cleaned):
+        while item["ts"] - cleaned[window_start]["ts"] > 10_000:
+            window_start += 1
+        burst_max_10s = max(burst_max_10s, idx - window_start + 1)
+
+    return {
+        "rare_transitions": rare_transitions,
+        "rare_trigrams": rare_trigrams,
+        "loop_nodes": loop_nodes_set,
+        "loop_details": sorted(
+            loop_details_by_node.values(), key=lambda d: d["first_step"]
+        ),
+        "repeated_actions": [
+            {"node": node, "count": count} for node, count in repeated_counts.most_common()
+        ],
+        "rapid_transitions": rapid_transitions,
+        "rapid_transition_count": len(rapid_transitions),
+        "burst_max_10s": int(burst_max_10s),
+        "unseen_transition_count": int(
+            sum(1 for r in rare_transitions if r["baseline_count"] == 0)
+        ),
+        "unseen_trigram_count": int(unseen_trigram_count),
+        "mean_trigram_rarity": round(
+            sum(trigram_rarity_scores) / len(trigram_rarity_scores), 4
+        )
+        if trigram_rarity_scores
+        else 0.0,
+        "max_trigram_rarity": round(max(trigram_rarity_scores), 4) if trigram_rarity_scores else 0.0,
+        "error_nodes": error_nodes,
+    }
+
+
 def extract_session_features(
     session: dict[str, Any],
     transition_baseline: dict[str, int] | None = None,
+    sequence_baseline: dict[str, Any] | None = None,
 ) -> dict[str, float]:
     """Extracts the 15 versioned numerical features from a recorded anonymous session."""
     events = session.get("events") or []
@@ -182,10 +349,14 @@ def extract_session_features(
     deltas_sec: list[float] = []
     repeated_action_freq = 0
     rarity_scores: list[float] = []
+    trigram_rarity_scores: list[float] = []
 
     max_baseline_freq = max(transition_baseline.values()) if transition_baseline else 1
     if max_baseline_freq <= 0:
         max_baseline_freq = 1
+
+    trigrams = (sequence_baseline or {}).get("trigrams") or {}
+    max_trigram_freq = max(trigrams.values()) if trigrams else 0
 
     for i in range(total_events - 1):
         curr = cleaned[i]
@@ -199,10 +370,18 @@ def extract_session_features(
         if transition_baseline:
             t_key = f"{curr['node_id']}=>{nxt['node_id']}"
             freq = transition_baseline.get(t_key, 0)
-            # 1.0 = never seen in baseline; approaches 0.0 for common transitions
-            rarity_scores.append(1.0 - min(1.0, freq / max_baseline_freq))
+            # Log-scaled inverse frequency preserves sharp separation between unseen (1.0), rare, and common edges
+            rarity_scores.append(1.0 - (math.log1p(freq) / math.log1p(max_baseline_freq)))
         else:
             rarity_scores.append(0.5)
+
+    if max_trigram_freq > 0 and total_events >= 3:
+        for i in range(total_events - 2):
+            tri_key = f"{cleaned[i]['node_id']}=>{cleaned[i + 1]['node_id']}=>{cleaned[i + 2]['node_id']}"
+            tri_freq = trigrams.get(tri_key, 0)
+            trigram_rarity_scores.append(
+                1.0 - (math.log1p(tri_freq) / math.log1p(max_trigram_freq))
+            )
 
     if deltas_sec:
         avg_transition_sec = sum(deltas_sec) / len(deltas_sec)
@@ -243,9 +422,12 @@ def extract_session_features(
         else 0.0
     )
 
-    navigation_path_rarity = (
-        sum(rarity_scores) / len(rarity_scores) if rarity_scores else 0.0
-    )
+    hop1_rarity = sum(rarity_scores) / len(rarity_scores) if rarity_scores else 0.0
+    if trigram_rarity_scores:
+        hop2_rarity = sum(trigram_rarity_scores) / len(trigram_rarity_scores)
+        navigation_path_rarity = 0.7 * hop1_rarity + 0.3 * hop2_rarity
+    else:
+        navigation_path_rarity = hop1_rarity
 
     return {
         "total_page_visits": float(total_page_visits),

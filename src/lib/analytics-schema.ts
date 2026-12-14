@@ -117,4 +117,21 @@ export const anomaliesActionSchema = z.object({
   startAt: z.coerce.number().int().min(0).max(8640000000000000).optional(),
   endAt: z.coerce.number().int().min(0).max(8640000000000000).optional(),
   contamination: z.coerce.number().min(0.01).max(0.45).optional(),
+  background: z.boolean().optional(),
+});
+
+export const mlModelsActionSchema = z.object({
+  modelType: z.enum([
+    'anomaly_detection',
+    'clustering',
+    'navigation_prediction',
+    'ux_friction',
+    'conversion_prediction',
+    'traffic_forecasting',
+  ]),
+  action: z.enum(['train', 'retrain', 'predict', 'evaluate']),
+  startAt: z.coerce.number().int().min(0).max(8640000000000000).optional(),
+  endAt: z.coerce.number().int().min(0).max(8640000000000000).optional(),
+  background: z.boolean().optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 });

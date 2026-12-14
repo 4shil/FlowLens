@@ -67,3 +67,88 @@ def test_validate_feature_schema():
         validate_feature_schema("0.0.1", FEATURE_NAMES)
     with pytest.raises(ValueError, match="column list"):
         validate_feature_schema(FEATURE_SCHEMA_VERSION, ["wrong_col"])
+
+
+def test_rare_sequence_baseline_and_diagnostics():
+    from ml.features import compute_sequence_baseline, extract_session_diagnostics
+
+    common = [
+        {
+            "sessionId": f"c-{i}",
+            "events": [
+                {"createdAt": "2026-10-01T10:00:00Z", "urlPath": "/", "eventType": 1},
+                {"createdAt": "2026-10-01T10:00:10Z", "urlPath": "/products", "eventType": 1},
+                {"createdAt": "2026-10-01T10:00:25Z", "urlPath": "/pricing", "eventType": 1},
+            ],
+        }
+        for i in range(10)
+    ]
+    rare = {
+        "sessionId": "r-1",
+        "events": [
+            {"createdAt": "2026-10-01T11:00:00Z", "urlPath": "/wp-admin", "eventType": 1},
+            {"createdAt": "2026-10-01T11:00:01Z", "urlPath": "/.env", "eventType": 1},
+            {"createdAt": "2026-10-01T11:00:02Z", "urlPath": "/404", "eventType": 1},
+        ],
+    }
+
+    t_base = compute_transition_baseline(common)
+    s_base = compute_sequence_baseline(common)
+
+    common_feats = extract_session_features(common[0], t_base, s_base)
+    rare_feats = extract_session_features(rare, t_base, s_base)
+    assert rare_feats["navigation_path_rarity"] > common_feats["navigation_path_rarity"]
+    assert rare_feats["navigation_path_rarity"] >= 0.9
+
+    diag = extract_session_diagnostics(rare, t_base, s_base)
+    assert len(diag["rare_transitions"]) == 2
+    assert len(diag["rare_trigrams"]) == 1
+    assert len(diag["rapid_transitions"]) == 2
+    assert len(diag["error_nodes"]) == 1
+
+    # Phase 1 diagnostics extensions: trigram rarity scores and unseen counts.
+    assert diag["rare_trigrams"][0]["baseline_count"] == 0
+    assert diag["rare_trigrams"][0]["rarity"] == 1.0
+    assert diag["unseen_transition_count"] == 2
+    assert diag["unseen_trigram_count"] == 1
+    assert diag["max_trigram_rarity"] == 1.0
+    assert diag["rapid_transition_count"] == 2
+    # All 3 events fall inside one 10-second window.
+    assert diag["burst_max_10s"] == 3
+
+
+def test_diagnostics_loop_details_and_burst_window():
+    from ml.features import extract_session_diagnostics
+
+    session = {
+        "sessionId": "loop-1",
+        "events": [
+            {"createdAt": "2026-10-01T10:00:00Z", "urlPath": "/a", "eventType": 1},
+            {"createdAt": "2026-10-01T10:00:05Z", "urlPath": "/b", "eventType": 1},
+            {"createdAt": "2026-10-01T10:00:10Z", "urlPath": "/a", "eventType": 1},
+            {"createdAt": "2026-10-01T10:00:15Z", "urlPath": "/b", "eventType": 1},
+            {"createdAt": "2026-10-01T10:00:40Z", "urlPath": "/a", "eventType": 1},
+        ],
+    }
+
+    diag = extract_session_diagnostics(session)
+
+    assert diag["loop_nodes"] == ["page:/a", "page:/b"]
+    details = {d["node"]: d for d in diag["loop_details"]}
+    assert details["page:/a"]["revisits"] == 2
+    assert details["page:/a"]["first_step"] == 3
+    assert details["page:/b"]["revisits"] == 1
+    # First four events span 15s, so the densest 10s window holds 3 events.
+    assert diag["burst_max_10s"] == 3
+
+
+def test_diagnostics_empty_session_summaries():
+    from ml.features import extract_session_diagnostics
+
+    diag = extract_session_diagnostics({"sessionId": "empty", "events": []})
+
+    assert diag["unseen_transition_count"] == 0
+    assert diag["unseen_trigram_count"] == 0
+    assert diag["mean_trigram_rarity"] == 0.0
+    assert diag["burst_max_10s"] == 0
+    assert diag["loop_details"] == []

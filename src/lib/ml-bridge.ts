@@ -2,9 +2,95 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+export type MlModelType =
+  | 'anomaly_detection'
+  | 'clustering'
+  | 'navigation_prediction'
+  | 'ux_friction'
+  | 'conversion_prediction'
+  | 'traffic_forecasting';
+
+export const ML_MODEL_TYPES: MlModelType[] = [
+  'anomaly_detection',
+  'clustering',
+  'navigation_prediction',
+  'ux_friction',
+  'conversion_prediction',
+  'traffic_forecasting',
+];
+
+export interface MlHistoricalComparison {
+  feature: string;
+  label: string;
+  session_value: number;
+  baseline_median: number;
+  baseline_p95: number;
+  z_score: number;
+  ratio_vs_median: number;
+  exceeds_p95: boolean;
+}
+
+export interface MlPatternSummary {
+  type:
+    | 'rapid_automation'
+    | 'navigation_loop'
+    | 'repeated_action'
+    | 'rare_sequence'
+    | 'recorded_errors'
+    | 'prolonged_session'
+    | string;
+  label: string;
+  severity: 'high' | 'medium' | 'low' | string;
+  detail: string;
+  steps?: number[];
+  nodes?: string[];
+  transitions?: string[];
+  sequences?: string[];
+  unseen_trigrams?: number;
+}
+
+export interface MlModelHealth {
+  model_type: string;
+  display_name: string;
+  algorithm: string;
+  health: 'healthy' | 'preliminary' | 'stale' | 'untrained' | string;
+  status: string;
+  model_version?: string | null;
+  version_number?: number | null;
+  sample_count: number;
+  min_required_samples: number;
+  recommended_min_samples: number;
+  is_preliminary: boolean;
+  trained_at?: string | null;
+  age_days?: number | null;
+  training_duration_ms?: number | null;
+  inference_latency_ms?: number | null;
+  artifact_size_bytes?: number | null;
+  history_count: number;
+  warnings: string[];
+}
+
+export interface MlModelHistoryEntry {
+  model_type: string;
+  model_version?: string;
+  version_number?: number;
+  sample_count?: number;
+  training_duration_ms?: number;
+  artifact_size_bytes?: number;
+  trained_at?: string;
+  is_preliminary?: boolean;
+  metrics?: Record<string, unknown>;
+}
+
 export interface MlModelMetadata {
   status: 'trained' | 'untrained' | 'insufficient_data' | 'unavailable' | 'error';
   website_id: string;
+  model_type?: MlModelType | string;
+  display_name?: string;
+  algorithm?: string;
+  description?: string;
+  limitations?: string;
+  default_config?: Record<string, unknown>;
   model_version?: string;
   version_number?: number;
   feature_schema_version?: string;
@@ -17,23 +103,40 @@ export interface MlModelMetadata {
   is_preliminary?: boolean;
   preliminary_warning?: string | null;
   training_duration_ms?: number;
+  inference_latency_ms?: number;
   artifact_size_bytes?: number;
   trained_at?: string;
   message?: string;
   baseline_stats?: Record<
     string,
-    { median: number; mean: number; std: number; p90: number; p95: number }
+    {
+      median: number;
+      mean: number;
+      std: number;
+      p90: number;
+      p95: number;
+      p10?: number;
+      min?: number;
+      max?: number;
+    }
   >;
+  training_summary?: Record<string, unknown>;
+  evaluation_metrics?: Record<string, unknown>;
+  history?: MlModelHistoryEntry[];
 }
 
 export interface MlPrediction {
   session_id: string;
   website_id: string;
+  model_type?: string;
   model_version: string;
   anomaly_score: number;
   classification: 'normal' | 'unusual';
   observations: string[];
   features: Record<string, number>;
+  historical_comparison?: MlHistoricalComparison[];
+  anomalous_patterns?: MlPatternSummary[];
+  diagnostics?: Record<string, unknown>;
   analyzed_at: string;
 }
 
@@ -107,18 +210,31 @@ export function resolvePythonExecutable(cwd = process.cwd()): string {
   return resolveMlRuntimeRoot(cwd).pythonBin;
 }
 
-function sanitizeWebsiteIdForPath(websiteId: string): string {
-  return String(websiteId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+function sanitizePathPart(value: string): string {
+  return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
-function readModelMetadataFast(cwd: string, websiteId: string): MlModelMetadata | null {
-  const safeId = sanitizeWebsiteIdForPath(websiteId);
-  if (!safeId) return null;
+function readModelMetadataFast(
+  cwd: string,
+  websiteId: string,
+  modelType: MlModelType | string = 'anomaly_detection',
+): MlModelMetadata | null {
+  const safeId = sanitizePathPart(websiteId);
+  const safeType = sanitizePathPart(modelType || 'anomaly_detection');
+  if (!safeId || !safeType) return null;
 
-  const metaPath = path.join(cwd, 'ml', 'artifacts', safeId, 'metadata.json');
-  if (!fs.existsSync(metaPath)) {
+  const scopedMetaPath = path.join(cwd, 'ml', 'artifacts', safeId, safeType, 'metadata.json');
+  const legacyMetaPath = path.join(cwd, 'ml', 'artifacts', safeId, 'metadata.json');
+  const targetPath = fs.existsSync(scopedMetaPath)
+    ? scopedMetaPath
+    : safeType === 'anomaly_detection' && fs.existsSync(legacyMetaPath)
+      ? legacyMetaPath
+      : null;
+
+  if (!targetPath) {
     return {
       status: 'untrained',
+      model_type: safeType,
       website_id: websiteId,
       feature_schema_version: '1.0.0',
       min_required_samples: 15,
@@ -127,10 +243,28 @@ function readModelMetadataFast(cwd: string, websiteId: string): MlModelMetadata 
   }
 
   try {
-    const raw = fs.readFileSync(metaPath, 'utf8');
+    const raw = fs.readFileSync(targetPath, 'utf8');
     return JSON.parse(raw) as MlModelMetadata;
   } catch {
     return null;
+  }
+}
+
+export function readModelHistoryFast(
+  cwd: string,
+  websiteId: string,
+  modelType: MlModelType | string = 'anomaly_detection',
+): MlModelHistoryEntry[] {
+  const safeId = sanitizePathPart(websiteId);
+  const safeType = sanitizePathPart(modelType || 'anomaly_detection');
+  if (!safeId || !safeType) return [];
+  const histPath = path.join(cwd, 'ml', 'artifacts', safeId, safeType, 'history.json');
+  if (!fs.existsSync(histPath)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(histPath, 'utf8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
   }
 }
 
@@ -141,7 +275,9 @@ export async function runMlCli<T = Record<string, unknown>>(
   const runtime = resolveMlRuntimeRoot(options?.cwd ?? process.cwd());
   const cwd = runtime.cwd;
   if (payload?.action === 'status' && typeof payload?.websiteId === 'string') {
-    const fastMeta = readModelMetadataFast(cwd, payload.websiteId);
+    const modelType =
+      typeof payload?.modelType === 'string' ? payload.modelType : 'anomaly_detection';
+    const fastMeta = readModelMetadataFast(cwd, payload.websiteId, modelType);
     if (fastMeta) {
       return fastMeta as T;
     }

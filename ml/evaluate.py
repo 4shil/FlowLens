@@ -252,3 +252,52 @@ def evaluate_independent_scenarios(
         "seed": seed,
         "scenarios": scenario_breakdown,
     }
+
+
+def evaluate_all_models(seed: int = DEFAULT_SEED) -> dict[str, Any]:
+    """Runs independent synthetic benchmarks for all 6 FlowLens 2.0 intelligence engines.
+
+    Explicitly separates synthetic scenario benchmarks from automated test-browser runs
+    and real human website traffic.
+    """
+    from ml.clustering import evaluate_clustering_benchmark
+    from ml.conversion import evaluate_conversion_benchmark
+    from ml.forecasting import evaluate_forecast_benchmark
+    from ml.friction import evaluate_friction_benchmark
+    from ml.markov import evaluate_navigation_benchmark
+
+    anomaly_eval = evaluate_synthetic_benchmark(seed=seed)
+    clustering_eval = evaluate_clustering_benchmark(seed=seed)
+    navigation_eval = evaluate_navigation_benchmark(seed=seed)
+    friction_eval = evaluate_friction_benchmark(seed=seed)
+    conversion_eval = evaluate_conversion_benchmark(seed=seed)
+    forecast_eval = evaluate_forecast_benchmark(seed=seed)
+
+    return {
+        "status": "ok",
+        "benchmark_type": "unified_ml_suite",
+        "is_synthetic": True,
+        "seed": seed,
+        "traffic_source_distinction": {
+            "synthetic_scenarios": (
+                "Controlled algorithmic session and series generators evaluated below; "
+                "reproducible and isolated per model."
+            ),
+            "automated_test_browser": (
+                "Playwright headless Chromium executions against /demo-store flowing through "
+                "/script.js and /api/send; realistic DOM timings but scripted flows."
+            ),
+            "real_human_traffic": (
+                "Live production visitor telemetry; differs in noise, device variety, and seasonality "
+                "and requires per-website validation rather than assuming synthetic metrics transfer."
+            ),
+        },
+        "models": {
+            "anomaly_detection": anomaly_eval,
+            "clustering": clustering_eval,
+            "navigation_prediction": navigation_eval,
+            "ux_friction": friction_eval,
+            "conversion_prediction": conversion_eval,
+            "traffic_forecasting": forecast_eval,
+        },
+    }

@@ -131,3 +131,60 @@ def test_preliminary_model_warning_threshold(tmp_path: Path):
     assert adequate_meta["status"] == "trained"
     assert adequate_meta["is_preliminary"] is False
     assert adequate_meta["preliminary_warning"] is None
+
+
+def test_unified_registry_history_and_historical_comparison(tmp_path: Path):
+    from ml.model_store import get_all_models_status, load_model_history
+    from ml.registry import ALL_MODEL_TYPES
+
+    reg = handle_command({"action": "registry"})
+    assert reg["status"] == "ok"
+    assert len(reg["models"]) == len(ALL_MODEL_TYPES) == 6
+
+    data = generate_synthetic_dataset(n_normal=30, n_unusual=5, seed=42)
+    train_website_model("site-unified", data, artifacts_root=tmp_path)
+    train_website_model("site-unified", data, artifacts_root=tmp_path)
+
+    history = load_model_history("site-unified", artifacts_root=tmp_path)
+    assert len(history) == 2
+    assert history[0]["model_version"] == "iforest-v2"
+
+    all_status = get_all_models_status("site-unified", artifacts_root=tmp_path)
+    assert len(all_status) == 6
+    anom_status = next(m for m in all_status if m["model_type"] == "anomaly_detection")
+    assert anom_status["status"] == "trained"
+    assert anom_status["version_number"] == 2
+
+    pred = predict_sessions("site-unified", data[:5], artifacts_root=tmp_path)
+    assert pred["status"] == "ok"
+    first = pred["predictions"][0]
+    assert isinstance(first["historical_comparison"], list)
+    assert len(first["historical_comparison"]) >= 5
+    assert isinstance(first["anomalous_patterns"], list)
+
+
+def test_unified_evaluate_all_models_and_traffic_distinction():
+    result = handle_command({"action": "evaluate_all", "seed": 42})
+    assert result["status"] == "ok"
+    assert result["is_synthetic"] is True
+    distinction = result["traffic_source_distinction"]
+    assert "synthetic_scenarios" in distinction
+    assert "automated_test_browser" in distinction
+    assert "real_human_traffic" in distinction
+
+    models = result["models"]
+    assert set(models.keys()) == {
+        "anomaly_detection",
+        "clustering",
+        "navigation_prediction",
+        "ux_friction",
+        "conversion_prediction",
+        "traffic_forecasting",
+    }
+    assert models["anomaly_detection"]["isolation_forest"]["roc_auc"] > 0.7
+    assert models["clustering"]["silhouette_score"] > 0.1
+    assert models["navigation_prediction"]["top_3_accuracy"] >= models["navigation_prediction"]["top_1_accuracy"]
+    assert models["ux_friction"]["f1_score"] > 0.5
+    assert models["conversion_prediction"]["roc_auc"] > 0.6
+    assert models["traffic_forecasting"]["mae"] >= 0.0
+    assert models["traffic_forecasting"]["beats_naive_mae"] is True

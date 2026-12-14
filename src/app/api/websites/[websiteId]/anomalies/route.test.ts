@@ -9,6 +9,7 @@ const mockGetWebsiteSessionAnomalies = vi.fn();
 const mockGetWebsiteSessionTracesForML = vi.fn();
 const mockUpsertWebsiteSessionAnomalies = vi.fn();
 const mockRunMlCli = vi.fn();
+const mockEnqueueMlJob = vi.fn();
 
 vi.mock('@/lib/request', () => ({
   parseRequest: (...args: unknown[]) => mockParseRequest(...args),
@@ -28,6 +29,12 @@ vi.mock('@/queries/sql/anomalies/sessionAnomalies', () => ({
 
 vi.mock('@/lib/ml-bridge', () => ({
   runMlCli: (...args: unknown[]) => mockRunMlCli(...args),
+}));
+
+vi.mock('@/lib/ml-jobs', () => ({
+  enqueueMlJob: (...args: unknown[]) => mockEnqueueMlJob(...args),
+  listWebsiteMlJobs: vi.fn().mockResolvedValue([]),
+  upsertMlModelState: vi.fn().mockResolvedValue(undefined),
 }));
 
 describe('/api/websites/[websiteId]/anomalies', () => {
@@ -141,5 +148,30 @@ describe('/api/websites/[websiteId]/anomalies', () => {
     expect(body.analyzedCount).toBe(1);
     expect(body.modelVersion).toBe('iforest-v1');
     expect(mockUpsertWebsiteSessionAnomalies).toHaveBeenCalledTimes(1);
+  });
+
+  it('queues background training jobs without blocking HTTP requests', async () => {
+    mockParseRequest.mockResolvedValue({
+      auth: { user: { id: 'u1', isAdmin: true } },
+      body: { action: 'train', background: true },
+      error: null,
+    });
+    mockCanUpdateWebsite.mockResolvedValue(true);
+    mockEnqueueMlJob.mockResolvedValue({
+      id: 'job-bg-1',
+      websiteId: 'site-1',
+      modelType: 'anomaly_detection',
+      action: 'train',
+      status: 'queued',
+    });
+
+    const res = await POST(
+      new Request('http://localhost/api/websites/site-1/anomalies', { method: 'POST' }),
+      { params: Promise.resolve({ websiteId: 'site-1' }) },
+    );
+    expect(res.status).toBe(202);
+    const body = await res.json();
+    expect(body.status).toBe('queued');
+    expect(body.job.id).toBe('job-bg-1');
   });
 });
