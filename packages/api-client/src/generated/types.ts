@@ -906,6 +906,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/settings/ai': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get settings ai
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getSettingsAi'];
+    /**
+     * Replace settings ai
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    put: operations['putSettingsAi'];
+    /**
+     * Create or update settings ai
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postSettingsAi'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/settings/ai/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create or update settings ai test
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postSettingsAiTest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/share': {
     parameters: {
       query?: never;
@@ -969,6 +1017,25 @@ export interface paths {
      * @description Deletes the specified share after checking permission to delete shares for its resource.
      */
     delete: operations['deleteShare'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/studio/layouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List saved FlowLens Studio dashboard layouts for the current user */
+    get: operations['getStudioLayouts'];
+    put?: never;
+    /** Create or update a FlowLens Studio dashboard layout */
+    post: operations['saveStudioLayout'];
+    /** Delete a saved FlowLens Studio dashboard layout */
+    delete: operations['deleteStudioLayout'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1332,6 +1399,118 @@ export interface paths {
     get: operations['getWebsiteActive'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ai/briefing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ai briefing
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdAiBriefing'];
+    put?: never;
+    /**
+     * Create or update websites website id ai briefing
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdAiBriefing'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ai/chat': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create or update websites website id ai chat
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdAiChat'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ai/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ai conversations
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdAiConversations'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete websites website id ai conversations
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    delete: operations['deleteWebsitesWebsiteIdAiConversations'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ai/explain': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create or update websites website id ai explain
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdAiExplain'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ai/insights': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ai insights
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdAiInsights'];
+    put?: never;
+    /**
+     * Create or update websites website id ai insights
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdAiInsights'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2225,6 +2404,170 @@ export interface paths {
      * @description Returns additional analytics for the selected page, event, visitor, or channel dimension, using the supplied date range and filters.
      */
     get: operations['getWebsiteExpandedMetrics'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ml/clusters': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ml clusters
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdMlClusters'];
+    put?: never;
+    /**
+     * Create or update websites website id ml clusters
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdMlClusters'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ml/conversion': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ml conversion
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdMlConversion'];
+    put?: never;
+    /**
+     * Create or update websites website id ml conversion
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdMlConversion'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ml/forecast': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ml forecast
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdMlForecast'];
+    put?: never;
+    /**
+     * Create or update websites website id ml forecast
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdMlForecast'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ml/friction': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ml friction
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdMlFriction'];
+    put?: never;
+    /**
+     * Create or update websites website id ml friction
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdMlFriction'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ml/models': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ml models
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdMlModels'];
+    put?: never;
+    /**
+     * Create or update websites website id ml models
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdMlModels'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ml/navigation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ml navigation
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdMlNavigation'];
+    put?: never;
+    /**
+     * Create or update websites website id ml navigation
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    post: operations['postWebsitesWebsiteIdMlNavigation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/ml/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get websites website id ml overview
+     * @description Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+     */
+    get: operations['getWebsitesWebsiteIdMlOverview'];
     put?: never;
     post?: never;
     delete?: never;
@@ -9425,6 +9768,333 @@ export interface operations {
       };
     };
   };
+  getSettingsAi: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            config: {
+              baseUrl: string;
+              completionPricePer1M: number;
+              configured: boolean;
+              dailyRequestBudget: number;
+              dailyTokenBudget: number;
+              enabled: boolean;
+              hasApiKey: boolean;
+              maskedApiKey: string;
+              maxTokens: number;
+              model: string;
+              promptPricePer1M: number;
+              providerPreset: 'openai' | 'openrouter' | 'deepseek' | 'local' | 'custom';
+              temperature: number;
+              timeoutMs: number;
+              /** @description Date and time the record was last updated. */
+              updatedAt: string;
+            };
+            presets: {
+              custom: {
+                baseUrl: string;
+                defaultModel: string;
+                label: string;
+                requiresKey: boolean;
+              };
+              deepseek: {
+                baseUrl: string;
+                defaultModel: string;
+                label: string;
+                requiresKey: boolean;
+              };
+              local: {
+                baseUrl: string;
+                defaultModel: string;
+                label: string;
+                requiresKey: boolean;
+              };
+              openai: {
+                baseUrl: string;
+                defaultModel: string;
+                label: string;
+                requiresKey: boolean;
+              };
+              openrouter: {
+                baseUrl: string;
+                defaultModel: string;
+                label: string;
+                requiresKey: boolean;
+              };
+            };
+            usage: {
+              month: {
+                estimatedCostUsd: number;
+                requests: number;
+                totalTokens: number;
+              };
+              recent: {
+                completionTokens: number;
+                /**
+                 * Format: date-time
+                 * @description Date and time the record was created.
+                 */
+                createdAt: string;
+                estimatedCostUsd: number;
+                /** @description Unique identifier of the resource. */
+                id: string;
+                kind: string;
+                latencyMs: number;
+                model: string;
+                promptTokens: number;
+                provider: string;
+                totalTokens: number;
+                /** @description ID of the website. */
+                websiteId: string;
+              }[];
+              today: {
+                completionTokens: number;
+                estimatedCostUsd: number;
+                promptTokens: number;
+                requests: number;
+                totalTokens: number;
+              };
+            };
+          };
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  putSettingsAi: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful response. The response shape is inferred as free-form because the handler does not expose a reusable response schema. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  postSettingsAi: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': unknown;
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            config: {
+              baseUrl: string;
+              completionPricePer1M: number;
+              configured: boolean;
+              dailyRequestBudget: number;
+              dailyTokenBudget: number;
+              enabled: boolean;
+              hasApiKey: boolean;
+              maskedApiKey: string;
+              maxTokens: number;
+              model: string;
+              promptPricePer1M: number;
+              providerPreset: 'openai' | 'openrouter' | 'deepseek' | 'local' | 'custom';
+              temperature: number;
+              timeoutMs: number;
+              /** @description Date and time the record was last updated. */
+              updatedAt: string;
+            };
+            usage: {
+              month: {
+                estimatedCostUsd: number;
+                requests: number;
+                totalTokens: number;
+              };
+              recent: {
+                completionTokens: number;
+                /**
+                 * Format: date-time
+                 * @description Date and time the record was created.
+                 */
+                createdAt: string;
+                estimatedCostUsd: number;
+                /** @description Unique identifier of the resource. */
+                id: string;
+                kind: string;
+                latencyMs: number;
+                model: string;
+                promptTokens: number;
+                provider: string;
+                totalTokens: number;
+                /** @description ID of the website. */
+                websiteId: string;
+              }[];
+              today: {
+                completionTokens: number;
+                estimatedCostUsd: number;
+                promptTokens: number;
+                requests: number;
+                totalTokens: number;
+              };
+            };
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postSettingsAiTest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': unknown;
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error details returned when the operation fails. */
+            error?: string;
+            latencyMs: number;
+            model: string;
+            /** @description Whether the operation succeeded. */
+            ok: boolean;
+            reply?: string;
+            usage?: {
+              completionTokens: number;
+              promptTokens: number;
+              totalTokens: number;
+            };
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
   createShare: {
     parameters: {
       query?: never;
@@ -9877,6 +10547,273 @@ export interface operations {
              */
             ok: true;
           };
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "not-found",
+           *         "message": "Not found.",
+           *         "status": 404
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getStudioLayouts: {
+    parameters: {
+      query?: {
+        /** @description ID of the website. */
+        websiteId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description List of saved FlowLens Studio dashboard layouts. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            layouts: Record<string, never>[];
+          };
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  saveStudioLayout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * @description Description of the resource.
+           * @default
+           */
+          description?: string;
+          /** @description Unique identifier of the resource. */
+          id?: string;
+          /** @description Display name of the resource. */
+          name: string;
+          templateId: string;
+          /** @description ID of the website. */
+          websiteId?: string;
+          widgets: {
+            colSpan: number;
+            config?: {
+              /** @enum {string} */
+              breakdownType?: 'path' | 'referrer' | 'browser' | 'os' | 'device' | 'country';
+              customChart?: {
+                [key: string]: unknown;
+              };
+              funnelSteps?: string[];
+              /** @description Maximum number of rows to return. */
+              limit?: number;
+              /** @enum {string} */
+              metric?: 'pageviews' | 'visitors' | 'visits' | 'bounces' | 'totaltime';
+              showComparison?: boolean;
+            };
+            /** @description Unique identifier of the resource. */
+            id: string;
+            rowSpan?: number;
+            subtitle?: string;
+            /** @description Title of the page. */
+            title: string;
+            /** @enum {string} */
+            type:
+              | 'compact_kpi_strip'
+              | 'world_map'
+              | 'user_flow_sankey'
+              | 'kpi_card'
+              | 'line_chart'
+              | 'area_chart'
+              | 'bar_chart'
+              | 'donut_chart'
+              | 'recent_sessions'
+              | 'anomaly_summary'
+              | 'top_pages'
+              | 'traffic_sources'
+              | 'device_browser_split'
+              | 'live_activity_feed'
+              | 'journey_preview'
+              | 'master_graph_preview'
+              | 'funnel_widget'
+              | 'pca_cluster_scatter'
+              | 'predictive_navigation_tree'
+              | 'anomaly_distribution'
+              | 'ux_friction_heatmap'
+              | 'conversion_probability_chart'
+              | 'traffic_forecast_chart'
+              | 'feature_importance_chart'
+              | 'model_evaluation_chart'
+              | 'behavioral_health_card'
+              | 'behavioral_findings_feed'
+              | 'ai_custom_chart';
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description Saved Studio dashboard layout. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            layout: Record<string, never>;
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "not-found",
+           *         "message": "Not found.",
+           *         "status": 404
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  deleteStudioLayout: {
+    parameters: {
+      query: {
+        /** @description Unique identifier of the resource. */
+        id: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deletion confirmation. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            deleted: boolean;
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
         };
       };
       /** @description Unauthorized. */
@@ -12764,6 +13701,875 @@ export interface operations {
       };
     };
   };
+  getWebsitesWebsiteIdAiBriefing: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            aiConfigured: boolean;
+            briefing: {
+              cached: boolean;
+              crossModelInsights: {
+                affectedPages: string[];
+                affectedSessions: string[];
+                confidence: 'high' | 'moderate' | 'preliminary';
+                enginesInvolved: string[];
+                /** @description Unique identifier of the resource. */
+                id: string;
+                interpretationNote: string;
+                measuredFacts: string;
+                modelPredictions: string;
+                recommendedActions: string[];
+                severity: 'high' | 'medium' | 'low';
+                /** @description Title of the page. */
+                title: string;
+              }[];
+              estimatedCostUsd?: number;
+              /** @description Date and time the credential expires. */
+              expiresAt: string;
+              fallbackNotice?: string;
+              generatedAt: string;
+              headline: string;
+              mode: 'llm' | 'deterministic';
+              modelId: string;
+              recommendedActions: {
+                impact: string;
+                targetHref: string;
+                /** @description Title of the page. */
+                title: string;
+              }[];
+              summaryMd: string;
+              tokenUsage?: {
+                completionTokens: number;
+                promptTokens: number;
+                totalTokens: number;
+              };
+            };
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdAiBriefing: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @description End of the date range as a Unix timestamp in milliseconds. */
+          endAt?: number;
+          forceRefresh?: boolean;
+          /** @description Start of the date range as a Unix timestamp in milliseconds. */
+          startAt?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            aiConfigured: boolean;
+            briefing: {
+              cached: boolean;
+              crossModelInsights: {
+                affectedPages: string[];
+                affectedSessions: string[];
+                confidence: 'high' | 'moderate' | 'preliminary';
+                enginesInvolved: string[];
+                /** @description Unique identifier of the resource. */
+                id: string;
+                interpretationNote: string;
+                measuredFacts: string;
+                modelPredictions: string;
+                recommendedActions: string[];
+                severity: 'high' | 'medium' | 'low';
+                /** @description Title of the page. */
+                title: string;
+              }[];
+              estimatedCostUsd?: number;
+              /** @description Date and time the credential expires. */
+              expiresAt: string;
+              fallbackNotice?: string;
+              generatedAt: string;
+              headline: string;
+              mode: 'llm' | 'deterministic';
+              modelId: string;
+              recommendedActions: {
+                impact: string;
+                targetHref: string;
+                /** @description Title of the page. */
+                title: string;
+              }[];
+              summaryMd: string;
+              tokenUsage?: {
+                completionTokens: number;
+                promptTokens: number;
+                totalTokens: number;
+              };
+            };
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdAiChat: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          conversationId?: string;
+          /** @description End of the date range as a Unix timestamp in milliseconds. */
+          endAt?: number;
+          /** @description Human-readable explanation of the result. */
+          message: string;
+          /** @description ID of the visitor session. */
+          sessionId?: string;
+          /** @description Start of the date range as a Unix timestamp in milliseconds. */
+          startAt?: number;
+          stream?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/plain': {
+            citations: {
+              href: string;
+              label: string;
+              source: string;
+            }[];
+            content: string;
+            conversationId: unknown;
+            estimatedCostUsd: number;
+            messageId: string;
+            mode: 'llm' | 'deterministic_fallback';
+            model: string;
+            toolCalls: {
+              args: {
+                [key: string]: unknown;
+              };
+              /** @description Whether the operation succeeded. */
+              ok: boolean;
+              tool: string;
+            }[];
+            usage: {
+              completionTokens: number;
+              promptTokens: number;
+              totalTokens: number;
+            };
+            visualizations: {
+              columns?: string[];
+              /** @description Unique identifier of the resource. */
+              id?: string;
+              kind:
+                | 'line_chart'
+                | 'bar_chart'
+                | 'anomaly_distribution'
+                | 'scatter_plot'
+                | 'cluster_distribution'
+                | 'conversion_funnel'
+                | 'navigation_graph'
+                | 'forecast_comparison'
+                | 'summary_table';
+              /** @description Tracked links associated with the user. */
+              links?: {
+                source: string;
+                target: string;
+                value: number;
+              }[];
+              rows?: (string | number)[][];
+              series?: {
+                /** @description Data returned by the operation. */
+                data: {
+                  cluster?: string | number;
+                  label?: string;
+                  x?: string | number;
+                  y: number;
+                  y2?: number;
+                }[];
+                /** @description Display name of the resource. */
+                name: string;
+              }[];
+              sourceModel?: string;
+              subtitle?: string;
+              /** @description Title of the page. */
+              title: string;
+              xLabel?: string;
+              yLabel?: string;
+            }[];
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdAiConversations: {
+    parameters: {
+      query?: {
+        conversationId?: string;
+      };
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            activeConversationId: unknown;
+            conversations: {
+              /**
+               * Format: date-time
+               * @description Date and time the record was created.
+               */
+              createdAt: string;
+              /** @description Unique identifier of the resource. */
+              id: string;
+              /** @description Title of the page. */
+              title: string;
+              /**
+               * Format: date-time
+               * @description Date and time the record was last updated.
+               */
+              updatedAt: string;
+              /** @description ID of the associated user. */
+              userId: string;
+              /** @description ID of the website. */
+              websiteId: string;
+            }[];
+            messages: {
+              citations:
+                | string
+                | number
+                | false
+                | true
+                | {
+                    [key: string]:
+                      | string
+                      | number
+                      | false
+                      | true
+                      | unknown
+                      | {
+                          length: number;
+                        };
+                  }
+                | {
+                    length: number;
+                  };
+              content: string;
+              conversationId: string;
+              /**
+               * Format: date-time
+               * @description Date and time the record was created.
+               */
+              createdAt: string;
+              /** @description Unique identifier of the resource. */
+              id: string;
+              /** @description Permission role assigned to the user. */
+              role: string;
+              tokenUsage:
+                | string
+                | number
+                | false
+                | true
+                | {
+                    [key: string]:
+                      | string
+                      | number
+                      | false
+                      | true
+                      | unknown
+                      | {
+                          length: number;
+                        };
+                  }
+                | {
+                    length: number;
+                  };
+              toolCalls:
+                | string
+                | number
+                | false
+                | true
+                | {
+                    [key: string]:
+                      | string
+                      | number
+                      | false
+                      | true
+                      | unknown
+                      | {
+                          length: number;
+                        };
+                  }
+                | {
+                    length: number;
+                  };
+              visualizations:
+                | string
+                | number
+                | false
+                | true
+                | {
+                    [key: string]:
+                      | string
+                      | number
+                      | false
+                      | true
+                      | unknown
+                      | {
+                          length: number;
+                        };
+                  }
+                | {
+                    length: number;
+                  };
+            }[];
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  deleteWebsitesWebsiteIdAiConversations: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          conversationId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Whether the operation succeeded. */
+            ok: boolean;
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdAiExplain: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          contextType:
+            | 'anomaly'
+            | 'cluster'
+            | 'navigation'
+            | 'friction'
+            | 'conversion'
+            | 'forecast'
+            | 'model_health'
+            | 'session';
+          /** @description Data returned by the operation. */
+          data: {
+            [key: string]: unknown;
+          };
+          /** @description Title of the page. */
+          title?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                explanation: {
+                  facts: string;
+                  interpretation: string;
+                  /** @constant */
+                  mode: 'deterministic';
+                  modelId: string;
+                  notice: string;
+                  predictionSummary: string;
+                  recommendations: unknown;
+                };
+              }
+            | {
+                explanation: {
+                  facts: string;
+                  interpretation: string;
+                  mode: string;
+                  modelId: string;
+                  predictionSummary: string;
+                  recommendations: unknown;
+                  tokenUsage: {
+                    completionTokens: number;
+                    estimatedCostUsd: number;
+                    promptTokens: number;
+                    totalTokens: number;
+                  };
+                };
+              };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdAiInsights: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            confidenceDefinitions: {
+              high: string;
+              moderate: string;
+              preliminary: string;
+            };
+            insights: {
+              affectedPages: string[];
+              affectedSessions: string[];
+              analyticsLink: string;
+              confidence: 'high' | 'moderate' | 'preliminary';
+              confidenceDefinition: string;
+              findingKey: string;
+              interpretation: string;
+              measuredFacts: string;
+              modelPredictions: string;
+              /** @description Text of the annotation. */
+              note?: string;
+              /** @description Relative date range, for example 7d or 30day, used instead of an explicit startAt/endAt range. */
+              period: {
+                end: string;
+                start: string;
+              };
+              recommendedActions: string[];
+              relatedEngines: string[];
+              severity: 'high' | 'medium' | 'low';
+              status: 'active' | 'dismissed' | 'bookmarked';
+              /** @description Title of the page. */
+              title: string;
+            }[];
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdAiInsights: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          action: 'bookmark' | 'dismiss' | 'restore';
+          findingKey: string;
+          /** @description Text of the annotation. */
+          note?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            state: {
+              findingKey: string;
+              /** @description Unique identifier of the resource. */
+              id: string;
+              /** @description Text of the annotation. */
+              note: string;
+              status: string;
+              /**
+               * Format: date-time
+               * @description Date and time the record was last updated.
+               */
+              updatedAt: string;
+              /** @description ID of the website. */
+              websiteId: string;
+            };
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
   getWebsiteAnnotations: {
     parameters: {
       query?: {
@@ -13407,6 +15213,7 @@ export interface operations {
         'application/json': {
           /** @enum {string} */
           action: 'train' | 'retrain' | 'analyze' | 'evaluate';
+          background?: boolean;
           contamination?: number;
           /** @description End of the date range as a Unix timestamp in milliseconds. */
           endAt?: number;
@@ -19282,6 +21089,2227 @@ export interface operations {
             /** @description Visit counts for the selected period. */
             visits: number;
           }[];
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdMlClusters: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            behavioralTrends: unknown[];
+            clusterProfiles: unknown[];
+            computedAt: string;
+            jobs: unknown[];
+            metrics: {
+              [key: string]: unknown;
+            };
+            modelStatus: {
+              algorithm?: string;
+              artifact_size_bytes?: number;
+              baseline_stats?: {
+                [key: string]: {
+                  /** @description Maximum numeric property value. */
+                  max?: number;
+                  mean: number;
+                  /** @description Median of the numeric property values. */
+                  median: number;
+                  /** @description Minimum numeric property value. */
+                  min?: number;
+                  p10?: number;
+                  p90: number;
+                  p95: number;
+                  std: number;
+                };
+              };
+              contamination?: number;
+              default_config?: {
+                [key: string]: unknown;
+              };
+              /** @description Description of the resource. */
+              description?: string;
+              display_name?: string;
+              evaluation_metrics?: {
+                [key: string]: unknown;
+              };
+              feature_names?: string[];
+              feature_schema_version?: string;
+              history?: {
+                artifact_size_bytes?: number;
+                is_preliminary?: boolean;
+                metrics?: {
+                  [key: string]: unknown;
+                };
+                model_type: string;
+                model_version?: string;
+                sample_count?: number;
+                trained_at?: string;
+                training_duration_ms?: number;
+                version_number?: number;
+              }[];
+              inference_latency_ms?: number;
+              is_preliminary?: boolean;
+              limitations?: string;
+              /** @description Human-readable explanation of the result. */
+              message?: string;
+              min_required_samples?: number;
+              model_type?: string;
+              model_version?: string;
+              preliminary_warning?: string;
+              random_state?: number;
+              recommended_min_samples?: number;
+              sample_count?: number;
+              status: 'error' | 'trained' | 'untrained' | 'insufficient_data' | 'unavailable';
+              trained_at?: string;
+              training_duration_ms?: number;
+              training_summary?: {
+                [key: string]: unknown;
+              };
+              version_number?: number;
+              website_id: string;
+            };
+            pcaExplainedVariance: number[];
+            points: unknown[];
+            sessionProfiles: {
+              clusterId: number;
+              clusterLabel: string;
+              pcaX: number;
+              pcaY: number;
+              /** @description ID of the visitor session. */
+              sessionId: string;
+            }[];
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdMlClusters: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          action: 'train' | 'retrain' | 'predict' | 'evaluate';
+          background?: boolean;
+          /** @description End of the date range as a Unix timestamp in milliseconds. */
+          endAt?: number;
+          maxK?: number;
+          minK?: number;
+          /** @description Start of the date range as a Unix timestamp in milliseconds. */
+          startAt?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                job: {
+                  action: string;
+                  completedAt?: string;
+                  /** @description Date and time the record was created. */
+                  createdAt: string;
+                  /** @description Error details returned when the operation fails. */
+                  error?: string;
+                  /** @description Unique identifier of the resource. */
+                  id: string;
+                  modelType: string;
+                  params?: {
+                    [key: string]: unknown;
+                  };
+                  result?: {
+                    [key: string]: unknown;
+                  };
+                  /** @description Date and time the recording started. */
+                  startedAt?: string;
+                  status: 'queued' | 'running' | 'completed' | 'failed';
+                  /** @description ID of the website. */
+                  websiteId: string;
+                };
+                status: string;
+              }
+            | {
+                [key: string]: unknown;
+              };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdMlConversion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            computedAt: string;
+            featureImportances: unknown[];
+            funnelInsights: unknown[];
+            goals: {
+              goalType: string;
+              /** @description Unique identifier of the resource. */
+              id: string;
+              isActive: boolean;
+              /** @description Display name of the resource. */
+              name: string;
+              targetValue: string;
+            }[];
+            jobs: unknown[];
+            metrics: {
+              [key: string]: unknown;
+            };
+            modelStatus: {
+              algorithm?: string;
+              artifact_size_bytes?: number;
+              baseline_stats?: {
+                [key: string]: {
+                  /** @description Maximum numeric property value. */
+                  max?: number;
+                  mean: number;
+                  /** @description Median of the numeric property values. */
+                  median: number;
+                  /** @description Minimum numeric property value. */
+                  min?: number;
+                  p10?: number;
+                  p90: number;
+                  p95: number;
+                  std: number;
+                };
+              };
+              contamination?: number;
+              default_config?: {
+                [key: string]: unknown;
+              };
+              /** @description Description of the resource. */
+              description?: string;
+              display_name?: string;
+              evaluation_metrics?: {
+                [key: string]: unknown;
+              };
+              feature_names?: string[];
+              feature_schema_version?: string;
+              history?: {
+                artifact_size_bytes?: number;
+                is_preliminary?: boolean;
+                metrics?: {
+                  [key: string]: unknown;
+                };
+                model_type: string;
+                model_version?: string;
+                sample_count?: number;
+                trained_at?: string;
+                training_duration_ms?: number;
+                version_number?: number;
+              }[];
+              inference_latency_ms?: number;
+              is_preliminary?: boolean;
+              limitations?: string;
+              /** @description Human-readable explanation of the result. */
+              message?: string;
+              min_required_samples?: number;
+              model_type?: string;
+              model_version?: string;
+              preliminary_warning?: string;
+              random_state?: number;
+              recommended_min_samples?: number;
+              sample_count?: number;
+              status: 'error' | 'trained' | 'untrained' | 'insufficient_data' | 'unavailable';
+              trained_at?: string;
+              training_duration_ms?: number;
+              training_summary?: {
+                [key: string]: unknown;
+              };
+              version_number?: number;
+              website_id: string;
+            };
+            sessionPredictions: unknown[];
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdMlConversion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          action:
+            | 'train'
+            | 'retrain'
+            | 'predict'
+            | 'evaluate'
+            | 'save_goal'
+            | 'delete_goal'
+            | 'toggle_goal';
+          background?: boolean;
+          /** @description End of the date range as a Unix timestamp in milliseconds. */
+          endAt?: number;
+          goalId?: string;
+          /** @enum {string} */
+          goalType?: 'event' | 'url';
+          isActive?: boolean;
+          /** @description Display name of the resource. */
+          name?: string;
+          /** @description Start of the date range as a Unix timestamp in milliseconds. */
+          startAt?: number;
+          targetValue?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                goal: {
+                  /**
+                   * Format: date-time
+                   * @description Date and time the record was created.
+                   */
+                  createdAt: string;
+                  goalType: string;
+                  /** @description Unique identifier of the resource. */
+                  id: string;
+                  isActive: boolean;
+                  /** @description Display name of the resource. */
+                  name: string;
+                  targetValue: string;
+                  /**
+                   * Format: date-time
+                   * @description Date and time the record was last updated.
+                   */
+                  updatedAt: string;
+                  /** @description ID of the website. */
+                  websiteId: string;
+                };
+              }
+            | {
+                deleted: boolean;
+              }
+            | {
+                updated: boolean;
+              }
+            | {
+                job: {
+                  action: string;
+                  completedAt?: string;
+                  /** @description Date and time the record was created. */
+                  createdAt: string;
+                  /** @description Error details returned when the operation fails. */
+                  error?: string;
+                  /** @description Unique identifier of the resource. */
+                  id: string;
+                  modelType: string;
+                  params?: {
+                    [key: string]: unknown;
+                  };
+                  result?: {
+                    [key: string]: unknown;
+                  };
+                  /** @description Date and time the recording started. */
+                  startedAt?: string;
+                  status: 'queued' | 'running' | 'completed' | 'failed';
+                  /** @description ID of the website. */
+                  websiteId: string;
+                };
+                status: string;
+              }
+            | {
+                [key: string]: unknown;
+              };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdMlForecast: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            computedAt: string;
+            deviations: unknown[];
+            fallbackReason: string;
+            forecast: unknown[];
+            granularity: string;
+            historical: unknown[];
+            isFallback: boolean;
+            jobs: unknown[];
+            method: string;
+            metrics: {
+              [key: string]: unknown;
+            };
+            modelStatus: {
+              algorithm?: string;
+              artifact_size_bytes?: number;
+              baseline_stats?: {
+                [key: string]: {
+                  /** @description Maximum numeric property value. */
+                  max?: number;
+                  mean: number;
+                  /** @description Median of the numeric property values. */
+                  median: number;
+                  /** @description Minimum numeric property value. */
+                  min?: number;
+                  p10?: number;
+                  p90: number;
+                  p95: number;
+                  std: number;
+                };
+              };
+              contamination?: number;
+              default_config?: {
+                [key: string]: unknown;
+              };
+              /** @description Description of the resource. */
+              description?: string;
+              display_name?: string;
+              evaluation_metrics?: {
+                [key: string]: unknown;
+              };
+              feature_names?: string[];
+              feature_schema_version?: string;
+              history?: {
+                artifact_size_bytes?: number;
+                is_preliminary?: boolean;
+                metrics?: {
+                  [key: string]: unknown;
+                };
+                model_type: string;
+                model_version?: string;
+                sample_count?: number;
+                trained_at?: string;
+                training_duration_ms?: number;
+                version_number?: number;
+              }[];
+              inference_latency_ms?: number;
+              is_preliminary?: boolean;
+              limitations?: string;
+              /** @description Human-readable explanation of the result. */
+              message?: string;
+              min_required_samples?: number;
+              model_type?: string;
+              model_version?: string;
+              preliminary_warning?: string;
+              random_state?: number;
+              recommended_min_samples?: number;
+              sample_count?: number;
+              status: 'error' | 'trained' | 'untrained' | 'insufficient_data' | 'unavailable';
+              trained_at?: string;
+              training_duration_ms?: number;
+              training_summary?: {
+                [key: string]: unknown;
+              };
+              version_number?: number;
+              website_id: string;
+            };
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdMlForecast: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          action: 'train' | 'retrain' | 'predict' | 'evaluate';
+          background?: boolean;
+          /** @description End of the date range as a Unix timestamp in milliseconds. */
+          endAt?: number;
+          /** @enum {string} */
+          granularity?: 'auto' | 'hour' | 'day';
+          horizon?: number;
+          /** @description Start of the date range as a Unix timestamp in milliseconds. */
+          startAt?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                job: {
+                  action: string;
+                  completedAt?: string;
+                  /** @description Date and time the record was created. */
+                  createdAt: string;
+                  /** @description Error details returned when the operation fails. */
+                  error?: string;
+                  /** @description Unique identifier of the resource. */
+                  id: string;
+                  modelType: string;
+                  params?: {
+                    [key: string]: unknown;
+                  };
+                  result?: {
+                    [key: string]: unknown;
+                  };
+                  /** @description Date and time the recording started. */
+                  startedAt?: string;
+                  status: 'queued' | 'running' | 'completed' | 'failed';
+                  /** @description ID of the website. */
+                  websiteId: string;
+                };
+                status: string;
+              }
+            | {
+                [key: string]: unknown;
+              };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdMlFriction: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            computedAt: string;
+            jobs: unknown[];
+            methodologyNote: string;
+            metrics: {
+              [key: string]: unknown;
+            };
+            modelStatus: {
+              algorithm?: string;
+              artifact_size_bytes?: number;
+              baseline_stats?: {
+                [key: string]: {
+                  /** @description Maximum numeric property value. */
+                  max?: number;
+                  mean: number;
+                  /** @description Median of the numeric property values. */
+                  median: number;
+                  /** @description Minimum numeric property value. */
+                  min?: number;
+                  p10?: number;
+                  p90: number;
+                  p95: number;
+                  std: number;
+                };
+              };
+              contamination?: number;
+              default_config?: {
+                [key: string]: unknown;
+              };
+              /** @description Description of the resource. */
+              description?: string;
+              display_name?: string;
+              evaluation_metrics?: {
+                [key: string]: unknown;
+              };
+              feature_names?: string[];
+              feature_schema_version?: string;
+              history?: {
+                artifact_size_bytes?: number;
+                is_preliminary?: boolean;
+                metrics?: {
+                  [key: string]: unknown;
+                };
+                model_type: string;
+                model_version?: string;
+                sample_count?: number;
+                trained_at?: string;
+                training_duration_ms?: number;
+                version_number?: number;
+              }[];
+              inference_latency_ms?: number;
+              is_preliminary?: boolean;
+              limitations?: string;
+              /** @description Human-readable explanation of the result. */
+              message?: string;
+              min_required_samples?: number;
+              model_type?: string;
+              model_version?: string;
+              preliminary_warning?: string;
+              random_state?: number;
+              recommended_min_samples?: number;
+              sample_count?: number;
+              status: 'error' | 'trained' | 'untrained' | 'insufficient_data' | 'unavailable';
+              trained_at?: string;
+              training_duration_ms?: number;
+              training_summary?: {
+                [key: string]: unknown;
+              };
+              version_number?: number;
+              website_id: string;
+            };
+            pages: unknown[];
+            problematicPaths: unknown[];
+            sessionScores: unknown[];
+            summary: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdMlFriction: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          action: 'train' | 'retrain' | 'predict' | 'evaluate';
+          background?: boolean;
+          /** @description End of the date range as a Unix timestamp in milliseconds. */
+          endAt?: number;
+          /** @description Start of the date range as a Unix timestamp in milliseconds. */
+          startAt?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                job: {
+                  action: string;
+                  completedAt?: string;
+                  /** @description Date and time the record was created. */
+                  createdAt: string;
+                  /** @description Error details returned when the operation fails. */
+                  error?: string;
+                  /** @description Unique identifier of the resource. */
+                  id: string;
+                  modelType: string;
+                  params?: {
+                    [key: string]: unknown;
+                  };
+                  result?: {
+                    [key: string]: unknown;
+                  };
+                  /** @description Date and time the recording started. */
+                  startedAt?: string;
+                  status: 'queued' | 'running' | 'completed' | 'failed';
+                  /** @description ID of the website. */
+                  websiteId: string;
+                };
+                status: string;
+              }
+            | {
+                [key: string]: unknown;
+              };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdMlModels: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            jobs: {
+              action: string;
+              completedAt?: string;
+              /** @description Date and time the record was created. */
+              createdAt: string;
+              /** @description Error details returned when the operation fails. */
+              error?: string;
+              /** @description Unique identifier of the resource. */
+              id: string;
+              modelType: string;
+              params?: {
+                [key: string]: unknown;
+              };
+              result?: {
+                [key: string]: unknown;
+              };
+              /** @description Date and time the recording started. */
+              startedAt?: string;
+              status: 'queued' | 'running' | 'completed' | 'failed';
+              /** @description ID of the website. */
+              websiteId: string;
+            }[];
+            models: {
+              active_job: {
+                action: string;
+                completedAt?: string;
+                /** @description Date and time the record was created. */
+                createdAt: string;
+                /** @description Error details returned when the operation fails. */
+                error?: string;
+                /** @description Unique identifier of the resource. */
+                id: string;
+                modelType: string;
+                params?: {
+                  [key: string]: unknown;
+                };
+                result?: {
+                  [key: string]: unknown;
+                };
+                /** @description Date and time the recording started. */
+                startedAt?: string;
+                status: 'queued' | 'running' | 'completed' | 'failed';
+                /** @description ID of the website. */
+                websiteId: string;
+              };
+              algorithm?: string;
+              artifact_size_bytes?: number;
+              baseline_stats?: {
+                [key: string]: {
+                  /** @description Maximum numeric property value. */
+                  max?: number;
+                  mean: number;
+                  /** @description Median of the numeric property values. */
+                  median: number;
+                  /** @description Minimum numeric property value. */
+                  min?: number;
+                  p10?: number;
+                  p90: number;
+                  p95: number;
+                  std: number;
+                };
+              };
+              contamination?: number;
+              default_config?: {
+                [key: string]: unknown;
+              };
+              /** @description Description of the resource. */
+              description?: string;
+              display_name?: string;
+              evaluation_metrics?: {
+                [key: string]: unknown;
+              };
+              feature_names?: string[];
+              feature_schema_version?: string;
+              history?: {
+                artifact_size_bytes?: number;
+                is_preliminary?: boolean;
+                metrics?: {
+                  [key: string]: unknown;
+                };
+                model_type: string;
+                model_version?: string;
+                sample_count?: number;
+                trained_at?: string;
+                training_duration_ms?: number;
+                version_number?: number;
+              }[];
+              inference_latency_ms: number;
+              is_preliminary?: boolean;
+              limitations?: string;
+              /** @description Human-readable explanation of the result. */
+              message?: string;
+              min_required_samples?: number;
+              model_type?: string;
+              model_version?: string;
+              preliminary_warning?: string;
+              random_state?: number;
+              recommended_min_samples?: number;
+              sample_count?: number;
+              status: 'error' | 'trained' | 'untrained' | 'insufficient_data' | 'unavailable';
+              trained_at?: string;
+              training_duration_ms?: number;
+              training_summary?: {
+                [key: string]: unknown;
+              };
+              version_number?: number;
+              website_id: string;
+            }[];
+          };
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdMlModels: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': unknown;
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                job: {
+                  action: string;
+                  completedAt?: string;
+                  /** @description Date and time the record was created. */
+                  createdAt: string;
+                  /** @description Error details returned when the operation fails. */
+                  error?: string;
+                  /** @description Unique identifier of the resource. */
+                  id: string;
+                  modelType: string;
+                  params?: {
+                    [key: string]: unknown;
+                  };
+                  result?: {
+                    [key: string]: unknown;
+                  };
+                  /** @description Date and time the recording started. */
+                  startedAt?: string;
+                  status: 'queued' | 'running' | 'completed' | 'failed';
+                  /** @description ID of the website. */
+                  websiteId: string;
+                };
+                status: string;
+              }
+            | (
+                | {
+                    [key: string]: unknown;
+                  }
+                | {
+                    analyzed_at?: string;
+                    inference_latency_ms?: number;
+                    /** @description Human-readable explanation of the result. */
+                    message?: string;
+                    model_version?: string;
+                    predictions?: {
+                      analyzed_at: string;
+                      anomalous_patterns?: {
+                        detail: string;
+                        label: string;
+                        nodes?: string[];
+                        sequences?: string[];
+                        severity: string;
+                        steps?: number[];
+                        transitions?: string[];
+                        type: string;
+                        unseen_trigrams?: number;
+                      }[];
+                      anomaly_score: number;
+                      classification: 'normal' | 'unusual';
+                      diagnostics?: {
+                        [key: string]: unknown;
+                      };
+                      features: {
+                        [key: string]: number;
+                      };
+                      historical_comparison?: {
+                        baseline_median: number;
+                        baseline_p95: number;
+                        exceeds_p95: boolean;
+                        feature: string;
+                        label: string;
+                        ratio_vs_median: number;
+                        session_value: number;
+                        z_score: number;
+                      }[];
+                      model_type?: string;
+                      model_version: string;
+                      observations: string[];
+                      session_id: string;
+                      website_id: string;
+                    }[];
+                    status: string;
+                  }
+                | {
+                    assignments?: {
+                      cluster_id: number;
+                      cluster_label: string;
+                      features?: {
+                        [key: string]: number;
+                      };
+                      pca_x: number;
+                      pca_y: number;
+                      session_id: string;
+                    }[];
+                    behavioral_trends?: unknown[];
+                    cluster_profiles?: unknown[];
+                    evaluation_metrics?: {
+                      [key: string]: unknown;
+                    };
+                    inference_latency_ms?: number;
+                    model_version?: string;
+                    status: string;
+                  }
+                | {
+                    evaluation: {
+                      [key: string]: unknown;
+                    };
+                    modelStatus?: null;
+                    sessionCount?: null;
+                  }
+                | {
+                    evaluation?: null;
+                    modelStatus: {
+                      algorithm?: string;
+                      artifact_size_bytes?: number;
+                      baseline_stats?: {
+                        [key: string]: {
+                          /** @description Maximum numeric property value. */
+                          max?: number;
+                          mean: number;
+                          /** @description Median of the numeric property values. */
+                          median: number;
+                          /** @description Minimum numeric property value. */
+                          min?: number;
+                          p10?: number;
+                          p90: number;
+                          p95: number;
+                          std: number;
+                        };
+                      };
+                      contamination?: number;
+                      default_config?: {
+                        [key: string]: unknown;
+                      };
+                      /** @description Description of the resource. */
+                      description?: string;
+                      display_name?: string;
+                      evaluation_metrics?: {
+                        [key: string]: unknown;
+                      };
+                      feature_names?: string[];
+                      feature_schema_version?: string;
+                      history?: {
+                        artifact_size_bytes?: number;
+                        is_preliminary?: boolean;
+                        metrics?: {
+                          [key: string]: unknown;
+                        };
+                        model_type: string;
+                        model_version?: string;
+                        sample_count?: number;
+                        trained_at?: string;
+                        training_duration_ms?: number;
+                        version_number?: number;
+                      }[];
+                      inference_latency_ms?: number;
+                      is_preliminary?: boolean;
+                      limitations?: string;
+                      /** @description Human-readable explanation of the result. */
+                      message?: string;
+                      min_required_samples?: number;
+                      model_type?: string;
+                      model_version?: string;
+                      preliminary_warning?: string;
+                      random_state?: number;
+                      recommended_min_samples?: number;
+                      sample_count?: number;
+                      status:
+                        | 'error'
+                        | 'trained'
+                        | 'untrained'
+                        | 'insufficient_data'
+                        | 'unavailable';
+                      trained_at?: string;
+                      training_duration_ms?: number;
+                      training_summary?: {
+                        [key: string]: unknown;
+                      };
+                      version_number?: number;
+                      website_id: string;
+                    } & {
+                      behavioral_trends?: unknown[];
+                      cluster_profiles?: unknown[];
+                      pca_explained_variance?: number[];
+                      points?: {
+                        cluster_id: number;
+                        cluster_label: string;
+                        pca_x: number;
+                        pca_y: number;
+                        session_id: string;
+                      }[];
+                    };
+                    sessionCount: number;
+                  }
+                | {
+                    deviations?: unknown[];
+                    inference_latency_ms?: number;
+                    model_version?: string;
+                    session_predictions?: {
+                      predicted_next: unknown[];
+                      session_id: string;
+                    }[];
+                    status: string;
+                  }
+                | {
+                    inference_latency_ms?: number;
+                    methodology_note?: string;
+                    model_version?: string;
+                    pages?: unknown[];
+                    problematic_paths?: unknown[];
+                    session_scores?: {
+                      friction_score: number;
+                      indicators: unknown[];
+                      session_id: string;
+                    }[];
+                    status: string;
+                  }
+                | {
+                    evaluation?: null;
+                    modelStatus: {
+                      algorithm?: string;
+                      artifact_size_bytes?: number;
+                      baseline_stats?: {
+                        [key: string]: {
+                          /** @description Maximum numeric property value. */
+                          max?: number;
+                          mean: number;
+                          /** @description Median of the numeric property values. */
+                          median: number;
+                          /** @description Minimum numeric property value. */
+                          min?: number;
+                          p10?: number;
+                          p90: number;
+                          p95: number;
+                          std: number;
+                        };
+                      };
+                      contamination?: number;
+                      default_config?: {
+                        [key: string]: unknown;
+                      };
+                      /** @description Description of the resource. */
+                      description?: string;
+                      display_name?: string;
+                      evaluation_metrics?: {
+                        [key: string]: unknown;
+                      };
+                      feature_names?: string[];
+                      feature_schema_version?: string;
+                      history?: {
+                        artifact_size_bytes?: number;
+                        is_preliminary?: boolean;
+                        metrics?: {
+                          [key: string]: unknown;
+                        };
+                        model_type: string;
+                        model_version?: string;
+                        sample_count?: number;
+                        trained_at?: string;
+                        training_duration_ms?: number;
+                        version_number?: number;
+                      }[];
+                      inference_latency_ms?: number;
+                      is_preliminary?: boolean;
+                      limitations?: string;
+                      /** @description Human-readable explanation of the result. */
+                      message?: string;
+                      min_required_samples?: number;
+                      model_type?: string;
+                      model_version?: string;
+                      preliminary_warning?: string;
+                      random_state?: number;
+                      recommended_min_samples?: number;
+                      sample_count?: number;
+                      status:
+                        | 'error'
+                        | 'trained'
+                        | 'untrained'
+                        | 'insufficient_data'
+                        | 'unavailable';
+                      trained_at?: string;
+                      training_duration_ms?: number;
+                      training_summary?: {
+                        [key: string]: unknown;
+                      };
+                      version_number?: number;
+                      website_id: string;
+                    } & {
+                      methodology_note?: string;
+                      pages?: unknown[];
+                      problematic_paths?: unknown[];
+                      session_scores?: {
+                        friction_score: number;
+                        indicators: unknown[];
+                        session_id: string;
+                      }[];
+                      summary?: {
+                        [key: string]: unknown;
+                      };
+                    };
+                    sessionCount: number;
+                  }
+                | {
+                    evaluation_metrics?: {
+                      [key: string]: unknown;
+                    };
+                    feature_importances?: unknown[];
+                    funnel_insights?: unknown[];
+                    inference_latency_ms?: number;
+                    model_version?: string;
+                    predictions?: {
+                      actual_converted: number;
+                      conversion_probability: number;
+                      session_id: string;
+                    }[];
+                    status: string;
+                  }
+                | {
+                    evaluation?: null;
+                    modelStatus: {
+                      algorithm?: string;
+                      artifact_size_bytes?: number;
+                      baseline_stats?: {
+                        [key: string]: {
+                          /** @description Maximum numeric property value. */
+                          max?: number;
+                          mean: number;
+                          /** @description Median of the numeric property values. */
+                          median: number;
+                          /** @description Minimum numeric property value. */
+                          min?: number;
+                          p10?: number;
+                          p90: number;
+                          p95: number;
+                          std: number;
+                        };
+                      };
+                      contamination?: number;
+                      default_config?: {
+                        [key: string]: unknown;
+                      };
+                      /** @description Description of the resource. */
+                      description?: string;
+                      display_name?: string;
+                      evaluation_metrics?: {
+                        [key: string]: unknown;
+                      };
+                      feature_names?: string[];
+                      feature_schema_version?: string;
+                      history?: {
+                        artifact_size_bytes?: number;
+                        is_preliminary?: boolean;
+                        metrics?: {
+                          [key: string]: unknown;
+                        };
+                        model_type: string;
+                        model_version?: string;
+                        sample_count?: number;
+                        trained_at?: string;
+                        training_duration_ms?: number;
+                        version_number?: number;
+                      }[];
+                      inference_latency_ms?: number;
+                      is_preliminary?: boolean;
+                      limitations?: string;
+                      /** @description Human-readable explanation of the result. */
+                      message?: string;
+                      min_required_samples?: number;
+                      model_type?: string;
+                      model_version?: string;
+                      preliminary_warning?: string;
+                      random_state?: number;
+                      recommended_min_samples?: number;
+                      sample_count?: number;
+                      status:
+                        | 'error'
+                        | 'trained'
+                        | 'untrained'
+                        | 'insufficient_data'
+                        | 'unavailable';
+                      trained_at?: string;
+                      training_duration_ms?: number;
+                      training_summary?: {
+                        [key: string]: unknown;
+                      };
+                      version_number?: number;
+                      website_id: string;
+                    } & {
+                      feature_importances?: unknown[];
+                      funnel_insights?: unknown[];
+                      session_predictions?: {
+                        actual_converted: number;
+                        conversion_probability: number;
+                        session_id: string;
+                      }[];
+                    };
+                    sessionCount: number;
+                  }
+              );
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdMlNavigation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                [key: string]: unknown;
+              }
+            | {
+                computedAt: string;
+                deviations: unknown[];
+                entryCounts: {
+                  [key: string]: number;
+                };
+                jobs: unknown[];
+                metrics: {
+                  [key: string]: unknown;
+                };
+                modelStatus: {
+                  algorithm?: string;
+                  artifact_size_bytes?: number;
+                  baseline_stats?: {
+                    [key: string]: {
+                      /** @description Maximum numeric property value. */
+                      max?: number;
+                      mean: number;
+                      /** @description Median of the numeric property values. */
+                      median: number;
+                      /** @description Minimum numeric property value. */
+                      min?: number;
+                      p10?: number;
+                      p90: number;
+                      p95: number;
+                      std: number;
+                    };
+                  };
+                  contamination?: number;
+                  default_config?: {
+                    [key: string]: unknown;
+                  };
+                  /** @description Description of the resource. */
+                  description?: string;
+                  display_name?: string;
+                  evaluation_metrics?: {
+                    [key: string]: unknown;
+                  };
+                  feature_names?: string[];
+                  feature_schema_version?: string;
+                  history?: {
+                    artifact_size_bytes?: number;
+                    is_preliminary?: boolean;
+                    metrics?: {
+                      [key: string]: unknown;
+                    };
+                    model_type: string;
+                    model_version?: string;
+                    sample_count?: number;
+                    trained_at?: string;
+                    training_duration_ms?: number;
+                    version_number?: number;
+                  }[];
+                  inference_latency_ms?: number;
+                  is_preliminary?: boolean;
+                  limitations?: string;
+                  /** @description Human-readable explanation of the result. */
+                  message?: string;
+                  min_required_samples?: number;
+                  model_type?: string;
+                  model_version?: string;
+                  preliminary_warning?: string;
+                  random_state?: number;
+                  recommended_min_samples?: number;
+                  sample_count?: number;
+                  status: 'error' | 'trained' | 'untrained' | 'insufficient_data' | 'unavailable';
+                  trained_at?: string;
+                  training_duration_ms?: number;
+                  training_summary?: {
+                    [key: string]: unknown;
+                  };
+                  version_number?: number;
+                  website_id: string;
+                };
+                topNodes: unknown[];
+                transitionProbs: {
+                  [key: string]: unknown[];
+                };
+              };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  postWebsitesWebsiteIdMlNavigation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          action: 'train' | 'retrain' | 'predict' | 'evaluate';
+          background?: boolean;
+          currentNode?: string;
+          /** @description End of the date range as a Unix timestamp in milliseconds. */
+          endAt?: number;
+          prevNode?: string;
+          smoothingAlpha?: number;
+          /** @description Start of the date range as a Unix timestamp in milliseconds. */
+          startAt?: number;
+          topK?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                job: {
+                  action: string;
+                  completedAt?: string;
+                  /** @description Date and time the record was created. */
+                  createdAt: string;
+                  /** @description Error details returned when the operation fails. */
+                  error?: string;
+                  /** @description Unique identifier of the resource. */
+                  id: string;
+                  modelType: string;
+                  params?: {
+                    [key: string]: unknown;
+                  };
+                  result?: {
+                    [key: string]: unknown;
+                  };
+                  /** @description Date and time the recording started. */
+                  startedAt?: string;
+                  status: 'queued' | 'running' | 'completed' | 'failed';
+                  /** @description ID of the website. */
+                  websiteId: string;
+                };
+                status: string;
+              }
+            | {
+                [key: string]: unknown;
+              };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesWebsiteIdMlOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            aiBriefing: {
+              cached: boolean;
+              crossModelInsights: {
+                affectedPages: string[];
+                affectedSessions: string[];
+                confidence: 'high' | 'moderate' | 'preliminary';
+                enginesInvolved: string[];
+                /** @description Unique identifier of the resource. */
+                id: string;
+                interpretationNote: string;
+                measuredFacts: string;
+                modelPredictions: string;
+                recommendedActions: string[];
+                severity: 'high' | 'medium' | 'low';
+                /** @description Title of the page. */
+                title: string;
+              }[];
+              estimatedCostUsd?: number;
+              /** @description Date and time the credential expires. */
+              expiresAt: string;
+              fallbackNotice?: string;
+              generatedAt: string;
+              headline: string;
+              mode: 'llm' | 'deterministic';
+              modelId: string;
+              recommendedActions: {
+                impact: string;
+                targetHref: string;
+                /** @description Title of the page. */
+                title: string;
+              }[];
+              summaryMd: string;
+              tokenUsage?: {
+                completionTokens: number;
+                promptTokens: number;
+                totalTokens: number;
+              };
+            };
+            aiConfigured: boolean;
+            anomalies: {
+              recentUnusual: {
+                analyzedAt: string;
+                anomalyScore: number;
+                /** @description Browser used by the visitor. */
+                browser?: string;
+                classification: string;
+                /** @description Country code of the visitor. */
+                country?: string;
+                details?: {
+                  anomalousPatterns?: {
+                    detail: string;
+                    label: string;
+                    nodes?: string[];
+                    sequences?: string[];
+                    severity: string;
+                    steps?: number[];
+                    transitions?: string[];
+                    type: string;
+                    unseen_trigrams?: number;
+                  }[];
+                  diagnostics?: {
+                    [key: string]: unknown;
+                  };
+                  historicalComparison?: {
+                    baseline_median: number;
+                    baseline_p95: number;
+                    exceeds_p95: boolean;
+                    feature: string;
+                    label: string;
+                    ratio_vs_median: number;
+                    session_value: number;
+                    z_score: number;
+                  }[];
+                };
+                /** @description Device category used by the visitor. */
+                device?: string;
+                features: {
+                  [key: string]: number;
+                };
+                /** @description Unique identifier of the resource. */
+                id: string;
+                modelVersion: string;
+                observations: string[];
+                /** @description Operating system used by the visitor. */
+                os?: string;
+                /** @description ID of the visitor session. */
+                sessionId: string;
+                /** @description ID of the website. */
+                websiteId: string;
+              }[];
+              summary: {
+                anomalyPercentage: number;
+                lastAnalyzedAt: string;
+                normalCount: number;
+                patternBreakdown: {
+                  /** @description Number of matching records. */
+                  count: number;
+                  label: string;
+                  type: string;
+                }[];
+                scoreDistribution: {
+                  bucket: string;
+                  /** @description Number of matching records. */
+                  count: number;
+                }[];
+                timeline: {
+                  date: string;
+                  rate: number;
+                  total: number;
+                  unusual: number;
+                }[];
+                totalAnalyzed: number;
+                unusualCount: number;
+              };
+            };
+            clustering: {
+              explainedVariance: unknown;
+              metrics: {
+                [key: string]: unknown;
+              };
+              points: unknown;
+              profiles: unknown;
+            };
+            conversion: {
+              featureImportances: unknown;
+              funnelInsights: unknown;
+              metrics: {
+                [key: string]: unknown;
+              };
+              sessionPredictions: unknown;
+            };
+            crossModelInsights: {
+              affectedPages: string[];
+              affectedSessions: string[];
+              confidence: 'high' | 'moderate' | 'preliminary';
+              enginesInvolved: string[];
+              /** @description Unique identifier of the resource. */
+              id: string;
+              interpretationNote: string;
+              measuredFacts: string;
+              modelPredictions: string;
+              recommendedActions: string[];
+              severity: 'high' | 'medium' | 'low';
+              /** @description Title of the page. */
+              title: string;
+            }[];
+            findings: {
+              category:
+                | 'clustering'
+                | 'anomaly'
+                | 'navigation'
+                | 'friction'
+                | 'conversion'
+                | 'forecasting';
+              /** @description Description of the resource. */
+              description: string;
+              /** @description Unique identifier of the resource. */
+              id: string;
+              limitations: string;
+              modelOrMethod: string;
+              priority: 'high' | 'medium' | 'low';
+              relatedPages: string[];
+              relatedSessions: string[];
+              scoreOrProbability: string;
+              suggestions: string[];
+              supportingEvidence: string;
+              /** @description Title of the page. */
+              title: string;
+            }[];
+            forecasting: {
+              deviations: unknown;
+              fallbackReason: unknown;
+              forecast: unknown;
+              granularity: unknown;
+              historical: unknown;
+              isFallback: boolean;
+              method: unknown;
+              metrics: {
+                [key: string]: unknown;
+              };
+            };
+            friction: {
+              methodologyNote: unknown;
+              metrics: {
+                [key: string]: unknown;
+              };
+              pages: unknown;
+            };
+            health: {
+              components: {
+                detail: string;
+                key: string;
+                label: string;
+                value: number;
+                weight: number;
+              }[];
+              formula: string;
+              score: number;
+              status: 'insufficient_data' | 'healthy' | 'attention' | 'critical';
+            };
+            jobs: {
+              action: string;
+              completedAt?: string;
+              /** @description Date and time the record was created. */
+              createdAt: string;
+              /** @description Error details returned when the operation fails. */
+              error?: string;
+              /** @description Unique identifier of the resource. */
+              id: string;
+              modelType: string;
+              params?: {
+                [key: string]: unknown;
+              };
+              result?: {
+                [key: string]: unknown;
+              };
+              /** @description Date and time the recording started. */
+              startedAt?: string;
+              status: 'queued' | 'running' | 'completed' | 'failed';
+              /** @description ID of the website. */
+              websiteId: string;
+            }[];
+            models: {
+              active_job: {
+                action: string;
+                completedAt?: string;
+                /** @description Date and time the record was created. */
+                createdAt: string;
+                /** @description Error details returned when the operation fails. */
+                error?: string;
+                /** @description Unique identifier of the resource. */
+                id: string;
+                modelType: string;
+                params?: {
+                  [key: string]: unknown;
+                };
+                result?: {
+                  [key: string]: unknown;
+                };
+                /** @description Date and time the recording started. */
+                startedAt?: string;
+                status: 'queued' | 'running' | 'completed' | 'failed';
+                /** @description ID of the website. */
+                websiteId: string;
+              };
+              algorithm?: string;
+              artifact_size_bytes?: number;
+              baseline_stats?: {
+                [key: string]: {
+                  /** @description Maximum numeric property value. */
+                  max?: number;
+                  mean: number;
+                  /** @description Median of the numeric property values. */
+                  median: number;
+                  /** @description Minimum numeric property value. */
+                  min?: number;
+                  p10?: number;
+                  p90: number;
+                  p95: number;
+                  std: number;
+                };
+              };
+              contamination?: number;
+              default_config?: {
+                [key: string]: unknown;
+              };
+              /** @description Description of the resource. */
+              description?: string;
+              display_name?: string;
+              evaluation_metrics?: {
+                [key: string]: unknown;
+              };
+              feature_names?: string[];
+              feature_schema_version?: string;
+              history?: {
+                artifact_size_bytes?: number;
+                is_preliminary?: boolean;
+                metrics?: {
+                  [key: string]: unknown;
+                };
+                model_type: string;
+                model_version?: string;
+                sample_count?: number;
+                trained_at?: string;
+                training_duration_ms?: number;
+                version_number?: number;
+              }[];
+              inference_latency_ms: number;
+              is_preliminary?: boolean;
+              limitations?: string;
+              /** @description Human-readable explanation of the result. */
+              message?: string;
+              min_required_samples?: number;
+              model_type?: string;
+              model_version?: string;
+              preliminary_warning?: string;
+              random_state?: number;
+              recommended_min_samples?: number;
+              sample_count?: number;
+              status: 'error' | 'trained' | 'untrained' | 'insufficient_data' | 'unavailable';
+              trained_at?: string;
+              training_duration_ms?: number;
+              training_summary?: {
+                [key: string]: unknown;
+              };
+              version_number?: number;
+              website_id: string;
+            }[];
+            navigation: {
+              deviations: unknown;
+              metrics: {
+                [key: string]: unknown;
+              };
+              topNodes: unknown;
+              transitionProbs: unknown;
+            };
+          };
         };
       };
       /** @description Bad request. */

@@ -1,38 +1,36 @@
-# FlowLens — System Architecture
+# FlowLens 2.0 — System Architecture
 
-FlowLens extends Umami (`v3.5.0`, MIT) with behavioral graph analytics and CPU-only session anomaly detection while preserving Umami's Next.js App Router monolith, Prisma ORM, and PostgreSQL storage.
+FlowLens 2.0 extends Umami (`v3.5.0`, MIT) with a unified CPU-only Python ML pipeline and an OpenAI-compatible AI orchestration layer over embedded SQLite (`better-sqlite3`).
 
 ## High-Level Architecture
 
 ```mermaid
 flowchart LR
   Browser["Tracked Browser / Demo Store (/script.js)"] -->|POST /api/send| Ingest["Umami Event Ingestion API"]
-  Ingest --> PG[("PostgreSQL (Session, WebsiteEvent, SessionAnomaly)")]
-  PG --> JourneyEngine["Phase 2: Journey Engine (src/lib/journey-engine.ts)"]
-  PG --> MasterEngine["Phase 3: DFG Master Graph (src/lib/master-graph-engine.ts)"]
-  PG --> Bridge["Phase 4: Node-to-Python Bridge (src/lib/ml-bridge.ts)"]
-  Bridge -->|JSON stdin/stdout| PythonML["CPU-Only Isolation Forest (ml/cli.py)"]
-  PythonML -->|Atomic save| Artifacts["ml/artifacts/<websiteId>/ (model.joblib, metadata.json)"]
-  JourneyEngine --> UI["Next.js React Flow & Zen UI"]
-  MasterEngine --> UI
-  Bridge --> UI
+  Ingest --> DB[("SQLite via Prisma (Analytics + ML + AI Workspace Tables)")]
+  DB --> MLEngines["6 CPU-Only Python Engines (ml/cli.py)"]
+  MLEngines -->|Atomic joblib + JSON| Store["ml/artifacts/<websiteId>/<modelType>/"]
+  DB --> Tools["11 Read-Only Validated AI Tools (src/lib/ai/tools.ts)"]
+  MLEngines --> Tools
+  Tools --> Orchestrator["AI Orchestrator & Briefing Synthesizer (src/lib/ai/)"]
+  Orchestrator <-->|Encrypted API Key · Bounded Telemetry| LLM["External OpenAI-Compatible Provider (Optional)"]
+  Orchestrator --> UI["AI Overview, Ask FlowLens, Insight Centre, Studio, 6 ML Pages"]
 ```
 
-## Database Design
+## Database Schema Extensions (`prisma/schema.prisma`)
 
-FlowLens reuses Umami's `Website`, `Session`, and `WebsiteEvent` tables and adds `SessionAnomaly` (`session_anomaly` via Prisma migration `20261201054747_add_session_anomaly`):
-- Unique composite key `(website_id, session_id)` with cascading delete on `Website` and `Session`.
-- Stores `model_version`, `anomaly_score` (`Float`), `classification` (`normal` | `unusual`), `observations` (`Json`), `features` (`Json`), and `analyzed_at`.
-- Indexed on `(website_id, classification, analyzed_at)` for bounded dashboard queries (`limit <= 200`).
+- **ML Infrastructure (`20261209092504_add_unified_ml_intelligence`):** `SessionAnomaly`, `MlModelState`, `MlJob`, `MlPredictionSnapshot`, `MlSessionProfile`, `MlConversionGoal`.
+- **AI Workspace & Caching (`20261209121819_add_ai_workspace`):**
+  - `AiConversation` & `AiMessage`: Persistent conversation threads storing sanitized tool calls, validated visualizations (`ai_custom_chart`), clickable citations, and token usage.
+  - `AiBriefingCache`: Version- and date-scoped executive briefing cache (`6h` TTL) preventing redundant LLM calls.
+  - `AiInsightState`: Per-website finding bookmark / dismiss / restore state.
+  - `AiUsageLedger`: Request latency, token counts, and estimated USD cost ledger powering daily request/token budgets.
+  - `AppSetting` (`flowlens.ai.config`): Stores external AI provider preferences with API keys encrypted via `AES-256-GCM` (`src/lib/crypto.ts` + `APP_SECRET`).
 
-## CPU-Only ML Pipeline (`ml/`)
+## Security, Privacy & Reliability Controls
 
-- **15 Versioned Features (`FEATURE_SCHEMA_VERSION = "1.0.0"`):** `total_page_visits`, `unique_pages_visited`, `total_custom_events`, `observed_duration_sec`, `avg_transition_sec`, `min_transition_sec`, `max_transition_sec`, `std_transition_sec`, `page_revisit_ratio`, `navigation_loop_count`, `events_per_minute`, `unique_page_ratio`, `repeated_action_frequency`, `navigation_path_rarity`, `recorded_error_frequency`.
-- **Algorithm:** `StandardScaler` + `IsolationForest(n_estimators=100, contamination=0.08, random_state=42, n_jobs=1)`.
-- **Performance Optimization:** `status` lookups read `metadata.json` directly in Node (`readModelMetadataFast`) without spawning Python; only `train`, `retrain`, `predict`, and `evaluate` invoke `.venv` Python.
-
-## Security & Privacy Controls
-
-- **RBAC & Isolation:** All journey, master-graph, and anomaly APIs enforce `canViewWebsiteSection` / `canUpdateWebsite` and return `401`/`403` for unauthorized or cross-website access.
-- **URL Sanitization:** Sensitive query keys (`token`, `password`, `api_key`, `secret`, `auth`) are redacted to `[REDACTED]` in journey and master-graph engines.
-- **Path Traversal & Process Safety:** `website_id` is sanitized to `[a-zA-Z0-9_-]` in both Node and Python; `spawn` runs with `shell: false` and timeout enforcement.
+- **Zero Credential Exposure:** API keys are encrypted at rest, never returned in API responses (`hasApiKey` + `maskedApiKey` only), and scrubbed from all provider errors/logs (`scrubSensitiveStrings`).
+- **Prompt Injection Defense (`src/lib/ai/sanitize.ts`):** Tracked page URLs, event names, and observations are stripped of control sequences/tag escapes, length-capped, scrubbed of accidental PII/credential keys, and wrapped inside `<untrusted_telemetry_data>` boundaries.
+- **Read-Only Tool Isolation:** All 11 structured tools validate arguments with `zod`, check `canViewWebsite` + `canViewWebsiteSection`, and return bounded aggregates/top rows rather than database dumps or shell/code execution.
+- **Validated Visualizations (`src/lib/ai/visualization-schema.ts`):** Only 9 allowlisted chart types render via React components; malformed or arbitrary code/SVG specs are discarded cleanly.
+- **Deterministic Fallback:** When external AI is disabled, misconfigured, rate-limited, or unreachable, all dashboards, briefings, Insights, Ask FlowLens, and Explain-with-AI panels operate deterministically from FlowLens's 6 ML models.

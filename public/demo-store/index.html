@@ -161,6 +161,8 @@
     <nav>
       <button type="button" data-nav="/demo-store">Home</button>
       <button type="button" data-nav="/demo-store/catalog">Catalog</button>
+      <button type="button" data-nav="/demo-store/compare" id="nav-compare">Compare</button>
+      <button type="button" data-nav="/demo-store/guides" id="nav-guides">Guides</button>
       <button type="button" data-nav="/demo-store/cart" id="nav-cart">Cart (<span id="cart-count">0</span>)</button>
     </nav>
     <form class="search-bar" id="search-form">
@@ -254,6 +256,8 @@
             <div class="row">
               <button type="button" class="btn" data-nav="/demo-store/catalog" id="cta-browse">Browse Catalog</button>
               <button type="button" class="btn btn-secondary" data-nav="/demo-store/search?q=desk" id="cta-search">Search "desk"</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/compare" id="cta-compare">Compare Gear</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/guides" id="cta-guides">Setup Guides</button>
             </div>
           </div>
           <h2>Featured Products</h2>
@@ -396,9 +400,69 @@
               </select>
             </div>
             <p><strong>Order Summary Total:</strong> $${total.toFixed(2)}</p>
+            <div id="checkout-error-banner" style="display:none; margin:8px 0; padding:8px 12px; border-radius:6px; background:#fef2f2; color:#991b1b; font-size:13px;">
+              Simulated promo validation failed (error code: PROMO_DEMO_422).
+            </div>
             <div class="row">
               <button type="button" class="btn" id="complete-order-btn">Complete Simulated Order</button>
-              <button type="button" class="btn btn-secondary" data-nav="/demo-store/cart">Back to Cart</button>
+              <button type="button" class="btn btn-secondary" id="apply-broken-coupon-btn">Test Promo Error</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/cart" id="abandon-checkout-btn">Back to Cart</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCompare() {
+        trackEvent('compare_products', { count: PRODUCTS.length });
+        return `
+          <div class="card">
+            <span class="badge">Product Comparison</span>
+            <h1 style="margin: 4px 0 12px;">Side-by-Side Workspace Comparison</h1>
+            <div class="grid">
+              ${PRODUCTS.map(p => `
+                <div class="card">
+                  <div>
+                    <span class="badge">${p.category}</span>
+                    <h3 style="margin: 6px 0;">${p.name}</h3>
+                    <p class="muted">${p.desc}</p>
+                  </div>
+                  <div class="row" style="justify-content:space-between;">
+                    <span class="price">$${p.price.toFixed(2)}</span>
+                    <button type="button" class="btn btn-secondary" data-nav="/demo-store/product/${p.id}" data-product="${p.id}">Inspect</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderGuides() {
+        trackEvent('view_guides', { section: 'workspace_ergonomics' });
+        return `
+          <div class="card">
+            <span class="badge">Guides &amp; Documentation</span>
+            <h1 style="margin: 4px 0 8px;">Workspace Ergonomics &amp; Setup Guides</h1>
+            <p class="muted">Compare lighting, desk height, and peripheral layouts before adding accessories to your cart.</p>
+            <div class="row">
+              <button type="button" class="btn" data-nav="/demo-store/catalog">Explore Recommended Gear</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store/compare">Compare Accessories</button>
+              <button type="button" class="btn btn-secondary" id="trigger-js-error-btn" data-nav="/demo-store/error">Simulate Diagnostics Error</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderErrorPage(path) {
+        trackEvent('page_error', { path, status: 404 });
+        return `
+          <div class="card" style="border-color:#fecaca;">
+            <span class="badge" style="background:#fee2e2; color:#991b1b;">Simulated Route / JS Fault</span>
+            <h1 style="margin: 4px 0 8px;">Demo Route Error (${path})</h1>
+            <p class="muted">Synthetic diagnostic route used to exercise UX friction and error-tracking pipelines.</p>
+            <div class="row">
+              <button type="button" class="btn" id="emit-runtime-error-btn">Trigger Simulated Event Error</button>
+              <button type="button" class="btn btn-secondary" data-nav="/demo-store">Return Home</button>
             </div>
           </div>
         `;
@@ -438,8 +502,16 @@
           app.innerHTML = renderCheckout();
         } else if (path.startsWith('/demo-store/order-confirmation')) {
           app.innerHTML = renderConfirmation();
-        } else {
+        } else if (path.startsWith('/demo-store/compare')) {
+          app.innerHTML = renderCompare();
+        } else if (path.startsWith('/demo-store/guides')) {
+          app.innerHTML = renderGuides();
+        } else if (path.startsWith('/demo-store/error') || path.startsWith('/demo-store/404') || path.startsWith('/demo-store/admin-probe') || path.startsWith('/demo-store/internal-config')) {
+          app.innerHTML = renderErrorPage(path);
+        } else if (path === '/demo-store' || path === '/demo-store/' || path === '/demo-store/index.html') {
           app.innerHTML = renderHome();
+        } else {
+          app.innerHTML = renderErrorPage(path);
         }
       }
 
@@ -484,6 +556,16 @@
         if (e.target.id === 'proceed-checkout-btn') {
           trackEvent('begin_checkout', { items: cart.length });
           navigate('/demo-store/checkout');
+          return;
+        }
+        if (e.target.id === 'apply-broken-coupon-btn') {
+          trackEvent('checkout_error', { reason: 'promo_validation_failed', status: 422 });
+          const banner = document.getElementById('checkout-error-banner');
+          if (banner) banner.style.display = 'block';
+          return;
+        }
+        if (e.target.id === 'emit-runtime-error-btn') {
+          trackEvent('runtime_error', { source: 'demo-store', code: 'DEMO_FAULT_500' });
           return;
         }
         if (e.target.id === 'complete-order-btn') {

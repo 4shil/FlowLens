@@ -226,6 +226,14 @@ export const operations = {
     queryParams: [],
     hasBody: false,
   },
+  deleteStudioLayout: {
+    operationId: 'deleteStudioLayout',
+    method: 'delete',
+    path: '/api/studio/layouts',
+    pathParams: [],
+    queryParams: ['id'],
+    hasBody: false,
+  },
   deleteTeam: {
     operationId: 'deleteTeam',
     method: 'delete',
@@ -297,6 +305,14 @@ export const operations = {
     pathParams: ['websiteId', 'sessionId'],
     queryParams: [],
     hasBody: false,
+  },
+  deleteWebsitesWebsiteIdAiConversations: {
+    operationId: 'deleteWebsitesWebsiteIdAiConversations',
+    method: 'delete',
+    path: '/api/websites/{websiteId}/ai/conversations',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
   },
   disableTwoFactor: {
     operationId: 'disableTwoFactor',
@@ -1410,6 +1426,14 @@ export const operations = {
     ],
     hasBody: false,
   },
+  getSettingsAi: {
+    operationId: 'getSettingsAi',
+    method: 'get',
+    path: '/api/settings/ai',
+    pathParams: [],
+    queryParams: [],
+    hasBody: false,
+  },
   getShare: {
     operationId: 'getShare',
     method: 'get',
@@ -1424,6 +1448,14 @@ export const operations = {
     path: '/api/share/{slug}',
     pathParams: ['slug'],
     queryParams: [],
+    hasBody: false,
+  },
+  getStudioLayouts: {
+    operationId: 'getStudioLayouts',
+    method: 'get',
+    path: '/api/studio/layouts',
+    pathParams: [],
+    queryParams: ['websiteId'],
     hasBody: false,
   },
   getSubscription: {
@@ -3081,6 +3113,86 @@ export const operations = {
     ],
     hasBody: false,
   },
+  getWebsitesWebsiteIdAiBriefing: {
+    operationId: 'getWebsitesWebsiteIdAiBriefing',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ai/briefing',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdAiConversations: {
+    operationId: 'getWebsitesWebsiteIdAiConversations',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ai/conversations',
+    pathParams: ['websiteId'],
+    queryParams: ['conversationId'],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdAiInsights: {
+    operationId: 'getWebsitesWebsiteIdAiInsights',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ai/insights',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdMlClusters: {
+    operationId: 'getWebsitesWebsiteIdMlClusters',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ml/clusters',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdMlConversion: {
+    operationId: 'getWebsitesWebsiteIdMlConversion',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ml/conversion',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdMlForecast: {
+    operationId: 'getWebsitesWebsiteIdMlForecast',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ml/forecast',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdMlFriction: {
+    operationId: 'getWebsitesWebsiteIdMlFriction',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ml/friction',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdMlModels: {
+    operationId: 'getWebsitesWebsiteIdMlModels',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ml/models',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdMlNavigation: {
+    operationId: 'getWebsitesWebsiteIdMlNavigation',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ml/navigation',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
+  getWebsitesWebsiteIdMlOverview: {
+    operationId: 'getWebsitesWebsiteIdMlOverview',
+    method: 'get',
+    path: '/api/websites/{websiteId}/ml/overview',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: false,
+  },
   getWebsiteUtmMetrics: {
     operationId: 'getWebsiteUtmMetrics',
     method: 'get',
@@ -3186,6 +3298,110 @@ export const operations = {
     queryParams: [],
     hasBody: false,
   },
+  postSettingsAi: {
+    operationId: 'postSettingsAi',
+    method: 'post',
+    path: '/api/settings/ai',
+    pathParams: [],
+    queryParams: [],
+    hasBody: true,
+  },
+  postSettingsAiTest: {
+    operationId: 'postSettingsAiTest',
+    method: 'post',
+    path: '/api/settings/ai/test',
+    pathParams: [],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdAiBriefing: {
+    operationId: 'postWebsitesWebsiteIdAiBriefing',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ai/briefing',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdAiChat: {
+    operationId: 'postWebsitesWebsiteIdAiChat',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ai/chat',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdAiExplain: {
+    operationId: 'postWebsitesWebsiteIdAiExplain',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ai/explain',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdAiInsights: {
+    operationId: 'postWebsitesWebsiteIdAiInsights',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ai/insights',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdMlClusters: {
+    operationId: 'postWebsitesWebsiteIdMlClusters',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ml/clusters',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdMlConversion: {
+    operationId: 'postWebsitesWebsiteIdMlConversion',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ml/conversion',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdMlForecast: {
+    operationId: 'postWebsitesWebsiteIdMlForecast',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ml/forecast',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdMlFriction: {
+    operationId: 'postWebsitesWebsiteIdMlFriction',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ml/friction',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdMlModels: {
+    operationId: 'postWebsitesWebsiteIdMlModels',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ml/models',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  postWebsitesWebsiteIdMlNavigation: {
+    operationId: 'postWebsitesWebsiteIdMlNavigation',
+    method: 'post',
+    path: '/api/websites/{websiteId}/ml/navigation',
+    pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  putSettingsAi: {
+    operationId: 'putSettingsAi',
+    method: 'put',
+    path: '/api/settings/ai',
+    pathParams: [],
+    queryParams: [],
+    hasBody: false,
+  },
   record: {
     operationId: 'record',
     method: 'post',
@@ -3207,6 +3423,14 @@ export const operations = {
     method: 'post',
     path: '/api/websites/{websiteId}/anomalies',
     pathParams: ['websiteId'],
+    queryParams: [],
+    hasBody: true,
+  },
+  saveStudioLayout: {
+    operationId: 'saveStudioLayout',
+    method: 'post',
+    path: '/api/studio/layouts',
+    pathParams: [],
     queryParams: [],
     hasBody: true,
   },
@@ -3725,6 +3949,17 @@ export abstract class GeneratedUmamiClient {
   }
 
   /**
+   * Delete a saved FlowLens Studio dashboard layout
+   * `DELETE /api/studio/layouts`
+   */
+  deleteStudioLayout(
+    input: OperationInput<'deleteStudioLayout'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'deleteStudioLayout'>> {
+    return this.execute('deleteStudioLayout', input, options);
+  }
+
+  /**
    * Delete a team
    * Deletes the specified team after checking the caller's permission to remove it.
    * `DELETE /api/teams/{teamId}`
@@ -3830,6 +4065,18 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'deleteWebsiteSession'>> {
     return this.execute('deleteWebsiteSession', input, options);
+  }
+
+  /**
+   * Delete websites website id ai conversations
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `DELETE /api/websites/{websiteId}/ai/conversations`
+   */
+  deleteWebsitesWebsiteIdAiConversations(
+    input: OperationInput<'deleteWebsitesWebsiteIdAiConversations'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'deleteWebsitesWebsiteIdAiConversations'>> {
+    return this.execute('deleteWebsitesWebsiteIdAiConversations', input, options);
   }
 
   /**
@@ -4313,6 +4560,18 @@ export abstract class GeneratedUmamiClient {
   }
 
   /**
+   * Get settings ai
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/settings/ai`
+   */
+  getSettingsAi(
+    input?: OperationInput<'getSettingsAi'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getSettingsAi'>> {
+    return this.execute('getSettingsAi', input, options);
+  }
+
+  /**
    * Get a share
    * Returns a share's configuration by its ID after checking access to the shared resource.
    * `GET /api/share/id/{shareId}`
@@ -4334,6 +4593,17 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'getShareBySlug'>> {
     return this.execute('getShareBySlug', input, options);
+  }
+
+  /**
+   * List saved FlowLens Studio dashboard layouts for the current user
+   * `GET /api/studio/layouts`
+   */
+  getStudioLayouts(
+    input?: OperationInput<'getStudioLayouts'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getStudioLayouts'>> {
+    return this.execute('getStudioLayouts', input, options);
   }
 
   /**
@@ -5186,6 +5456,126 @@ export abstract class GeneratedUmamiClient {
   }
 
   /**
+   * Get websites website id ai briefing
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ai/briefing`
+   */
+  getWebsitesWebsiteIdAiBriefing(
+    input: OperationInput<'getWebsitesWebsiteIdAiBriefing'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdAiBriefing'>> {
+    return this.execute('getWebsitesWebsiteIdAiBriefing', input, options);
+  }
+
+  /**
+   * Get websites website id ai conversations
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ai/conversations`
+   */
+  getWebsitesWebsiteIdAiConversations(
+    input: OperationInput<'getWebsitesWebsiteIdAiConversations'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdAiConversations'>> {
+    return this.execute('getWebsitesWebsiteIdAiConversations', input, options);
+  }
+
+  /**
+   * Get websites website id ai insights
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ai/insights`
+   */
+  getWebsitesWebsiteIdAiInsights(
+    input: OperationInput<'getWebsitesWebsiteIdAiInsights'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdAiInsights'>> {
+    return this.execute('getWebsitesWebsiteIdAiInsights', input, options);
+  }
+
+  /**
+   * Get websites website id ml clusters
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ml/clusters`
+   */
+  getWebsitesWebsiteIdMlClusters(
+    input: OperationInput<'getWebsitesWebsiteIdMlClusters'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdMlClusters'>> {
+    return this.execute('getWebsitesWebsiteIdMlClusters', input, options);
+  }
+
+  /**
+   * Get websites website id ml conversion
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ml/conversion`
+   */
+  getWebsitesWebsiteIdMlConversion(
+    input: OperationInput<'getWebsitesWebsiteIdMlConversion'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdMlConversion'>> {
+    return this.execute('getWebsitesWebsiteIdMlConversion', input, options);
+  }
+
+  /**
+   * Get websites website id ml forecast
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ml/forecast`
+   */
+  getWebsitesWebsiteIdMlForecast(
+    input: OperationInput<'getWebsitesWebsiteIdMlForecast'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdMlForecast'>> {
+    return this.execute('getWebsitesWebsiteIdMlForecast', input, options);
+  }
+
+  /**
+   * Get websites website id ml friction
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ml/friction`
+   */
+  getWebsitesWebsiteIdMlFriction(
+    input: OperationInput<'getWebsitesWebsiteIdMlFriction'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdMlFriction'>> {
+    return this.execute('getWebsitesWebsiteIdMlFriction', input, options);
+  }
+
+  /**
+   * Get websites website id ml models
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ml/models`
+   */
+  getWebsitesWebsiteIdMlModels(
+    input: OperationInput<'getWebsitesWebsiteIdMlModels'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdMlModels'>> {
+    return this.execute('getWebsitesWebsiteIdMlModels', input, options);
+  }
+
+  /**
+   * Get websites website id ml navigation
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ml/navigation`
+   */
+  getWebsitesWebsiteIdMlNavigation(
+    input: OperationInput<'getWebsitesWebsiteIdMlNavigation'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdMlNavigation'>> {
+    return this.execute('getWebsitesWebsiteIdMlNavigation', input, options);
+  }
+
+  /**
+   * Get websites website id ml overview
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/websites/{websiteId}/ml/overview`
+   */
+  getWebsitesWebsiteIdMlOverview(
+    input: OperationInput<'getWebsitesWebsiteIdMlOverview'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdMlOverview'>> {
+    return this.execute('getWebsitesWebsiteIdMlOverview', input, options);
+  }
+
+  /**
    * Get website UTM metrics
    * Returns pageview counts grouped by a UTM parameter, such as source, medium, campaign, term, or content, for the selected date range.
    * `GET /api/websites/{websiteId}/utm/metrics`
@@ -5270,6 +5660,162 @@ export abstract class GeneratedUmamiClient {
   }
 
   /**
+   * Create or update settings ai
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/settings/ai`
+   */
+  postSettingsAi(
+    input: OperationInput<'postSettingsAi'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postSettingsAi'>> {
+    return this.execute('postSettingsAi', input, options);
+  }
+
+  /**
+   * Create or update settings ai test
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/settings/ai/test`
+   */
+  postSettingsAiTest(
+    input: OperationInput<'postSettingsAiTest'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postSettingsAiTest'>> {
+    return this.execute('postSettingsAiTest', input, options);
+  }
+
+  /**
+   * Create or update websites website id ai briefing
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ai/briefing`
+   */
+  postWebsitesWebsiteIdAiBriefing(
+    input: OperationInput<'postWebsitesWebsiteIdAiBriefing'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdAiBriefing'>> {
+    return this.execute('postWebsitesWebsiteIdAiBriefing', input, options);
+  }
+
+  /**
+   * Create or update websites website id ai chat
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ai/chat`
+   */
+  postWebsitesWebsiteIdAiChat(
+    input: OperationInput<'postWebsitesWebsiteIdAiChat'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdAiChat'>> {
+    return this.execute('postWebsitesWebsiteIdAiChat', input, options);
+  }
+
+  /**
+   * Create or update websites website id ai explain
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ai/explain`
+   */
+  postWebsitesWebsiteIdAiExplain(
+    input: OperationInput<'postWebsitesWebsiteIdAiExplain'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdAiExplain'>> {
+    return this.execute('postWebsitesWebsiteIdAiExplain', input, options);
+  }
+
+  /**
+   * Create or update websites website id ai insights
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ai/insights`
+   */
+  postWebsitesWebsiteIdAiInsights(
+    input: OperationInput<'postWebsitesWebsiteIdAiInsights'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdAiInsights'>> {
+    return this.execute('postWebsitesWebsiteIdAiInsights', input, options);
+  }
+
+  /**
+   * Create or update websites website id ml clusters
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ml/clusters`
+   */
+  postWebsitesWebsiteIdMlClusters(
+    input: OperationInput<'postWebsitesWebsiteIdMlClusters'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdMlClusters'>> {
+    return this.execute('postWebsitesWebsiteIdMlClusters', input, options);
+  }
+
+  /**
+   * Create or update websites website id ml conversion
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ml/conversion`
+   */
+  postWebsitesWebsiteIdMlConversion(
+    input: OperationInput<'postWebsitesWebsiteIdMlConversion'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdMlConversion'>> {
+    return this.execute('postWebsitesWebsiteIdMlConversion', input, options);
+  }
+
+  /**
+   * Create or update websites website id ml forecast
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ml/forecast`
+   */
+  postWebsitesWebsiteIdMlForecast(
+    input: OperationInput<'postWebsitesWebsiteIdMlForecast'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdMlForecast'>> {
+    return this.execute('postWebsitesWebsiteIdMlForecast', input, options);
+  }
+
+  /**
+   * Create or update websites website id ml friction
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ml/friction`
+   */
+  postWebsitesWebsiteIdMlFriction(
+    input: OperationInput<'postWebsitesWebsiteIdMlFriction'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdMlFriction'>> {
+    return this.execute('postWebsitesWebsiteIdMlFriction', input, options);
+  }
+
+  /**
+   * Create or update websites website id ml models
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ml/models`
+   */
+  postWebsitesWebsiteIdMlModels(
+    input: OperationInput<'postWebsitesWebsiteIdMlModels'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdMlModels'>> {
+    return this.execute('postWebsitesWebsiteIdMlModels', input, options);
+  }
+
+  /**
+   * Create or update websites website id ml navigation
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/websites/{websiteId}/ml/navigation`
+   */
+  postWebsitesWebsiteIdMlNavigation(
+    input: OperationInput<'postWebsitesWebsiteIdMlNavigation'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postWebsitesWebsiteIdMlNavigation'>> {
+    return this.execute('postWebsitesWebsiteIdMlNavigation', input, options);
+  }
+
+  /**
+   * Replace settings ai
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `PUT /api/settings/ai`
+   */
+  putSettingsAi(
+    input?: OperationInput<'putSettingsAi'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'putSettingsAi'>> {
+    return this.execute('putSettingsAi', input, options);
+  }
+
+  /**
    * Send session recordings or heatmap data
    * Stores session replay events or heatmap clicks and scrolls for a website, using a valid tracking cache token to identify the session and visit.
    * `POST /api/record`
@@ -5302,6 +5848,17 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'runWebsiteAnomalyAction'>> {
     return this.execute('runWebsiteAnomalyAction', input, options);
+  }
+
+  /**
+   * Create or update a FlowLens Studio dashboard layout
+   * `POST /api/studio/layouts`
+   */
+  saveStudioLayout(
+    input: OperationInput<'saveStudioLayout'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'saveStudioLayout'>> {
+    return this.execute('saveStudioLayout', input, options);
   }
 
   /**

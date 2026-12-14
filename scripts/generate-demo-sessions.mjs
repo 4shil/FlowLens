@@ -4,13 +4,18 @@
  * Clearly labeled as automated test-browser traffic (never genuine human visitors).
  * Executes real Playwright Chromium sessions against /demo-store/index.html so
  * every pageview and custom event flows through Umami/FlowLens's actual /script.js
- * and /api/send ingestion pipeline into PostgreSQL.
+ * and /api/send ingestion pipeline into SQLite/PostgreSQL.
+ *
+ * Optionally seeds simulated multi-day historical traffic waves (--seed-historical-days N)
+ * strictly labeled as synthetic historical simulation data for Holt-Winters evaluation.
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('@playwright/test');
@@ -49,6 +54,25 @@ const ADMIN_PASSWORD = process.env.FLOWLENS_ADMIN_PASSWORD || 'umami';
 const DEMO_WEBSITE_ID = process.env.DEMO_WEBSITE_ID || '';
 const TOTAL_SESSIONS = Number(process.env.DEMO_SESSION_COUNT || 210);
 const CONCURRENCY = Number(process.env.DEMO_CONCURRENCY || 6);
+const HISTORICAL_DAYS = Number(
+  process.env.DEMO_HISTORICAL_DAYS ||
+    (process.argv.includes('--seed-historical-days')
+      ? process.argv[process.argv.indexOf('--seed-historical-days') + 1]
+      : 0),
+);
+
+export const BEHAVIORAL_SCENARIOS = [
+  'normal_browsing',
+  'engaged_visitors',
+  'exploratory_browsing',
+  'returning_visitors',
+  'navigation_loops',
+  'rapid_interactions',
+  'recorded_errors',
+  'rare_navigation_paths',
+  'successful_conversions',
+  'abandoned_conversions',
+];
 
 const PRODUCTS = ['desk-lamp', 'mech-keycap', 'usb-hub', 'notebook', 'stand', 'mousepad'];
 const SEARCH_TERMS = ['desk', 'hub', 'lamp', 'notebook', 'stand'];
@@ -62,29 +86,134 @@ const DEMO_GEO_IPS = [
   '200.160.2.3',
 ];
 
-function buildScenarioPlan(total) {
+export function buildScenarioPlan(total) {
   const plan = [];
   const counts = {
-    normal_browsing: Math.round(total * 0.5),
-    ordinary_exit: Math.round(total * 0.21),
-    repeated_navigation: Math.round(total * 0.1),
-    navigation_loop: Math.round(total * 0.1),
-    rapid_interactions: 0,
+    normal_browsing: Math.round(total * 0.2),
+    engaged_visitors: Math.round(total * 0.12),
+    exploratory_browsing: Math.round(total * 0.1),
+    returning_visitors: Math.round(total * 0.08),
+    navigation_loops: Math.round(total * 0.09),
+    rapid_interactions: Math.round(total * 0.08),
+    recorded_errors: Math.round(total * 0.08),
+    rare_navigation_paths: Math.round(total * 0.06),
+    successful_conversions: Math.round(total * 0.1),
+    abandoned_conversions: 0,
   };
-  counts.rapid_interactions =
-    total -
-    counts.normal_browsing -
-    counts.ordinary_exit -
-    counts.repeated_navigation -
-    counts.navigation_loop;
+  const allocated = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  counts.abandoned_conversions = Math.max(0, total - allocated);
 
+  const remaining = { ...counts };
   let idx = 0;
-  for (const [scenario, count] of Object.entries(counts)) {
-    for (let i = 0; i < count; i += 1) {
-      plan.push({ index: idx++, scenario });
+  const scenarioNames = Object.keys(counts);
+  while (plan.length < total) {
+    let added = false;
+    for (const scenario of scenarioNames) {
+      if (remaining[scenario] > 0) {
+        plan.push({ index: idx++, scenario });
+        remaining[scenario] -= 1;
+        added = true;
+      }
     }
+    if (!added) break;
   }
   return { plan, counts };
+}
+
+/**
+ * Generates deterministic multi-day simulated historical traffic directly into SQLite
+ * (`tag = 'synthetic_historical'`) so daily/hourly Holt-Winters forecasting can be
+ * tested immediately without waiting weeks. Clearly separated from automated test-browser
+ * sessions and genuine human traffic.
+ */
+function seedSimulatedHistoricalTraffic(websiteId, days = 21) {
+  if (!days || days <= 0) return { seededDays: 0, seededEvents: 0 };
+  const dbUrl = process.env.DATABASE_URL || 'file:./flowlens.db';
+  if (!dbUrl.startsWith('file:')) {
+    console.warn('Historical traffic SQLite seeder skipped: non-file DATABASE_URL.');
+    return { seededDays: 0, seededEvents: 0 };
+  }
+  const Database = require('better-sqlite3');
+  const dbPath = path.resolve(process.cwd(), dbUrl.replace(/^file:/, ''));
+  const db = new Database(dbPath);
+  let seededEvents = 0;
+
+  try {
+    const insertSession = db.prepare(`
+      INSERT OR IGNORE INTO session (
+        session_id, website_id, browser, os, device, screen, language, country, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    const insertEvent = db.prepare(`
+      INSERT INTO website_event (
+        event_id, website_id, session_id, visit_id, created_at,
+        url_path, referrer_domain, event_type, event_name, tag
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    const now = Date.now();
+    const pages = ['/demo-store', '/demo-store/catalog', '/demo-store/product/desk-lamp', '/demo-store/cart'];
+    const tx = db.transaction(() => {
+      for (let d = days; d >= 1; d -= 1) {
+        const dayBase = now - d * 24 * 60 * 60 * 1000;
+        const seasonal = 12 + Math.round(6 * Math.sin((d * Math.PI) / 3.5));
+        const trend = Math.round((days - d) * 0.4);
+        const dailySessions = Math.max(4, seasonal + trend);
+
+        for (let s = 0; s < dailySessions; s += 1) {
+          const ts = new Date(dayBase + ((s * 97) % 24) * 3600 * 1000).toISOString();
+          const sessionId = crypto.randomUUID();
+          const visitId = crypto.randomUUID();
+          insertSession.run(
+            sessionId,
+            websiteId,
+            'chrome',
+            'Windows 11',
+            'desktop',
+            '1280x800',
+            'en-US',
+            'US',
+            ts,
+          );
+          for (let p = 0; p < 2; p += 1) {
+            insertEvent.run(
+              crypto.randomUUID(),
+              websiteId,
+              sessionId,
+              visitId,
+              ts,
+              pages[(s + p) % pages.length],
+              'direct',
+              1,
+              null,
+              'synthetic_historical',
+            );
+            seededEvents += 1;
+          }
+          if ((d + s) % 7 === 0) {
+            const checkoutTs = new Date(dayBase + (((s * 97) % 24) * 3600 + 45) * 1000).toISOString();
+            insertEvent.run(
+              crypto.randomUUID(),
+              websiteId,
+              sessionId,
+              visitId,
+              checkoutTs,
+              '/demo-store/checkout',
+              'direct',
+              2,
+              'complete_order',
+              'synthetic_historical',
+            );
+            seededEvents += 1;
+          }
+        }
+      }
+    });
+    tx();
+    return { seededDays: days, seededEvents };
+  } finally {
+    db.close();
+  }
 }
 
 async function apiJson(path, { method = 'GET', token, body } = {}) {
@@ -153,35 +282,53 @@ async function runSingleSession(browser, websiteId, item) {
     );
 
     if (scenario === 'normal_browsing') {
-      await page.waitForTimeout(140);
+      await page.waitForTimeout(150);
       await page.click('#cta-browse');
-      await page.waitForTimeout(160);
+      await page.waitForTimeout(180);
       await page.click(`[data-product="${product}"]`);
-      await page.waitForTimeout(180);
-      await page.click('#add-to-cart-btn');
-      await page.waitForTimeout(140);
-      await page.click('#nav-cart');
       await page.waitForTimeout(160);
-      if (index % 2 === 0) {
-        await page.click('#proceed-checkout-btn');
-        await page.waitForTimeout(160);
-        await page.click('#complete-order-btn');
-        await page.waitForTimeout(120);
-      }
-    } else if (scenario === 'ordinary_exit') {
-      await page.waitForTimeout(120);
-      await page.click('#cta-browse');
+    } else if (scenario === 'engaged_visitors') {
+      await page.waitForTimeout(140);
+      await page.click('#cta-guides');
       await page.waitForTimeout(180);
-    } else if (scenario === 'repeated_navigation') {
-      for (let r = 0; r < 3; r += 1) {
-        await page.click('#cta-browse').catch(() => page.click('[data-nav="/demo-store/catalog"]'));
-        await page.waitForTimeout(110);
-        await page.click(`[data-product="${product}"]`);
-        await page.waitForTimeout(110);
-        await page.click('[data-nav="/demo-store/catalog"]');
-        await page.waitForTimeout(100);
-      }
-    } else if (scenario === 'navigation_loop') {
+      await page.click('[data-nav="/demo-store/compare"]');
+      await page.waitForTimeout(170);
+      await page.click(`[data-product="${product}"]`);
+      await page.waitForTimeout(160);
+      await page.click('#add-to-cart-btn');
+      await page.waitForTimeout(150);
+      await page.click('[data-nav="/demo-store/catalog"]');
+      await page.waitForTimeout(140);
+      await page.click(`[data-product="${product2}"]`);
+      await page.waitForTimeout(140);
+    } else if (scenario === 'exploratory_browsing') {
+      const workspaceProducts = ['desk-lamp', 'stand', 'mousepad'];
+      const wp = workspaceProducts[index % workspaceProducts.length];
+      await page.fill('#search-input', term);
+      await page.click('#search-form button[type="submit"]');
+      await page.waitForTimeout(140);
+      await page.click('[data-nav="/demo-store/catalog"]');
+      await page.waitForTimeout(140);
+      await page.click('[data-cat="Workspace"]');
+      await page.waitForTimeout(150);
+      await page.click(`[data-product="${wp}"]`);
+      await page.waitForTimeout(160);
+    } else if (scenario === 'returning_visitors') {
+      // Simulate second return visit flow inside the same context (first browse -> pause -> direct to compare/cart)
+      await page.click('#cta-browse');
+      await page.waitForTimeout(130);
+      await page.click(`[data-product="${product}"]`);
+      await page.waitForTimeout(140);
+      await page.click('#add-to-cart-btn');
+      await page.waitForTimeout(200);
+      await page.goto(`${BASE_URL}/demo-store/index.html?websiteId=${websiteId}`, {
+        waitUntil: 'networkidle',
+        timeout: 20000,
+      });
+      await page.waitForTimeout(130);
+      await page.click('#nav-cart');
+      await page.waitForTimeout(150);
+    } else if (scenario === 'navigation_loops') {
       await page.click('#cta-browse');
       await page.waitForTimeout(90);
       for (let loop = 0; loop < 3; loop += 1) {
@@ -215,6 +362,66 @@ async function runSingleSession(browser, websiteId, item) {
       await page.click('#proceed-checkout-btn');
       await page.waitForTimeout(20);
       await page.click('#complete-order-btn');
+    } else if (scenario === 'recorded_errors') {
+      await page.click('#cta-guides');
+      await page.waitForTimeout(110);
+      await page.click('#trigger-js-error-btn');
+      await page.waitForTimeout(120);
+      await page.click('#emit-runtime-error-btn');
+      await page.waitForTimeout(120);
+      await page.click('[data-nav="/demo-store"]');
+      await page.waitForTimeout(100);
+      await page.click('#cta-browse');
+      await page.waitForTimeout(100);
+      await page.click(`[data-product="${product}"]`);
+      await page.waitForTimeout(100);
+      await page.click('#add-to-cart-btn');
+      await page.waitForTimeout(100);
+      await page.click('#nav-cart');
+      await page.waitForTimeout(100);
+      await page.click('#proceed-checkout-btn');
+      await page.waitForTimeout(100);
+      await page.click('#apply-broken-coupon-btn');
+      await page.waitForTimeout(120);
+    } else if (scenario === 'rare_navigation_paths') {
+      const rarePaths = ['/demo-store/admin-probe', '/demo-store/internal-config', '/demo-store/404'];
+      for (const rPath of rarePaths) {
+        await page.evaluate(nextPath => {
+          window.history.pushState({}, '', nextPath);
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }, rPath);
+        await page.waitForTimeout(110);
+      }
+    } else if (scenario === 'successful_conversions') {
+      await page.waitForTimeout(120);
+      await page.click('#cta-browse');
+      await page.waitForTimeout(130);
+      await page.click(`[data-product="${product}"]`);
+      await page.waitForTimeout(140);
+      await page.click('#add-to-cart-btn');
+      await page.waitForTimeout(120);
+      await page.click('#nav-cart');
+      await page.waitForTimeout(130);
+      await page.click('#proceed-checkout-btn');
+      await page.waitForTimeout(140);
+      await page.click('#complete-order-btn');
+      await page.waitForTimeout(120);
+    } else if (scenario === 'abandoned_conversions') {
+      await page.waitForTimeout(120);
+      await page.click('#cta-browse');
+      await page.waitForTimeout(120);
+      await page.click(`[data-product="${product}"]`);
+      await page.waitForTimeout(120);
+      await page.click('#add-to-cart-btn');
+      await page.waitForTimeout(120);
+      await page.click('#nav-cart');
+      await page.waitForTimeout(120);
+      await page.click('#proceed-checkout-btn');
+      await page.waitForTimeout(150);
+      await page.click('#apply-broken-coupon-btn');
+      await page.waitForTimeout(100);
+      await page.click('#abandon-checkout-btn');
+      await page.waitForTimeout(110);
     }
 
     // Give /api/send beacon requests a moment to flush before closing context
@@ -295,8 +502,11 @@ async function main() {
     return;
   }
 
+  const historicalResult =
+    HISTORICAL_DAYS > 0 ? seedSimulatedHistoricalTraffic(website.id, HISTORICAL_DAYS) : { seededDays: 0, seededEvents: 0 };
+
   const endAt = Date.now() + 60_000;
-  const startAt = endAt - 24 * 60 * 60 * 1000;
+  const startAt = endAt - Math.max(1, HISTORICAL_DAYS || 1) * 24 * 60 * 60 * 1000;
 
   const stats = await apiJson(
     `/api/websites/${website.id}/stats?startAt=${startAt}&endAt=${endAt}`,
@@ -321,10 +531,49 @@ async function main() {
     { token },
   );
 
+  // Also train/update FlowLens 2.0 behavioral intelligence modules
+  const clusterRes = await apiJson(`/api/websites/${website.id}/ml/models`, {
+    method: 'POST',
+    token,
+    body: { modelType: 'clustering', action: 'train', startAt, endAt },
+  }).catch(err => ({ error: err.message }));
+  const navRes = await apiJson(`/api/websites/${website.id}/ml/models`, {
+    method: 'POST',
+    token,
+    body: { modelType: 'navigation_prediction', action: 'train', startAt, endAt },
+  }).catch(err => ({ error: err.message }));
+  const frictionRes = await apiJson(`/api/websites/${website.id}/ml/models`, {
+    method: 'POST',
+    token,
+    body: { modelType: 'ux_friction', action: 'train', startAt, endAt },
+  }).catch(err => ({ error: err.message }));
+  const forecastRes = await apiJson(`/api/websites/${website.id}/ml/models`, {
+    method: 'POST',
+    token,
+    body: { modelType: 'traffic_forecasting', action: 'train', startAt, endAt },
+  }).catch(err => ({ error: err.message }));
+  await apiJson(`/api/websites/${website.id}/ml/conversion`, {
+    method: 'POST',
+    token,
+    body: {
+      action: 'save_goal',
+      name: 'Order Complete',
+      goalType: 'event',
+      targetValue: 'complete_order',
+    },
+  }).catch(() => undefined);
+  const convRes = await apiJson(`/api/websites/${website.id}/ml/conversion`, {
+    method: 'POST',
+    token,
+    body: { action: 'train', startAt, endAt },
+  }).catch(err => ({ error: err.message }));
+
   console.log(
     JSON.stringify(
       {
         status: 'ok',
+        trafficSource: 'automated_test_browser',
+        historicalSimulation: historicalResult,
         elapsedSec: Number(((Date.now() - t0) / 1000).toFixed(2)),
         completedSessions: completed,
         failedSessions: failed,
@@ -339,6 +588,13 @@ async function main() {
         analyzeResult: analyzeRes,
         anomaliesSummary: anomaliesSummary.summary,
         masterGraphMetrics: masterGraph.graph?.metrics,
+        intelligenceModels: {
+          clustering: clusterRes?.modelStatus?.status || clusterRes?.status || clusterRes?.error,
+          navigation_prediction: navRes?.modelStatus?.status || navRes?.status || navRes?.error,
+          ux_friction: frictionRes?.modelStatus?.status || frictionRes?.status || frictionRes?.error,
+          conversion_prediction: convRes?.modelStatus?.status || convRes?.status || convRes?.error,
+          traffic_forecasting: forecastRes?.modelStatus?.status || forecastRes?.status || forecastRes?.error,
+        },
       },
       null,
       2,
@@ -346,7 +602,11 @@ async function main() {
   );
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+const isEntrypoint =
+  process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+if (isEntrypoint) {
+  main().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}
