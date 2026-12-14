@@ -1,12 +1,13 @@
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
 import type React from 'react';
-import { AlertTriangle, Eye, LogIn, LogOut, Repeat, Zap } from '@/components/icons';
+import { AlertTriangle, Eye, LogIn, LogOut, Repeat, ShieldAlert, Zap } from '@/components/icons';
 import type { MasterGraphNodeData } from '@/lib/master-graph-engine';
 import styles from './MasterGraph.module.css';
 
 export type MasterNodeRuntimeData = MasterGraphNodeData & {
   isSearchMatch?: boolean;
   isDimmed?: boolean;
+  showAnomalyOverlay?: boolean;
 };
 
 export type MasterGraphNodeProps = NodeProps<Node<MasterNodeRuntimeData, 'masterNode'>>;
@@ -23,9 +24,13 @@ export const MasterGraphNode: React.FC<MasterGraphNodeProps> = ({ data, selected
     entryCount,
     visualScale,
     hasLoop,
+    unusualSessionCount,
     isSearchMatch,
     isDimmed,
+    showAnomalyOverlay = true,
   } = data;
+
+  const hasUnusual = showAnomalyOverlay && (unusualSessionCount || 0) > 0;
 
   const roleLabel =
     colorRole === 'entry'
@@ -48,6 +53,7 @@ export const MasterGraphNode: React.FC<MasterGraphNodeProps> = ({ data, selected
       style={{
         borderLeftColor: colorHex,
         width: `${scaledWidth}px`,
+        boxShadow: hasUnusual ? '0 0 0 1px rgba(249, 115, 22, 0.55), 0 4px 14px rgba(249, 115, 22, 0.14)' : undefined,
       }}
       data-test={`master-node-${data.id}`}
     >
@@ -75,6 +81,27 @@ export const MasterGraphNode: React.FC<MasterGraphNodeProps> = ({ data, selected
         </span>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+          {hasUnusual && (
+            <span
+              title={`${unusualSessionCount} unusual session(s) passed through this node`}
+              style={{
+                color: '#f97316',
+                background: 'rgba(249, 115, 22, 0.14)',
+                border: '1px solid rgba(249, 115, 22, 0.38)',
+                borderRadius: 999,
+                padding: '1px 5px',
+                fontSize: 10,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 2,
+              }}
+              data-test={`master-node-anomaly-badge-${data.id}`}
+            >
+              <ShieldAlert size={10} />
+              <span>{unusualSessionCount}</span>
+            </span>
+          )}
           {hasLoop && (
             <span
               title="Participates in navigation loop"

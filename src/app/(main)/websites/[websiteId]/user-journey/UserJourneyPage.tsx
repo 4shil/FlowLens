@@ -7,6 +7,7 @@ import { DateDistance } from '@/components/common/DateDistance';
 import Link from '@/components/common/Link';
 import { TypeIcon } from '@/components/common/TypeIcon';
 import {
+  useApi,
   useDateRange,
   useFormat,
   useNavigation,
@@ -66,6 +67,35 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
   const sessionAnomaly = anomalyQuery?.data?.anomaly ?? null;
 
   const activities = (activityQuery?.data as any[]) || [];
+  const { get, useQuery } = useApi();
+
+  const lastActivity = activities.length > 0 ? activities[activities.length - 1] : null;
+  const lastNodeKey = lastActivity
+    ? lastActivity.eventName
+      ? `event:${lastActivity.eventName}`
+      : `page:${lastActivity.urlPath || '/'}`
+    : '';
+  const prevActivity = activities.length > 1 ? activities[activities.length - 2] : null;
+  const prevNodeKey = prevActivity
+    ? prevActivity.eventName
+      ? `event:${prevActivity.eventName}`
+      : `page:${prevActivity.urlPath || '/'}`
+    : undefined;
+
+  const navPredictionQuery = useQuery<any>({
+    queryKey: ['session:nav-predict', { websiteId, lastNodeKey, prevNodeKey }],
+    queryFn: () =>
+      get(`/websites/${websiteId}/ml/navigation`, {
+        startAt: +dateRange.startDate,
+        endAt: +dateRange.endDate,
+        currentNode: lastNodeKey,
+        ...(prevNodeKey ? { prevNode: prevNodeKey } : {}),
+        topK: 3,
+      }),
+    enabled: Boolean(websiteId && lastNodeKey),
+    retry: false,
+  });
+  const predictedNext = navPredictionQuery?.data?.predictions || [];
 
   return (
     <Column gap="3" className={styles.container}>
@@ -230,7 +260,7 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
               </div>
 
               {/* ML Session Anomaly Summary (when analyzed) */}
-              <SessionAnomalyBanner anomaly={sessionAnomaly} />
+              <SessionAnomalyBanner anomaly={sessionAnomaly} websiteId={websiteId} />
 
               {/* Activity Loading / Graph */}
               {activityQuery.isLoading ? (
@@ -250,6 +280,8 @@ export function UserJourneyPage({ websiteId }: { websiteId: string }) {
               ) : (
                 <JourneyGraphView
                   sessionActivity={activities}
+                  anomaly={sessionAnomaly}
+                  predictedNext={predictedNext}
                   showStats={true}
                   showPlayback={true}
                   highlightRapidTransitions={sessionAnomaly?.classification === 'unusual'}

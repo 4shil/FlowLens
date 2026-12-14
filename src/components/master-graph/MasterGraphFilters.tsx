@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Maximize2, Minimize2, RefreshCw, Search, Sparkles } from '@/components/icons';
+import { Maximize2, Minimize2, RefreshCw, Search, ShieldAlert, Sparkles } from '@/components/icons';
 import type { MasterGraphSummary } from '@/lib/master-graph-engine';
 import styles from './MasterGraph.module.css';
 
@@ -14,6 +14,7 @@ export interface MasterGraphFilterState {
   minTransitionFrequency: number;
   maxNodes: number;
   simplifiedMode: boolean;
+  showAnomalyOverlay?: boolean;
 }
 
 export interface MasterGraphFiltersProps {
@@ -254,6 +255,19 @@ export const MasterGraphFilters: React.FC<MasterGraphFiltersProps> = ({
           <span style={{ fontSize: 11 }} data-test="master-graph-last-updated">
             Last updated: {formattedUpdated}
           </span>
+
+          <button
+            type="button"
+            className={`${styles.actionButton} ${(filters.showAnomalyOverlay ?? true) ? styles.actionButtonActive : ''}`}
+            onClick={() => update({ showAnomalyOverlay: !(filters.showAnomalyOverlay ?? true) })}
+            title="Toggle ML unusual session and edge overlay"
+            data-test="master-graph-anomaly-overlay-toggle"
+          >
+            <ShieldAlert size={12} />
+            <span>
+              Anomaly Overlay: {(filters.showAnomalyOverlay ?? true) ? 'On' : 'Off'}
+            </span>
+          </button>
 
           <button
             type="button"

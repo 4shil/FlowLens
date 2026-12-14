@@ -19,6 +19,7 @@ import {
   reconstructSessionJourney,
 } from '@/lib/journey-engine';
 import type { SessionActivity } from '@/lib/types';
+import type { StoredSessionAnomalyRecord } from '@/queries/sql/anomalies/sessionAnomalies';
 import styles from './JourneyGraph.module.css';
 import { JourneyNode } from './JourneyNode';
 import { JourneyStatsCard } from './JourneyStatsCard';
@@ -29,9 +30,19 @@ const nodeTypes = {
   journeyNode: JourneyNode,
 };
 
+export interface JourneyPredictedNextItem {
+  target_node: string;
+  target_label: string;
+  probability: number;
+  empirical_share?: number;
+  count?: number;
+}
+
 export interface JourneyGraphViewProps {
   sessionActivity?: SessionActivity[];
   precomputedGraph?: JourneyGraphResult;
+  anomaly?: StoredSessionAnomalyRecord | null;
+  predictedNext?: JourneyPredictedNextItem[];
   showStats?: boolean;
   showPlayback?: boolean;
   highlightRapidTransitions?: boolean;
@@ -42,6 +53,8 @@ export interface JourneyGraphViewProps {
 export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
   sessionActivity = [],
   precomputedGraph,
+  anomaly = null,
+  predictedNext = [],
   showStats = true,
   showPlayback = true,
   highlightRapidTransitions = false,
@@ -73,48 +86,135 @@ export const JourneyGraphView: React.FC<JourneyGraphViewProps> = ({
     setSpeed,
   } = useJourneyPlayback({ totalSteps, baseIntervalMs: 1200 });
 
-  // Map nodes with playback highlighting and selection
+  const stepAnomalyTags = useMemo(() => {
+    const map = new Map<number, string>();
+    if (!anomaly || anomaly.classification !== 'unusual') return map;
+    for (const pat of anomaly.details?.anomalousPatterns || []) {
+      const shortTag =
+        pat.type === 'rapid_automation'
+          ? 'Burst'
+          : pat.type === 'rare_sequence'
+            ? 'Rare'
+            : pat.type === 'recorded_errors'
+              ? 'Error'
+              : pat.type === 'navigation_loop'
+                ? 'Loop'
+                : 'Unusual';
+      for (const step of pat.steps || []) {
+        if (!map.has(step)) map.set(step, shortTag);
+      }
+    }
+    return map;
+  }, [anomaly]);
+
+  // Map nodes with playback highlighting, anomaly tags, predicted next-steps, and selection
   const displayNodes: Node[] = useMemo(() => {
-    return rawNodes.map((n, index) => {
+    const baseNodes: Node[] = rawNodes.map((n, index) => {
       const isCurrent = index === currentStepIndex;
       const isFuture = index > currentStepIndex;
+      const anomalyTag = stepAnomalyTags.get(n.data.step) || null;
 
       return {
         ...n,
         selected: selectedNodeData?.step === n.data.step,
         className: isCurrent ? styles.nodeActive : undefined,
+        data: {
+          ...n.data,
+          anomalyTag,
+        },
         style: {
           opacity: isFuture ? 0.35 : 1,
           transition: 'opacity 0.25s ease',
         },
       };
     });
-  }, [rawNodes, currentStepIndex, selectedNodeData]);
 
-  // Map edges with playback and rapid-transition highlighting
+    if (rawNodes.length > 0 && predictedNext.length > 0) {
+      const anchor = rawNodes[rawNodes.length - 1];
+      const topPreds = predictedNext.slice(0, 3);
+      topPreds.forEach((pred, idx) => {
+        const offsetY = (idx - (topPreds.length - 1) / 2) * 115;
+        baseNodes.push({
+          id: `predicted-next-${idx}`,
+          type: 'journeyNode',
+          position: {
+            x: anchor.position.x + 290,
+            y: anchor.position.y + offsetY,
+          },
+          data: {
+            ...anchor.data,
+            step: rawNodes.length + idx + 1,
+            label: pred.target_label,
+            urlPath: pred.target_label,
+            colorRole: 'page',
+            colorHex: '#10b981',
+            formattedTime: 'Markov',
+            durationText: '',
+            isEntry: false,
+            isExit: true,
+            isRepeated: false,
+            isLoop: false,
+            isPredicted: true,
+            predictedProbability: pred.probability,
+          },
+          style: {
+            opacity: 0.88,
+          },
+        });
+      });
+    }
+
+    return baseNodes;
+  }, [rawNodes, currentStepIndex, selectedNodeData, stepAnomalyTags, predictedNext]);
+
+  // Map edges with playback, rare-step, predicted-next, and rapid-transition highlighting
   const displayEdges: Edge[] = useMemo(() => {
-    return rawEdges.map((e, index) => {
+    const rapidEnabled = highlightRapidTransitions || anomaly?.classification === 'unusual';
+    const baseEdges: Edge[] = rawEdges.map((e, index) => {
       const isEdgeActive = index < currentStepIndex;
       const isCurrentTransition = index === currentStepIndex - 1;
       const isRapid =
-        highlightRapidTransitions &&
+        rapidEnabled &&
         typeof e.data?.durationMs === 'number' &&
         e.data.durationMs > 0 &&
         e.data.durationMs <= 1500;
+      const isAnomalousEdge = stepAnomalyTags.has(index + 1);
 
       return {
         ...e,
-        animated: isCurrentTransition || isRapid || e.animated,
+        animated: isCurrentTransition || isRapid || isAnomalousEdge || e.animated,
         style: {
-          stroke: isRapid ? '#f97316' : isEdgeActive ? '#38bdf8' : '#475569',
-          strokeWidth: isRapid || isEdgeActive ? 2.5 : 1.5,
-          strokeDasharray: isRapid ? '5 3' : undefined,
+          stroke:
+            isRapid || isAnomalousEdge ? '#f97316' : isEdgeActive ? '#38bdf8' : '#475569',
+          strokeWidth: isRapid || isAnomalousEdge || isEdgeActive ? 2.5 : 1.5,
+          strokeDasharray: isRapid || isAnomalousEdge ? '5 3' : undefined,
           opacity: index >= currentStepIndex ? 0.25 : 0.85,
           transition: 'all 0.25s ease',
         },
       };
     });
-  }, [rawEdges, currentStepIndex, highlightRapidTransitions]);
+
+    if (rawNodes.length > 0 && predictedNext.length > 0) {
+      const anchor = rawNodes[rawNodes.length - 1];
+      predictedNext.slice(0, 3).forEach((pred, idx) => {
+        baseEdges.push({
+          id: `predicted-edge-${idx}`,
+          source: anchor.id,
+          target: `predicted-next-${idx}`,
+          label: `${(pred.probability * 100).toFixed(0)}%`,
+          animated: true,
+          style: {
+            stroke: '#10b981',
+            strokeWidth: 2,
+            strokeDasharray: '6 4',
+            opacity: 0.85,
+          },
+        });
+      });
+    }
+
+    return baseEdges;
+  }, [rawEdges, rawNodes, currentStepIndex, highlightRapidTransitions, anomaly, stepAnomalyTags, predictedNext]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState(displayNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(displayEdges);

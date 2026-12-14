@@ -37,6 +37,7 @@ export interface MasterGraphViewProps {
   graph: MasterGraphResult;
   websiteId: string;
   searchQuery?: string;
+  showAnomalyOverlay?: boolean;
   isFullscreen?: boolean;
   onExitFullscreen?: () => void;
   externalSelectedNodeId?: string | null;
@@ -47,6 +48,7 @@ export const MasterGraphView: React.FC<MasterGraphViewProps> = ({
   graph,
   websiteId,
   searchQuery = '',
+  showAnomalyOverlay = true,
   isFullscreen = false,
   onExitFullscreen,
   externalSelectedNodeId,
@@ -84,23 +86,33 @@ export const MasterGraphView: React.FC<MasterGraphViewProps> = ({
           ...n.data,
           isSearchMatch: matchesSearch,
           isDimmed: normalizedSearch.length > 0 && !matchesSearch,
+          showAnomalyOverlay,
         },
       };
     });
-  }, [graph.nodes, selectedNodeId, normalizedSearch]);
+  }, [graph.nodes, selectedNodeId, normalizedSearch, showAnomalyOverlay]);
 
   const displayEdges: Edge[] = useMemo(() => {
     return graph.edges.map(e => ({
       ...e,
       selected: e.id === selectedEdgeId,
+      data: {
+        ...e.data,
+        showAnomalyOverlay,
+      },
       markerEnd: {
         type: MarkerType.ArrowClosed,
-        color: e.id === selectedEdgeId ? '#38bdf8' : e.data.isCycleEdge ? '#f97316' : '#64748b',
+        color:
+          e.id === selectedEdgeId
+            ? '#38bdf8'
+            : (showAnomalyOverlay && e.data.unusualTransitionCount > 0) || e.data.isCycleEdge
+              ? '#f97316'
+              : '#64748b',
         width: 16,
         height: 16,
       },
     }));
-  }, [graph.edges, selectedEdgeId]);
+  }, [graph.edges, selectedEdgeId, showAnomalyOverlay]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState(displayNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(displayEdges);

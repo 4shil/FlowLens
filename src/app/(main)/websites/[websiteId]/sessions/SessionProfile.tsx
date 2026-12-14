@@ -124,6 +124,7 @@ export function SessionProfile({
                   <SessionAnomalyBanner anomaly={sessionAnomaly} />
                   <JourneyGraphView
                     sessionActivity={(activityQuery?.data as any[]) || []}
+                    anomaly={sessionAnomaly}
                     showStats={true}
                     showPlayback={true}
                     highlightRapidTransitions={sessionAnomaly?.classification === 'unusual'}

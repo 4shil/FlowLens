@@ -27,6 +27,7 @@ export function MasterGraphPage({ websiteId }: { websiteId: string }) {
     minTransitionFrequency: 1,
     maxNodes: 40,
     simplifiedMode: false,
+    showAnomalyOverlay: true,
   });
 
   const [autoRefresh, setAutoRefresh] = useState(true);
@@ -163,6 +164,7 @@ export function MasterGraphPage({ websiteId }: { websiteId: string }) {
             graph={graph}
             websiteId={websiteId}
             searchQuery={filters.searchQuery}
+            showAnomalyOverlay={filters.showAnomalyOverlay ?? true}
             isFullscreen={isFullscreen}
             onExitFullscreen={() => setIsFullscreen(false)}
             externalSelectedNodeId={selectedInsightNodeId}

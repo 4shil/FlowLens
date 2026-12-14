@@ -1,10 +1,16 @@
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
 import type React from 'react';
-import { Eye, Repeat, Zap } from '@/components/icons';
+import { AlertTriangle, Eye, Repeat, Zap } from '@/components/icons';
 import type { JourneyNodeData } from '@/lib/journey-engine';
 import styles from './JourneyGraph.module.css';
 
-export type JourneyNodeComponentProps = NodeProps<Node<JourneyNodeData, 'journeyNode'>>;
+export type JourneyNodeRuntimeData = JourneyNodeData & {
+  anomalyTag?: string | null;
+  isPredicted?: boolean;
+  predictedProbability?: number;
+};
+
+export type JourneyNodeComponentProps = NodeProps<Node<JourneyNodeRuntimeData, 'journeyNode'>>;
 
 export const JourneyNode: React.FC<JourneyNodeComponentProps> = ({ data, selected }) => {
   const {
@@ -18,10 +24,14 @@ export const JourneyNode: React.FC<JourneyNodeComponentProps> = ({ data, selecte
     isEntry,
     isExit,
     isLoop,
+    anomalyTag,
+    isPredicted,
+    predictedProbability,
   } = data;
 
-  const roleText =
-    colorRole === 'entry'
+  const roleText = isPredicted
+    ? 'Predicted'
+    : colorRole === 'entry'
       ? 'Entry'
       : colorRole === 'exit'
         ? 'Last'
@@ -36,7 +46,13 @@ export const JourneyNode: React.FC<JourneyNodeComponentProps> = ({ data, selecte
   return (
     <div
       className={`${styles.nodeCard} ${selected ? styles.nodeSelected : ''}`}
-      style={{ borderLeftColor: colorHex }}
+      style={{
+        borderLeftColor: isPredicted ? '#10b981' : colorHex,
+        borderStyle: isPredicted ? 'dashed' : undefined,
+        boxShadow: anomalyTag
+          ? '0 0 0 1px rgba(249, 115, 22, 0.55), 0 4px 12px rgba(249, 115, 22, 0.16)'
+          : undefined,
+      }}
     >
       <Handle
         type="target"
@@ -76,14 +92,36 @@ export const JourneyNode: React.FC<JourneyNodeComponentProps> = ({ data, selecte
 
       <div className={styles.nodeFooter}>
         <span className={styles.durationBadge}>
-          {isExit ? 'Session End' : `Δt: ${durationText}`}
+          {isPredicted && predictedProbability != null
+            ? `P(next) = ${(predictedProbability * 100).toFixed(1)}%`
+            : isExit
+              ? 'Session End'
+              : `Δt: ${durationText}`}
         </span>
-        {isLoop && (
-          <span className={styles.loopBadge} title="Navigation cycle / loop detected">
-            <Repeat size={11} />
-            <span>Loop</span>
-          </span>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {anomalyTag && (
+            <span
+              style={{
+                color: '#f97316',
+                fontSize: 10,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 2,
+              }}
+              title={`ML anomaly indicator: ${anomalyTag}`}
+            >
+              <AlertTriangle size={10} />
+              <span>{anomalyTag}</span>
+            </span>
+          )}
+          {isLoop && (
+            <span className={styles.loopBadge} title="Navigation cycle / loop detected">
+              <Repeat size={11} />
+              <span>Loop</span>
+            </span>
+          )}
+        </div>
       </div>
 
       <Handle

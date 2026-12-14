@@ -15,7 +15,18 @@ export type WidgetType =
   | 'live_activity_feed'
   | 'journey_preview'
   | 'master_graph_preview'
-  | 'funnel_widget';
+  | 'funnel_widget'
+  | 'pca_cluster_scatter'
+  | 'predictive_navigation_tree'
+  | 'anomaly_distribution'
+  | 'ux_friction_heatmap'
+  | 'conversion_probability_chart'
+  | 'traffic_forecast_chart'
+  | 'feature_importance_chart'
+  | 'model_evaluation_chart'
+  | 'behavioral_health_card'
+  | 'behavioral_findings_feed'
+  | 'ai_custom_chart';
 
 export type WidgetCategory = 'metrics' | 'charts' | 'behavior' | 'intelligence';
 
@@ -25,6 +36,7 @@ export interface WidgetConfig {
   limit?: number;
   funnelSteps?: string[];
   showComparison?: boolean;
+  customChart?: Record<string, any>;
 }
 
 export interface WidgetSizeConstraints {

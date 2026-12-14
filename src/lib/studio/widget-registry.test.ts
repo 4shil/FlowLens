@@ -7,8 +7,8 @@ import {
 } from './widget-registry';
 
 describe('widget-registry', () => {
-  it('registers all 17 FlowLens Studio widget types with valid size constraints', () => {
-    expect(ALL_WIDGET_TYPES).toHaveLength(17);
+  it('registers all 28 FlowLens Studio widget types with valid size constraints', () => {
+    expect(ALL_WIDGET_TYPES).toHaveLength(28);
     expect(ALL_WIDGET_TYPES).toContain('world_map');
     expect(ALL_WIDGET_TYPES).toContain('user_flow_sankey');
     expect(ALL_WIDGET_TYPES).toContain('compact_kpi_strip');

@@ -18,6 +18,7 @@ export const widgetInstanceSchema = z.object({
       limit: z.number().int().min(1).max(50).optional(),
       funnelSteps: z.array(z.string().max(200)).max(10).optional(),
       showComparison: z.boolean().optional(),
+      customChart: z.record(z.string(), z.any()).optional(),
     })
     .optional(),
 });

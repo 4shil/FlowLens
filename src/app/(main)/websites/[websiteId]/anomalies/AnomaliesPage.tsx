@@ -18,6 +18,7 @@ import {
   ShieldAlert,
 } from '@/components/icons';
 import type { MlEvaluationReport } from '@/lib/ml-bridge';
+import { ExplainWithAiPanel } from '@/components/intelligence/ExplainWithAiPanel';
 import styles from './AnomaliesPage.module.css';
 
 export function AnomaliesPage({ websiteId }: { websiteId: string }) {
@@ -82,6 +83,9 @@ export function AnomaliesPage({ websiteId }: { websiteId: string }) {
   const summary = data?.summary;
   const modelStatus = data?.modelStatus;
   const records = data?.records || [];
+  const jobs = data?.jobs || [];
+  const activeJob = jobs.find(j => j.status === 'queued' || j.status === 'running');
+  const patternBreakdown = summary?.patternBreakdown || [];
   const maxBucketCount = Math.max(1, ...(summary?.scoreDistribution?.map(b => b.count) || [1]));
 
   const isTrained = modelStatus?.status === 'trained';
@@ -220,6 +224,20 @@ export function AnomaliesPage({ websiteId }: { websiteId: string }) {
             </button>
           </div>
 
+          <ExplainWithAiPanel
+            websiteId={websiteId}
+            contextType="anomaly"
+            title="Isolation Forest Anomaly Explanation"
+            compact
+            data={{
+              totalAnalyzed: summary?.totalAnalyzed ?? 0,
+              unusualCount: summary?.unusualCount ?? 0,
+              anomalyPercentage: summary?.anomalyPercentage ?? 0,
+              patternBreakdown,
+              observations: records.filter(r => r.classification === 'unusual').slice(0, 3).flatMap(r => r.observations).slice(0, 5),
+            }}
+          />
+
           {!isTrained && (
             <div className={styles.noticeBanner} data-test="anomalies-insufficient-notice">
               <AlertTriangle size={14} color="#f97316" />
@@ -261,6 +279,11 @@ export function AnomaliesPage({ websiteId }: { websiteId: string }) {
                   {(modelStatus.feature_names || []).slice(0, 6).join(', ')}...
                 </span>
               </div>
+              {activeJob && (
+                <div style={{ marginTop: 4, color: '#38bdf8' }} data-test="anomalies-active-job">
+                  Background job <strong>{activeJob.action}</strong> is {activeJob.status}...
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -295,6 +318,32 @@ export function AnomaliesPage({ websiteId }: { websiteId: string }) {
           </div>
         </div>
       </div>
+
+      {patternBreakdown.length > 0 && (
+        <div className={styles.card} data-test="anomalies-pattern-breakdown">
+          <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--zen-fg)' }}>
+            Detected Unusual Behavioral Patterns
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {patternBreakdown.map(pat => (
+              <span
+                key={pat.type}
+                style={{
+                  background: 'rgba(249, 115, 22, 0.12)',
+                  border: '1px solid rgba(249, 115, 22, 0.35)',
+                  color: '#f97316',
+                  borderRadius: 999,
+                  padding: '4px 10px',
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
+                {pat.label}: {pat.count}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Synthetic Benchmark Evaluation Results (when triggered) */}
       {evaluation && (
@@ -445,6 +494,25 @@ export function AnomaliesPage({ websiteId }: { websiteId: string }) {
                     </td>
                     <td style={{ fontWeight: 700 }}>{rec.anomalyScore.toFixed(3)}</td>
                     <td style={{ maxWidth: 420 }}>
+                      {(rec.details?.anomalousPatterns || []).length > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 4 }}>
+                          {(rec.details?.anomalousPatterns || []).map(pat => (
+                            <span
+                              key={pat.type}
+                              style={{
+                                fontSize: 10,
+                                fontWeight: 600,
+                                padding: '1px 6px',
+                                borderRadius: 999,
+                                background: 'rgba(249, 115, 22, 0.14)',
+                                color: '#f97316',
+                              }}
+                            >
+                              {pat.label}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                       <ul style={{ margin: 0, paddingLeft: 16 }}>
                         {rec.observations.map(obs => (
                           <li key={obs} style={{ marginBottom: 2 }}>

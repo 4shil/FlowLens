@@ -9,7 +9,11 @@ import type React from 'react';
 import type { MasterGraphEdgeData } from '@/lib/master-graph-engine';
 import styles from './MasterGraph.module.css';
 
-export type MasterGraphEdgeProps = EdgeProps<Edge<MasterGraphEdgeData, 'masterEdge'>>;
+export type MasterEdgeRuntimeData = MasterGraphEdgeData & {
+  showAnomalyOverlay?: boolean;
+};
+
+export type MasterGraphEdgeProps = EdgeProps<Edge<MasterEdgeRuntimeData, 'masterEdge'>>;
 
 export const MasterGraphEdge: React.FC<MasterGraphEdgeProps> = ({
   id,
@@ -64,11 +68,15 @@ export const MasterGraphEdge: React.FC<MasterGraphEdgeProps> = ({
   }
 
   const strokeWidth = data?.strokeWidth ?? 2;
+  const hasUnusualEdge =
+    (data?.showAnomalyOverlay ?? true) && (data?.unusualTransitionCount || 0) > 0;
   const strokeColor = selected
     ? '#38bdf8'
-    : data?.isCycleEdge
+    : hasUnusualEdge
       ? '#f97316'
-      : (style?.stroke as string) || '#64748b';
+      : data?.isCycleEdge
+        ? '#f97316'
+        : (style?.stroke as string) || '#64748b';
 
   return (
     <>
@@ -80,6 +88,7 @@ export const MasterGraphEdge: React.FC<MasterGraphEdgeProps> = ({
           ...style,
           stroke: strokeColor,
           strokeWidth: selected ? Math.max(3, strokeWidth + 1) : strokeWidth,
+          strokeDasharray: hasUnusualEdge ? '6 3' : style?.strokeDasharray,
         }}
       />
       {data && (
@@ -94,9 +103,10 @@ export const MasterGraphEdge: React.FC<MasterGraphEdgeProps> = ({
           >
             <span
               className={`${styles.edgeLabelPill} ${selected ? styles.edgeLabelSelected : ''}`}
-              title={`${data.sourceLabel} → ${data.targetLabel}: ${data.transitionCount} transitions (${data.avgDurationText} avg)`}
+              title={`${data.sourceLabel} → ${data.targetLabel}: ${data.transitionCount} transitions (${data.avgDurationText} avg)${hasUnusualEdge ? ` · ${data.unusualTransitionCount} unusual` : ''}`}
             >
               {data.transitionCount}x{data.avgDurationMs > 0 ? ` · ${data.avgDurationText}` : ''}
+              {hasUnusualEdge ? ` · ⚠ ${data.unusualTransitionCount}` : ''}
             </span>
           </div>
         </EdgeLabelRenderer>
