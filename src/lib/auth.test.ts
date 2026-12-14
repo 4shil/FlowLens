@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { AUTH_SESSION_TTL } from '@/lib/constants';
 import { hash } from '@/lib/crypto';
-import { createSecureToken, parseSecureToken, parseToken } from '@/lib/jwt';
+import { createSecureToken, parseToken } from '@/lib/jwt';
 import redis from '@/lib/redis';
-import { getApiKeyByHash, updateApiKeyLastUsed } from '@/queries/prisma/apiKey';
 import { getShare } from '@/queries/prisma/share';
-import { getUser } from '@/queries/prisma/user';
-import { hashApiKey } from './api-key';
-import { checkAuth, createSessionToken } from './auth';
+import type {
+  checkAuth as CheckAuth,
+  createSessionToken as CreateSessionToken,
+  parseShareToken as ParseShareToken,
+} from './auth';
 
 vi.hoisted(() => {
   process.env.APP_SECRET ??= 'test-app-secret';
@@ -33,12 +34,14 @@ vi.mock('@/queries/prisma/apiKey', () => ({
 }));
 
 const prismaMocks = vi.hoisted(() => ({
+  findFirstUser: vi.fn(),
   findTwoFactorAuth: vi.fn(),
 }));
 
 vi.mock('@/lib/prisma', () => ({
   default: {
     client: {
+      user: { findFirst: prismaMocks.findFirstUser },
       twoFactorAuth: { findUnique: prismaMocks.findTwoFactorAuth },
     },
   },
@@ -56,12 +59,8 @@ vi.mock('@/lib/redis', () => ({
 }));
 
 const createSecureTokenMock = vi.mocked(createSecureToken);
-const parseSecureTokenMock = vi.mocked(parseSecureToken);
 const parseTokenMock = vi.mocked(parseToken);
 const getShareMock = vi.mocked(getShare);
-const getUserMock = vi.mocked(getUser);
-const getApiKeyByHashMock = vi.mocked(getApiKeyByHash);
-const updateApiKeyLastUsedMock = vi.mocked(updateApiKeyLastUsed);
 const redisMock = redis as unknown as {
   enabled: boolean;
   client: {
@@ -71,344 +70,108 @@ const redisMock = redis as unknown as {
   };
 };
 
-const PASSWORD_HASH = '$2b$10$currentpasswordhashvalue';
+let checkAuth: typeof CheckAuth;
+let createSessionToken: typeof CreateSessionToken;
+let parseShareToken: typeof ParseShareToken;
 
-function authedRequest() {
+const DB_ADMIN = {
+  id: 'admin-1',
+  username: 'admin',
+  role: 'admin',
+  createdAt: new Date('2026-01-01T00:00:00Z'),
+  twoFactorRequired: false,
+};
+
+function plainRequest() {
+  return new Request('http://localhost/api/test');
+}
+
+function authedRequest(token = 'secure-token') {
   return new Request('http://localhost/api/test', {
-    headers: { authorization: 'Bearer secure-token' },
+    headers: { authorization: `Bearer ${token}` },
   });
 }
 
-function mockUser(overrides: Record<string, unknown> = {}) {
-  getUserMock.mockResolvedValue({
-    id: 'user-1',
-    username: 'bob',
-    role: 'user',
-    password: PASSWORD_HASH,
-    ...overrides,
-  } as any);
-}
-
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
   vi.unstubAllEnvs();
-  vi.stubEnv('CLOUD_MODE', '');
-  parseSecureTokenMock.mockReset();
   parseTokenMock.mockReset();
   parseTokenMock.mockReturnValue(null);
   getShareMock.mockReset();
-  getUserMock.mockReset();
-  getApiKeyByHashMock.mockReset();
-  updateApiKeyLastUsedMock.mockClear();
-  redisMock.enabled = false;
-  redisMock.client.get.mockReset();
-  redisMock.client.set.mockReset();
   createSecureTokenMock.mockReset();
-  redisMock.client.expire.mockReset();
-  redisMock.client.expire.mockResolvedValue(true);
+  redisMock.enabled = false;
+  redisMock.client.set.mockReset();
+  prismaMocks.findFirstUser.mockReset();
+  prismaMocks.findFirstUser.mockResolvedValue(DB_ADMIN);
   prismaMocks.findTwoFactorAuth.mockReset();
+
+  ({ checkAuth, createSessionToken, parseShareToken } = await import('./auth'));
 });
 
-describe('checkAuth api keys', () => {
-  const API_KEY = 'umami_abcdefghijklmnopqrstuvwxyz012345';
+// Authentication is removed: checkAuth always returns the default admin user,
+// regardless of tokens, passwords, API keys or 2FA state.
+describe('checkAuth (authentication removed)', () => {
+  test('returns the default admin user without any credentials', async () => {
+    const result: any = await checkAuth(plainRequest());
 
-  function apiKeyRequest(path = '/api/websites') {
-    return new Request(`http://localhost${path}`, {
-      headers: { authorization: `Bearer ${API_KEY}` },
-    });
-  }
-
-  function mockApiKey(lastUsedAt: Date | null = null) {
-    getApiKeyByHashMock.mockResolvedValue({
-      id: 'key-1',
-      userId: 'user-1',
-      name: 'CI',
-      keyHash: hashApiKey(API_KEY),
-      keyPrefix: 'umami_abcdefgh',
-      lastUsedAt,
-      createdAt: new Date(),
-    } as any);
-  }
-
-  test('authorizes a valid api key and looks it up by hash', async () => {
-    mockApiKey();
-    mockUser();
-
-    const result: any = await checkAuth(apiKeyRequest());
-
-    expect(getApiKeyByHashMock).toHaveBeenCalledWith(hashApiKey(API_KEY));
-    expect(result?.user?.id).toBe('user-1');
-    expect(result?.user).not.toHaveProperty('password');
-    expect(result?.apiKey).toEqual({ id: 'key-1', name: 'CI' });
-    expect(parseSecureTokenMock).not.toHaveBeenCalled();
+    expect(result?.user?.id).toBe('admin-1');
+    expect(result?.user?.username).toBe('admin');
+    expect(result?.user?.role).toBe('admin');
+    expect(result?.user?.isAdmin).toBe(true);
+    expect(result?.authType).toBe('session');
+    expect(result?.passwordChangeRequired).toBe(false);
+    expect(result?.twoFactorSetupPending).toBe(false);
   });
 
-  test('rejects an unknown api key', async () => {
-    getApiKeyByHashMock.mockResolvedValue(null);
-
-    const result = await checkAuth(apiKeyRequest());
-
-    expect(result).toBeNull();
-    expect(getUserMock).not.toHaveBeenCalled();
+  test('ignores invalid, expired or partial tokens', async () => {
+    expect((await checkAuth(authedRequest('garbage')))?.user.id).toBe('admin-1');
+    expect(
+      (await checkAuth(authedRequest('umami_abcdefghijklmnopqrstuvwxyz012345')))?.user.id,
+    ).toBe('admin-1');
   });
 
-  test('rejects an api key whose user no longer exists', async () => {
-    mockApiKey();
-    getUserMock.mockResolvedValue(null as any);
+  test('does not expose a password on the returned user', async () => {
+    const result: any = await checkAuth(plainRequest());
 
-    const result = await checkAuth(apiKeyRequest());
-
-    expect(result).toBeNull();
+    expect(result.user).not.toHaveProperty('password');
   });
 
-  test('rejects api keys on sensitive routes', async () => {
-    mockApiKey();
-    mockUser();
+  test('promotes the first database user to admin when no admin exists', async () => {
+    prismaMocks.findFirstUser.mockReset();
+    prismaMocks.findFirstUser
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ ...DB_ADMIN, id: 'user-9', username: 'bob', role: 'user' });
 
-    for (const path of [
-      '/api/me/password',
-      '/api/me/api-keys',
-      '/api/me/api-keys/key-1',
-      '/api/2fa/status',
-      '/api/auth/logout',
-      '/api/users',
-      '/api/admin/users',
-    ]) {
-      expect(await checkAuth(apiKeyRequest(path))).toBeNull();
-    }
+    const result: any = await checkAuth(plainRequest());
 
-    expect(getApiKeyByHashMock).not.toHaveBeenCalled();
+    expect(result.user.id).toBe('user-9');
+    expect(result.user.role).toBe('admin');
+    expect(result.user.isAdmin).toBe(true);
   });
 
-  test('ignores api keys in cloud mode', async () => {
-    vi.stubEnv('CLOUD_MODE', '1');
-    mockApiKey();
-    mockUser();
-    parseSecureTokenMock.mockReturnValue(null);
+  test('falls back to a synthetic admin when the database has no users', async () => {
+    prismaMocks.findFirstUser.mockReset();
+    prismaMocks.findFirstUser.mockResolvedValue(null);
 
-    const result = await checkAuth(apiKeyRequest());
+    const result: any = await checkAuth(plainRequest());
 
-    expect(result).toBeNull();
-    expect(getApiKeyByHashMock).not.toHaveBeenCalled();
-    expect(parseSecureTokenMock).toHaveBeenCalled();
+    expect(result.user.username).toBe('admin');
+    expect(result.user.role).toBe('admin');
+    expect(result.user.isAdmin).toBe(true);
   });
 
-  test('updates lastUsedAt when stale', async () => {
-    mockApiKey(new Date(Date.now() - 60 * 60 * 1000));
-    mockUser();
+  test('falls back to a synthetic admin when the database lookup fails', async () => {
+    prismaMocks.findFirstUser.mockReset();
+    prismaMocks.findFirstUser.mockRejectedValue(new Error('database down'));
 
-    await checkAuth(apiKeyRequest());
+    const result: any = await checkAuth(plainRequest());
 
-    expect(updateApiKeyLastUsedMock).toHaveBeenCalledWith('key-1');
-  });
-
-  test('does not update lastUsedAt when recently used', async () => {
-    mockApiKey(new Date());
-    mockUser();
-
-    await checkAuth(apiKeyRequest());
-
-    expect(updateApiKeyLastUsedMock).not.toHaveBeenCalled();
-  });
-
-  test('does not treat a jwt as an api key', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1' } as any);
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result?.user?.id).toBe('user-1');
-    expect(getApiKeyByHashMock).not.toHaveBeenCalled();
+    expect(result.user.username).toBe('admin');
+    expect(result.user.isAdmin).toBe(true);
   });
 });
 
-describe('checkAuth 2FA partial token', () => {
-  // GHSA-vj8c-fvjv-rpg2: the partial token issued after the password step of a
-  // 2FA login must not be usable as a session on protected routes.
-  test('rejects a partial-auth token on a protected route', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', type: 'partial-auth' } as any);
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result).toBeNull();
-    expect(getUserMock).not.toHaveBeenCalled();
-  });
-
-  test('rejects a partial-auth token even when it carries a matching password fingerprint', async () => {
-    parseSecureTokenMock.mockReturnValue({
-      userId: 'user-1',
-      type: 'partial-auth',
-      pwd: hash(PASSWORD_HASH),
-    } as any);
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result).toBeNull();
-  });
-
-  test('rejects a partial-auth token in Redis mode', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', type: 'partial-auth' } as any);
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result).toBeNull();
-    expect(redisMock.client.get).not.toHaveBeenCalled();
-  });
-});
-
-describe('checkAuth password fingerprint', () => {
-  test('authorizes a stateless token whose fingerprint matches the current password', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) } as any);
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result?.user?.id).toBe('user-1');
-  });
-
-  test('authorizes a legacy stateless token that does not include a password fingerprint', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1' } as any);
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result?.user?.id).toBe('user-1');
-  });
-
-  test('rejects a stateless token whose fingerprint predates a password change', async () => {
-    // Token minted against the old password must stop working once the password changes.
-    parseSecureTokenMock.mockReturnValue({
-      userId: 'user-1',
-      pwd: hash('old-password-hash'),
-    } as any);
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result).toBeNull();
-  });
-
-  test('does not expose the password hash on the returned user', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) } as any);
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result?.user).not.toHaveProperty('password');
-  });
-
-  test('marks a session that must change its seeded password', async () => {
-    const systemUserId = '41e2b680-648e-4b09-bcd7-3e2b10c06264';
-    const systemUserPasswordHash = '$2b$10$BUli0c.muyCW1ErNJc3jL.vFRFtFJWrT8/GcR4A.sUdCznaXiqFXa';
-    parseSecureTokenMock.mockReturnValue({
-      userId: systemUserId,
-      pwd: hash(systemUserPasswordHash),
-    } as any);
-    mockUser({ id: systemUserId, password: systemUserPasswordHash });
-
-    const result: any = await checkAuth(authedRequest());
-
-    expect(result?.passwordChangeRequired).toBe(true);
-  });
-
-  test('authorizes a Redis session whose fingerprint matches the current password', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
-    redisMock.client.get.mockResolvedValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) });
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result?.user?.id).toBe('user-1');
-  });
-
-  test('rejects a Redis session whose fingerprint predates a password change', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
-    redisMock.client.get.mockResolvedValue({ userId: 'user-1', pwd: hash('old-password-hash') });
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result).toBeNull();
-  });
-
-  test('refreshes the session TTL so an active user is not signed out', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
-    redisMock.client.get.mockResolvedValue({
-      userId: 'user-1',
-      pwd: hash(PASSWORD_HASH),
-      ttl: AUTH_SESSION_TTL,
-    });
-    mockUser();
-
-    await checkAuth(authedRequest());
-
-    expect(redisMock.client.expire).toHaveBeenCalledWith('auth:session-key', AUTH_SESSION_TTL);
-  });
-
-  test('leaves a session stored without a window at its original expiry', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
-    redisMock.client.get.mockResolvedValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) });
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result?.user?.id).toBe('user-1');
-    expect(redisMock.client.expire).not.toHaveBeenCalled();
-  });
-
-  test('refreshes using the window the session was created with', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
-    redisMock.client.get.mockResolvedValue({
-      userId: 'user-1',
-      pwd: hash(PASSWORD_HASH),
-      ttl: 86400,
-    });
-    mockUser();
-
-    await checkAuth(authedRequest());
-
-    expect(redisMock.client.expire).toHaveBeenCalledWith('auth:session-key', 86400);
-  });
-
-  test('does not refresh the TTL of a session rejected by a password change', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
-    redisMock.client.get.mockResolvedValue({ userId: 'user-1', pwd: hash('old-password-hash') });
-    mockUser();
-
-    await checkAuth(authedRequest());
-
-    expect(redisMock.client.expire).not.toHaveBeenCalled();
-  });
-
-  test('still authorizes when refreshing the TTL fails', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
-    redisMock.client.get.mockResolvedValue({
-      userId: 'user-1',
-      pwd: hash(PASSWORD_HASH),
-      ttl: AUTH_SESSION_TTL,
-    });
-    redisMock.client.expire.mockRejectedValue(new Error('redis down'));
-    mockUser();
-
-    const result = await checkAuth(authedRequest());
-
-    expect(result?.user?.id).toBe('user-1');
-  });
-});
-
-describe('checkAuth share tokens', () => {
-  // GHSA-w2qx-g7w2-5qgj / GHSA-g4r3-g4pv-w7cx: share tokens are stateless, so the
-  // share row must be re-checked or deleting a share never revokes access.
+describe('parseShareToken', () => {
   const shareToken = {
     type: 'share',
     shareId: 'share-1',
@@ -427,14 +190,14 @@ describe('checkAuth share tokens', () => {
     parseTokenMock.mockReturnValue(shareToken as any);
   });
 
-  test('rejects a token whose share has been deleted', async () => {
+  test('returns null when the share has been deleted', async () => {
     getShareMock.mockResolvedValue(null);
 
-    expect(await checkAuth(shareRequest())).toBeNull();
+    expect(await parseShareToken(shareRequest())).toBeNull();
     expect(getShareMock).toHaveBeenCalledWith('share-1');
   });
 
-  test('rejects a token whose share now points at a different entity', async () => {
+  test('returns null when the share now points at a different entity', async () => {
     getShareMock.mockResolvedValue({
       id: 'share-1',
       shareType: 1,
@@ -442,13 +205,13 @@ describe('checkAuth share tokens', () => {
       parameters: {},
     } as any);
 
-    expect(await checkAuth(shareRequest())).toBeNull();
+    expect(await parseShareToken(shareRequest())).toBeNull();
   });
 
-  test('rejects a token without a shareId', async () => {
+  test('returns null for a token without a shareId', async () => {
     parseTokenMock.mockReturnValue({ type: 'share', websiteId: 'website-1' } as any);
 
-    expect(await checkAuth(shareRequest())).toBeNull();
+    expect(await parseShareToken(shareRequest())).toBeNull();
     expect(getShareMock).not.toHaveBeenCalled();
   });
 
@@ -460,85 +223,17 @@ describe('checkAuth share tokens', () => {
       parameters: { overview: true, sessions: false },
     } as any);
 
-    const result: any = await checkAuth(shareRequest());
+    const result: any = await parseShareToken(shareRequest());
 
-    expect(result?.authType).toBe('share');
-    expect(result?.shareToken.websiteId).toBe('website-1');
-    expect(result?.shareToken.parameters).toEqual({ overview: true, sessions: false });
-  });
-});
-
-describe('checkAuth required 2FA setup', () => {
-  test('flags a session issued before required 2FA was set up', async () => {
-    // Without this flag a password alone would grant full access to accounts the admin requires
-    // to use 2FA; parseRequest uses it to limit the session to the setup routes.
-    parseSecureTokenMock.mockReturnValue({
-      userId: 'user-1',
-      pwd: hash(PASSWORD_HASH),
-      twoFactorSetup: true,
-    } as any);
-    mockUser();
-    prismaMocks.findTwoFactorAuth.mockResolvedValue(null);
-
-    const result: any = await checkAuth(authedRequest());
-
-    expect(result?.user?.id).toBe('user-1');
-    expect(result?.twoFactorSetupPending).toBe(true);
-  });
-
-  test('keeps a setup that was started but not confirmed restricted', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', twoFactorSetup: true } as any);
-    mockUser();
-    prismaMocks.findTwoFactorAuth.mockResolvedValue({ isEnabled: false });
-
-    const result: any = await checkAuth(authedRequest());
-
-    expect(result?.twoFactorSetupPending).toBe(true);
-  });
-
-  test('lifts the restriction on the same token once 2FA is enabled', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', twoFactorSetup: true } as any);
-    mockUser();
-    prismaMocks.findTwoFactorAuth.mockResolvedValue({ isEnabled: true });
-
-    const result: any = await checkAuth(authedRequest());
-
-    expect(result?.twoFactorSetupPending).toBe(false);
-  });
-
-  test('flags a Redis session issued before required 2FA was set up', async () => {
-    redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
-    redisMock.client.get.mockResolvedValue({
-      userId: 'user-1',
-      pwd: hash(PASSWORD_HASH),
-      twoFactorSetup: true,
-    });
-    mockUser();
-    prismaMocks.findTwoFactorAuth.mockResolvedValue(null);
-
-    const result: any = await checkAuth(authedRequest());
-
-    expect(result?.twoFactorSetupPending).toBe(true);
-  });
-
-  test('does not look up 2FA for ordinary sessions', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) } as any);
-    mockUser();
-
-    const result: any = await checkAuth(authedRequest());
-
-    expect(result?.twoFactorSetupPending).toBe(false);
-    expect(prismaMocks.findTwoFactorAuth).not.toHaveBeenCalled();
+    expect(result?.websiteId).toBe('website-1');
+    expect(result?.parameters).toEqual({ overview: true, sessions: false });
   });
 });
 
 describe('createSessionToken', () => {
   const NEW_PASSWORD_HASH = '$2b$10$newpasswordhashvalue';
 
-  test('issues a stateless session that checkAuth accepts until the password changes again', async () => {
-    // Issued after a password change so the user stays signed in; it must still be cut off by
-    // the next password change like any other session.
+  test('issues a stateless session bound to the password', async () => {
     createSecureTokenMock.mockImplementation(payload => payload as any);
 
     const session: any = await createSessionToken({
@@ -547,12 +242,15 @@ describe('createSessionToken', () => {
       password: NEW_PASSWORD_HASH,
     });
 
-    parseSecureTokenMock.mockReturnValue(session);
-    mockUser({ password: NEW_PASSWORD_HASH });
-    expect((await checkAuth(authedRequest()))?.user?.id).toBe('user-1');
-
-    mockUser({ password: '$2b$10$passwordchangedagain' });
-    expect(await checkAuth(authedRequest())).toBeNull();
+    expect(createSecureTokenMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'user-1',
+        role: 'user',
+        pwd: hash(NEW_PASSWORD_HASH),
+      }),
+      expect.anything(),
+    );
+    expect(session.userId).toBe('user-1');
   });
 
   test('stores a Redis session bound to the new password', async () => {

@@ -1,16 +1,6 @@
-import type { Metadata } from 'next';
-import { LoginPage } from './LoginPage';
+import { redirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
-
-export default async function () {
-  if (process.env.DISABLE_LOGIN || process.env.CLOUD_MODE) {
-    return null;
-  }
-
-  return <LoginPage />;
+// Authentication is removed: the login page no longer exists.
+export default function () {
+  redirect('/');
 }
-
-export const metadata: Metadata = {
-  title: 'Login',
-};

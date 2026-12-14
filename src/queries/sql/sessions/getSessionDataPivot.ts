@@ -40,7 +40,7 @@ async function relationalQuery(
     timezone,
   );
 
-  return pagedRawQuery(
+  const result = await pagedRawQuery(
     `
     with filtered_sessions as (
       select distinct website_event.session_id
@@ -117,6 +117,16 @@ async function relationalQuery(
     filters,
     FUNCTION_NAME,
   );
+
+  // SQLite returns json_group_array() results as JSON text instead of arrays.
+  const parseArray = (value: any) => (typeof value === 'string' ? JSON.parse(value) : value);
+  result.data = result.data.map((row: any) => ({
+    ...row,
+    propertyKeys: parseArray(row.propertyKeys),
+    propertyValues: parseArray(row.propertyValues),
+  }));
+
+  return result;
 }
 
 async function clickhouseQuery(

@@ -1,19 +1,6 @@
-import type { Metadata } from 'next';
-import { LoginTwoFactorPage } from './LoginTwoFactorPage';
-import { LoginPageWrapper } from '@/app/login/LoginPage';
+import { redirect } from 'next/navigation';
 
-export default async function () {
-  if (process.env.DISABLE_LOGIN || process.env.CLOUD_MODE) {
-    return null;
-  }
-
-  return (
-    <LoginPageWrapper>
-      <LoginTwoFactorPage />
-    </LoginPageWrapper>
-  );
+// Authentication is removed: the login page no longer exists.
+export default function () {
+  redirect('/');
 }
-
-export const metadata: Metadata = {
-  title: 'Two-factor authentication',
-};

@@ -3,7 +3,7 @@ import { FIELD_LENGTH } from '@/lib/constants';
 import { CLICKHOUSE, PRISMA, runQuery } from '@/lib/db';
 import { truncateString } from '@/lib/format';
 import kafka from '@/lib/kafka';
-import prisma, { getSchema } from '@/lib/prisma';
+import prisma from '@/lib/prisma';
 import redis from '@/lib/redis';
 
 const FUNCTION_NAME = 'tryClaimAnonymousSession';
@@ -24,42 +24,29 @@ async function relationalQuery({
   const { transaction } = prisma;
   const truncatedDistinctId = truncateString(distinctId, FIELD_LENGTH.distinctId);
 
-  // We use an interactive transaction to achieve true atomicity on PostgreSQL.
-  // The transaction allows us to lock the session logic using a session-specific
-  // advisory lock, check both tables, and conditionally insert without TOCTOU races.
+  // We use an interactive transaction to achieve atomicity. On SQLite the
+  // single-writer transaction (serialized by the driver adapter) provides the
+  // same check-and-insert atomicity the Postgres advisory lock gave us.
   return transaction(async (tx: any) => {
-    // FIX: Set search_path inside the interactive transaction if a custom schema is configured.
-    const schema = getSchema();
-    if (schema) {
-      await tx.$executeRawUnsafe(`SET search_path TO "${schema}";`);
-    }
-
-    // 1. Acquire a transaction-level advisory lock based on the session ID.
-    // This serializes all concurrent claims for this specific session.
-    await tx.$executeRawUnsafe(
-      `select pg_advisory_xact_lock(('x' || substr(replace($1, '-', ''), 1, 16))::bit(64)::bigint)`,
-      sessionId,
-    );
-
-    // 2. Check session_link (the primary source of truth).
+    // 1. Check session_link (the primary source of truth).
     const existingLinks: any[] = await tx.$queryRawUnsafe(
       `
       select distinct_id as "distinctId"
       from session_link
-      where website_id = $1::uuid
-        and session_id = $2::uuid
+      where website_id = ?
+        and session_id = ?
       `,
       websiteId,
       sessionId,
     );
 
-    // 3. Check session.distinct_id (in case saveSessionLink previously failed but updateSession succeeded).
+    // 2. Check session.distinct_id (in case saveSessionLink previously failed but updateSession succeeded).
     const sessionRow: any[] = await tx.$queryRawUnsafe(
       `
       select distinct_id as "distinctId"
       from session
-      where website_id = $1::uuid
-        and session_id = $2::uuid
+      where website_id = ?
+        and session_id = ?
       `,
       websiteId,
       sessionId,
@@ -80,7 +67,7 @@ async function relationalQuery({
       await tx.$executeRawUnsafe(
         `
         insert into session_link (website_id, session_id, distinct_id, created_at)
-        values ($1::uuid, $2::uuid, $3, $4)
+        values (?, ?, ?, ?)
         on conflict (website_id, distinct_id, session_id) do nothing
         `,
         websiteId,

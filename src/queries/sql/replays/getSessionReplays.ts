@@ -49,7 +49,7 @@ async function relationalQuery(websiteId: string, filters: QueryFilters, session
     : '';
 
   const havingQuery = minDurationMs
-    ? `having extract(epoch from max(sr.ended_at) - min(sr.started_at)) * 1000 >= {{minDurationMs}}`
+    ? `having (julianday(max(sr.ended_at)) - julianday(min(sr.started_at))) * 86400000 >= {{minDurationMs}}`
     : '';
 
   return pagedRawQuery(
@@ -67,7 +67,7 @@ async function relationalQuery(websiteId: string, filters: QueryFilters, session
       count(sr.replay_id) as "chunkCount",
       min(sr.started_at) as "startedAt",
       max(sr.ended_at) as "endedAt",
-      (extract(epoch from max(sr.ended_at) - min(sr.started_at)) * 1000)::bigint as "duration",
+      cast((julianday(max(sr.ended_at)) - julianday(min(sr.started_at))) * 86400000 as integer) as "duration",
       max(sr.created_at) as "createdAt"
     from session_replay sr
     join session on session.session_id = sr.session_id

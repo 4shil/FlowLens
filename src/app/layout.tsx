@@ -20,8 +20,8 @@ const inter = Inter({
 export default async function ({ children }) {
   if (process.env.DISABLE_UI) {
     return (
-      <html>
-        <body></body>
+      <html suppressHydrationWarning>
+        <body suppressHydrationWarning></body>
       </html>
     );
   }
@@ -33,7 +33,7 @@ export default async function ({ children }) {
   const flags = await getFlagValues();
 
   return (
-    <html lang="en" className={`${inter.className} ${inter.variable}`}>
+    <html lang="en" className={`${inter.className} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" href="/favicon.ico" />
@@ -47,7 +47,7 @@ export default async function ({ children }) {
         <meta name="theme-color" content="#2f2f2f" media="(prefers-color-scheme: dark)" />
         <meta name="robots" content="noindex,nofollow" />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <Suspense>
           <Providers config={config} flags={flags}>
             {children}

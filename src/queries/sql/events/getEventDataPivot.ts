@@ -35,7 +35,7 @@ async function relationalQuery(
   });
   const { sql: pfSQL, params: pfParams } = getPropertyFilterQuery(eventFilters, 'event', timezone);
 
-  return pagedRawQuery(
+  const result = await pagedRawQuery(
     `
     with paged_events as (
       select website_event.event_id, max(website_event.created_at) as sort_created_at
@@ -88,6 +88,16 @@ async function relationalQuery(
     filters,
     FUNCTION_NAME,
   );
+
+  // SQLite returns json_group_array() results as JSON text instead of arrays.
+  const parseArray = (value: any) => (typeof value === 'string' ? JSON.parse(value) : value);
+  result.data = result.data.map((row: any) => ({
+    ...row,
+    propertyKeys: parseArray(row.propertyKeys),
+    propertyValues: parseArray(row.propertyValues),
+  }));
+
+  return result;
 }
 
 async function clickhouseQuery(

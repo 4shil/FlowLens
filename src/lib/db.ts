@@ -1,5 +1,6 @@
 export const PRISMA = 'prisma';
 export const POSTGRESQL = 'postgresql';
+export const SQLITE = 'sqlite';
 export const CLICKHOUSE = 'clickhouse';
 export const KAFKA = 'kafka';
 export const KAFKA_PRODUCER = 'kafka-producer';
@@ -16,11 +17,17 @@ export function getDatabaseType(url = process.env.DATABASE_URL) {
     return POSTGRESQL;
   }
 
+  if (type === 'file') {
+    return SQLITE;
+  }
+
   return type;
 }
 
 export function isRelationalOnly() {
-  return !process.env.CLICKHOUSE_URL && getDatabaseType() === POSTGRESQL;
+  const type = getDatabaseType();
+
+  return !process.env.CLICKHOUSE_URL && (type === POSTGRESQL || type === SQLITE);
 }
 
 export async function runQuery(queries: any) {
@@ -34,7 +41,7 @@ export async function runQuery(queries: any) {
 
   const db = getDatabaseType();
 
-  if (db === POSTGRESQL) {
+  if (db === POSTGRESQL || db === SQLITE) {
     return queries[PRISMA]();
   }
 }

@@ -208,6 +208,13 @@ if (isProd && cloudMode) {
 /** @type {import('next').NextConfig} */
 export default withNextIntl({
   reactStrictMode: false,
+  // Workaround: disable streaming metadata so <title> resolves in the initial
+  // HTML instead of a streamed <head> segment (the hidden Next.Metadata
+  // boundary div). That streamed segment intermittently mismatched the RSC
+  // payload during hydration ("hidden={true}" vs "hidden={null}") and forced
+  // a full client re-render. generateMetadata here only reads headers, so
+  // blocking metadata adds no meaningful latency.
+  htmlLimitedBots: /.*/,
   devIndicators: {
     position: 'bottom-right',
   },

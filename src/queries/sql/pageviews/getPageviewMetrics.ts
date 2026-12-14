@@ -59,15 +59,19 @@ async function relationalQuery(
 
     entryExitQuery = `
       join (
-        select distinct on (visit_id)
-          visit_id,
-          url_path,
-          url_query
-        from website_event
-        where website_event.website_id = {{websiteId::uuid}}
-          and website_event.created_at between {{startDate}} and {{endDate}}
-          and website_event.event_type NOT IN (2, 5)
-        order by visit_id, created_at ${order}
+        select visit_id, url_path, url_query
+        from (
+          select
+            visit_id,
+            url_path,
+            url_query,
+            row_number() over (partition by visit_id order by created_at ${order}) as rn
+          from website_event
+          where website_event.website_id = {{websiteId::uuid}}
+            and website_event.created_at between {{startDate}} and {{endDate}}
+            and website_event.event_type NOT IN (2, 5)
+        ) ranked
+        where rn = 1
       ) x
       on x.visit_id = website_event.visit_id
     `;

@@ -10,11 +10,11 @@ export async function consumeErrorQuota(websiteId: string) {
     Number.isSafeInteger(configured) && configured > 0 ? Math.min(configured, 100000) : 120;
   const rows = await prisma.writeRawQuery(
     `insert into error_rate_limit (website_id, bucket, count)
-     values ({{websiteId::uuid}}, date_trunc('minute', now()), 1)
+     values ({{websiteId::uuid}}, strftime('%Y-%m-%dT%H:%M:00+00:00', 'now'), 1)
      on conflict (website_id) do update set
        bucket = excluded.bucket,
        count = case when error_rate_limit.bucket = excluded.bucket
-         then least(error_rate_limit.count + 1, {{limit}} + 1) else 1 end
+         then min(error_rate_limit.count + 1, {{limit}} + 1) else 1 end
      returning count`,
     { websiteId, limit },
   );
@@ -48,18 +48,42 @@ export async function saveError(
   };
   if (!clickhouse.enabled) {
     await prisma.transaction(async (tx: Prisma.TransactionClient) => {
-      // INSERT ON CONFLICT handles simultaneous first occurrences without an
-      // ORM read-before-create race, and preserves existing workflow state.
-      await tx.errorIssue.createMany({ data: [issue], skipDuplicates: true });
-      await tx.errorEvent.createMany({
-        data: [{ ...event, frames: event.frames.map(frame => ({ ...frame })) }],
-        skipDuplicates: true,
+      // Upsert handles simultaneous first occurrences without an ORM
+      // read-before-create race, and preserves existing workflow state.
+      // (SQLite does not support createMany skipDuplicates.)
+      await tx.errorIssue.upsert({
+        where: {
+          websiteId_groupingVersion_fingerprint: {
+            websiteId: issue.websiteId,
+            groupingVersion: 1,
+            fingerprint: issue.fingerprint,
+          },
+        },
+        create: issue,
+        update: {},
+      });
+      await tx.errorEvent.upsert({
+        where: {
+          websiteId_id: { websiteId: event.websiteId, id: event.id },
+        },
+        create: { ...event, frames: event.frames.map(frame => ({ ...frame })) },
+        update: {},
       });
     });
   } else {
     // State exists before the event becomes visible. An interrupted dual write can
     // leave an empty issue; list queries only include issues with retained events.
-    await prisma.client.errorIssue.createMany({ data: [issue], skipDuplicates: true });
+    await prisma.client.errorIssue.upsert({
+      where: {
+        websiteId_groupingVersion_fingerprint: {
+          websiteId: issue.websiteId,
+          groupingVersion: 1,
+          fingerprint: issue.fingerprint,
+        },
+      },
+      create: issue,
+      update: {},
+    });
     const { rawQuery, insert } = clickhouse;
     const existing = await rawQuery<any[]>(
       'select event_id from error_event final where website_id = {websiteId:UUID} and event_id = {eventId:UUID} limit 1',

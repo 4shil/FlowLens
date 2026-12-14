@@ -1,16 +1,6 @@
-import type { Metadata } from 'next';
-import { LogoutPage } from './LogoutPage';
+import { redirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
-
+// Authentication is removed: there is no session to end.
 export default function () {
-  if (process.env.DISABLE_LOGIN || process.env.CLOUD_MODE) {
-    return null;
-  }
-
-  return <LogoutPage />;
+  redirect('/');
 }
-
-export const metadata: Metadata = {
-  title: 'Logout',
-};

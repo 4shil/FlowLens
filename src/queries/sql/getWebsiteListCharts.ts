@@ -56,7 +56,7 @@ async function relationalQuery(
   websiteIds: string[],
   startDate: Date,
   endDate: Date,
-  timezone: string,
+  _timezone: string,
   eventType?: number,
 ): Promise<WebsiteListChartPoint[]> {
   const { rawQuery } = prisma;
@@ -64,30 +64,10 @@ async function relationalQuery(
     eventType != null
       ? `and website_event.event_type = ${eventType}`
       : `and website_event.event_type NOT IN (${EVENT_TYPE.customEvent}, ${EVENT_TYPE.performance})`;
-  const bucketSql =
-    timezone.toLowerCase() === 'utc'
-      ? `
-        to_char(
-          date_trunc('day', website_event.created_at)
-          + floor(extract(hour from website_event.created_at) / ${BUCKET_HOURS}) * interval '${BUCKET_HOURS} hour',
-          'YYYY-MM-DD HH24:00:00'
-        )
-      `
-      : `
-        to_char(
-          date_trunc('day', website_event.created_at at time zone '${timezone}')
-          + floor(extract(hour from website_event.created_at at time zone '${timezone}') / ${BUCKET_HOURS}) * interval '${BUCKET_HOURS} hour',
-          'YYYY-MM-DD HH24:00:00'
-        )
-      `;
-
-  return rawQuery(
-    `
-    select
-      "websiteId",
-      x,
-      count(distinct session_id) as y
-    from (
+  // SQLite has no timezone conversion or GROUPING SETS; buckets are computed
+  // in UTC and the window subtotal is produced with UNION ALL instead.
+  const bucketSql = `strftime('%Y-%m-%d %H:00:00', datetime(date(website_event.created_at), '+' || ((cast(strftime('%H', website_event.created_at) as integer) / ${BUCKET_HOURS}) * ${BUCKET_HOURS}) || ' hours'))`;
+  const eventsQuery = `
       select
         website_event.website_id as "websiteId",
         ${bucketSql} as x,
@@ -96,8 +76,17 @@ async function relationalQuery(
       where website_event.website_id = any({{websiteIds}}::uuid[])
         ${eventTypeQuery}
         and website_event.created_at between {{startDate}} and {{endDate}}
-    ) as events
-    group by grouping sets (("websiteId", x), ("websiteId"))
+  `;
+
+  return rawQuery(
+    `
+    select "websiteId", x, count(distinct session_id) as y
+    from (${eventsQuery}) as events
+    group by "websiteId", x
+    union all
+    select "websiteId", null as x, count(distinct session_id) as y
+    from (${eventsQuery}) as events
+    group by "websiteId"
     order by 1, 2
     `,
     { websiteIds, startDate, endDate },
@@ -146,21 +135,19 @@ async function clickhouseQuery(
   );
 }
 
-function formatResults(
-  {
-    points,
-    websiteIds,
-    startDate,
-    endDate,
-    timezone,
-  }: {
-    points: WebsiteListChartPoint[];
-    websiteIds: string[];
-    startDate: Date;
-    endDate: Date;
-    timezone: string;
-  },
-) {
+function formatResults({
+  points,
+  websiteIds,
+  startDate,
+  endDate,
+  timezone,
+}: {
+  points: WebsiteListChartPoint[];
+  websiteIds: string[];
+  startDate: Date;
+  endDate: Date;
+  timezone: string;
+}) {
   const buckets = getBucketKeys(startDate, endDate, timezone);
 
   const bucketIndex = new Map(buckets.map((bucket, index) => [bucket, index]));

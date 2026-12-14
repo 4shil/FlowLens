@@ -1,14 +1,10 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 
-process.env.DATABASE_URL ??= 'postgresql://user:pass@localhost:5432/umami?schema=public';
+process.env.DATABASE_URL ??= 'file:./test.db';
 delete process.env.DATABASE_REPLICA_URL;
 
-vi.mock('@prisma/adapter-pg', () => ({
-  PrismaPg: class PrismaPg {},
-}));
-
-vi.mock('@prisma/extension-read-replicas', () => ({
-  readReplicas: () => () => ({}),
+vi.mock('@prisma/adapter-better-sqlite3', () => ({
+  PrismaBetterSqlite3: class PrismaBetterSqlite3 {},
 }));
 
 vi.mock('@/generated/prisma/client', () => ({
@@ -83,34 +79,34 @@ describe('getRawQueryClient', () => {
 });
 
 describe('getDateSQL timezone formatting', () => {
-  test('formats UTC (default) buckets with an explicit zone and a Z marker', () => {
-    // Never rely on the DB session's ambient timezone.
+  // SQLite has no named-timezone support: buckets are always computed in UTC
+  // with an explicit Z marker so JS parses them as unambiguous instants.
+  test('formats UTC (default) buckets with a Z marker', () => {
     expect(prisma.getDateSQL('website_event.created_at', 'hour')).toBe(
-      `to_char(date_trunc('hour', website_event.created_at at time zone 'UTC'), 'YYYY-MM-DD"T"HH24:00:00"Z"')`,
+      `strftime('%Y-%m-%dT%H:00:00Z', website_event.created_at)`,
     );
     expect(prisma.getDateSQL('website_event.created_at', 'hour', 'UTC')).toBe(
-      `to_char(date_trunc('hour', website_event.created_at at time zone 'UTC'), 'YYYY-MM-DD"T"HH24:00:00"Z"')`,
+      `strftime('%Y-%m-%dT%H:00:00Z', website_event.created_at)`,
     );
   });
 
-  test('formats non-UTC buckets with the same explicit Z marker, not a bare timestamp', () => {
-    // Bare timestamps get misparsed as local-to-the-runtime, not the source zone.
+  test('formats non-UTC buckets in UTC with the same Z marker', () => {
     expect(prisma.getDateSQL('website_event.created_at', 'hour', 'Asia/Tehran')).toBe(
-      `to_char(date_trunc('hour', website_event.created_at at time zone 'Asia/Tehran'), 'YYYY-MM-DD"T"HH24:00:00"Z"')`,
+      `strftime('%Y-%m-%dT%H:00:00Z', website_event.created_at)`,
     );
   });
 });
 
 describe('getDateStringSQL timezone formatting', () => {
-  test('formats non-UTC second-precision values with an explicit Z marker', () => {
+  test('formats second-precision values with an explicit Z marker', () => {
     expect(prisma.getDateStringSQL('event_data.date_value', 'second', 'Asia/Tehran')).toBe(
-      `to_char(event_data.date_value at time zone 'Asia/Tehran', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`,
+      `strftime('%Y-%m-%dT%H:%M:%SZ', event_data.date_value)`,
     );
   });
 
-  test('defaults to explicit UTC formatting regardless of unit when no timezone is given', () => {
+  test('defaults to UTC formatting regardless of unit when no timezone is given', () => {
     expect(prisma.getDateStringSQL('event_data.date_value')).toBe(
-      `to_char(event_data.date_value at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`,
+      `strftime('%Y-%m-%dT%H:%M:%SZ', event_data.date_value)`,
     );
   });
 });
@@ -120,8 +116,12 @@ describe('getFilterQuery null handling', () => {
   // PostgreSQL too, e.g. "does not match .+" finds sessions without a distinct ID (#4596).
   test.each([
     ['not equals', 'neq.user-1', "coalesce(session.distinct_id, '') != ALL({{distinctId}})"],
-    ['does not contain', 'dnc.user', "coalesce(session.distinct_id, '') not ilike {{distinctId}}"],
-    ['does not match regex', 'nre..+', "coalesce(session.distinct_id, '') !~* {{distinctId}}"],
+    ['does not contain', 'dnc.user', "coalesce(session.distinct_id, '') not like {{distinctId}}"],
+    [
+      'does not match regex',
+      'nre..+',
+      "coalesce(session.distinct_id, '') not regexp {{distinctId}}",
+    ],
   ])('treats a missing value as an empty string for %s', (_label, value, clause) => {
     expect(prisma.getFilterQuery({ distinctId: value })).toContain(`and ${clause}`);
   });
@@ -134,16 +134,15 @@ describe('getFilterQuery null handling', () => {
 });
 
 describe('getDateWeeklySQL timezone formatting', () => {
-  test('falls back to UTC instead of producing invalid SQL when no timezone is given', () => {
-    // Regression test: this used to interpolate `undefined` straight into `at time zone`.
+  test('uses UTC instead of producing invalid SQL when no timezone is given', () => {
     expect(prisma.getDateWeeklySQL('website_event.created_at')).toBe(
-      `concat(extract(dow from (website_event.created_at at time zone 'UTC')), ':', to_char((website_event.created_at at time zone 'UTC'), 'HH24'))`,
+      `(strftime('%w', website_event.created_at) || ':' || strftime('%H', website_event.created_at))`,
     );
   });
 
-  test('uses the given timezone when one is provided', () => {
+  test('ignores the timezone (SQLite buckets are UTC) when one is provided', () => {
     expect(prisma.getDateWeeklySQL('website_event.created_at', 'Asia/Tehran')).toBe(
-      `concat(extract(dow from (website_event.created_at at time zone 'Asia/Tehran')), ':', to_char((website_event.created_at at time zone 'Asia/Tehran'), 'HH24'))`,
+      `(strftime('%w', website_event.created_at) || ':' || strftime('%H', website_event.created_at))`,
     );
   });
 });

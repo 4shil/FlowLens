@@ -1,23 +1,14 @@
 import debug from 'debug';
-import {
-  API_KEY_LAST_USED_INTERVAL,
-  hashApiKey,
-  isApiKey,
-  isApiKeyBlockedPath,
-  isApiKeyEnabled,
-} from '@/lib/api-key';
+import { API_KEY_LAST_USED_INTERVAL, hashApiKey, isApiKeyBlockedPath } from '@/lib/api-key';
 import {
   AUTH_SESSION_TTL,
-  PARTIAL_AUTH_TOKEN_TYPE,
   ROLE_PERMISSIONS,
   ROLES,
-  SHARE_CONTEXT_HEADER,
   SHARE_TOKEN_HEADER,
   SHARE_TOKEN_TYPE,
 } from '@/lib/constants';
 import { createAuthKey, hash, secret } from '@/lib/crypto';
-import { createSecureToken, parseSecureToken, parseToken } from '@/lib/jwt';
-import { hasDefaultPassword } from '@/lib/password';
+import { createSecureToken, parseToken } from '@/lib/jwt';
 import prisma from '@/lib/prisma';
 import redis from '@/lib/redis';
 import { ensureArray } from '@/lib/utils';
@@ -72,105 +63,71 @@ export async function checkApiKeyAuth(request: Request, token: string) {
   };
 }
 
+// Authentication is removed in this deployment: it is a single-user local
+// app, so every request runs as the default admin user. Session tokens,
+// passwords, API keys, 2FA and share tokens are no longer consulted by
+// checkAuth (the helpers below are kept for the standalone auth/share/MCP
+// endpoints that still reference them).
+const DEFAULT_ADMIN_ID = '41e2b680-648e-4b09-bcd7-3e2b10c06264';
+
+let defaultAdminAuth: Promise<any> | null = null;
+
+function resolveDefaultAdminAuth() {
+  if (!defaultAdminAuth) {
+    defaultAdminAuth = (async () => {
+      const select = {
+        id: true,
+        username: true,
+        role: true,
+        createdAt: true,
+        twoFactorRequired: true,
+      };
+
+      try {
+        const admin =
+          (await prisma.client.user.findFirst({
+            where: { deletedAt: null, OR: [{ role: ROLES.admin }, { username: 'admin' }] },
+            orderBy: { createdAt: 'asc' },
+            select,
+          })) ??
+          (await prisma.client.user.findFirst({
+            where: { deletedAt: null },
+            orderBy: { createdAt: 'asc' },
+            select,
+          }));
+
+        if (admin) {
+          return { ...admin, role: ROLES.admin, isAdmin: true };
+        }
+      } catch (e) {
+        log(e);
+      }
+
+      return {
+        id: DEFAULT_ADMIN_ID,
+        username: 'admin',
+        role: ROLES.admin,
+        createdAt: new Date(),
+        twoFactorRequired: false,
+        isAdmin: true,
+      };
+    })();
+  }
+
+  return defaultAdminAuth;
+}
+
 export async function checkAuth(request: Request) {
-  const token = getBearerToken(request);
-
-  if (isApiKeyEnabled() && isApiKey(token)) {
-    return checkApiKeyAuth(request, token);
-  }
-
-  const payload = parseSecureToken(token, secret());
-
-  // The partial token issued after the password step of a 2FA login only proves
-  // knowledge of the password. It must never be accepted as a session; it is
-  // only valid for completing the challenge at /api/2fa/verify.
-  if (payload?.type === PARTIAL_AUTH_TOKEN_TYPE) {
-    log('Partial auth token rejected');
-    return null;
-  }
-
-  const shareToken = await parseShareToken(request);
-
-  let user = null;
-  let twoFactorSetup = false;
-  const { userId, authKey } = payload || {};
-
-  if (userId) {
-    user = await getUser(userId, { includePassword: true });
-    twoFactorSetup = !!payload.twoFactorSetup;
-
-    // Reject tokens issued before the current password.
-    // Allow legacy stateless tokens that were minted without a password fingerprint.
-    if (user && payload.pwd && hash(user.password) !== payload.pwd) {
-      user = null;
-    }
-  } else if (redis.enabled && authKey) {
-    const key = await redis.client.get(authKey);
-
-    if (key?.userId) {
-      user = await getUser(key.userId, { includePassword: true });
-      twoFactorSetup = !!key.twoFactorSetup;
-
-      // Only enforce password-change invalidation for sessions that include a password fingerprint.
-      if (user && key.pwd && hash(user.password) !== key.pwd) {
-        user = null;
-      }
-
-      // Keep an in-use session alive rather than expiring it a fixed time after
-      // login, reusing the window it was created with. Sessions stored before
-      // this was recorded are left alone: their intended lifetime is unknown,
-      // and defaulting would extend the shorter ones past it.
-      if (user && key.ttl) {
-        await redis.client.expire(authKey, key.ttl).catch(e => log(e));
-      }
-    }
-  }
-
-  // A session issued while 2FA was required but not set up stays restricted until enrollment
-  // completes; after that the same token becomes a full session.
-  let twoFactorSetupPending = false;
-
-  if (user && twoFactorSetup) {
-    const twoFactor = await prisma.client.twoFactorAuth.findUnique({ where: { userId: user.id } });
-    twoFactorSetupPending = !twoFactor?.isEnabled;
-  }
-
-  log({
-    hasToken: !!token,
-    hasPayload: !!payload,
-    hasAuthKey: !!authKey,
-    hasShareToken: !!shareToken,
-    userId: user?.id,
-  });
-
-  if (!user?.id && !shareToken) {
-    log('User not authorized');
-    return null;
-  }
-
-  if (!user?.id && shareToken) {
-    const shareContext = request.headers.get(SHARE_CONTEXT_HEADER);
-    if (!shareContext) {
-      log('Share token used outside share context');
-      return null;
-    }
-  }
-
-  const passwordChangeRequired = hasDefaultPassword(user);
-
-  if (user) {
-    delete user.password;
-    user.isAdmin = user.role === ROLES.admin;
-  }
+  const user = await resolveDefaultAdminAuth();
 
   return {
-    token,
-    authKey,
-    shareToken,
+    token: getBearerToken(request) ?? 'local',
+    authKey: undefined,
+    shareToken: null,
     user,
-    authType: user ? ('session' as const) : ('share' as const),
-    twoFactorSetupPending,
-    passwordChangeRequired,
+    authType: 'session' as const,
+    twoFactorSetupPending: false,
+    passwordChangeRequired: false,
   };
 }
 

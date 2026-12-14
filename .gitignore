@@ -61,6 +61,12 @@ yarn-error.log*
 # local PR review worktrees
 /.review-pr-*/
 
+# local sqlite database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
 # internal notes
 /soc2.md
 
@@ -72,6 +78,7 @@ yarn-error.log*
 /ml/artifacts/*.joblib
 /ml/artifacts/**/*.joblib
 /ml/artifacts/**/*.tmp
+/ml/artifacts/*/
 /ml/artifacts/**/*.lock
 /ml/artifacts/*/metadata.json
 /.pytest_cache

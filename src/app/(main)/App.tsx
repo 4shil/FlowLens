@@ -60,9 +60,7 @@ export function App({ children }) {
   }
 
   if (error) {
-    window.location.href = config.cloudMode
-      ? `${process.env.cloudUrl}/login`
-      : `${process.env.basePath || ''}/login`;
+    // Authentication is removed, so there is no login page to fall back to.
     return null;
   }
 

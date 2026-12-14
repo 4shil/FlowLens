@@ -43,7 +43,7 @@ async function queryContext(scope: ErrorScope, filters?: ErrorFilters, issueId?:
       conditions.push(
         ch
           ? `positionCaseInsensitive(concat(name, ': ', message), ${param('search')}) > 0`
-          : `position(${param('search')} in lower(name || ': ' || message)) > 0`,
+          : `instr(lower(name || ': ' || message), ${param('search')}) > 0`,
       );
     }
     if (filters.status) {
@@ -51,11 +51,9 @@ async function queryContext(scope: ErrorScope, filters?: ErrorFilters, issueId?:
         where: { websiteId: scope.websiteId, status: filters.status },
         select: { id: true },
       });
-      params.issueIds = ch ? issues.map(i => i.id) : issues.map(i => i.id).join(',');
+      params.issueIds = issues.map(i => i.id);
       conditions.push(
-        ch
-          ? `has(${param('issueIds', 'Array(UUID)')}, issue_id)`
-          : `issue_id::text = any(string_to_array(${param('issueIds')}, ','))`,
+        ch ? `has(${param('issueIds', 'Array(UUID)')}, issue_id)` : `issue_id = any({{issueIds}})`,
       );
     }
   }
@@ -111,7 +109,7 @@ export async function getErrorStats(scope: ErrorScope, filters: ErrorQuery, issu
   const { from, run, ch } = await queryContext(scope, filters, issueId);
   const day = ch
     ? "formatDateTime(created_at, '%Y-%m-%d', 'UTC')"
-    : "to_char(created_at at time zone 'UTC', 'YYYY-MM-DD')";
+    : "strftime('%Y-%m-%d', created_at)";
   const [totals, series] = await Promise.all([
     run(`select count(*) as "occurrences", count(distinct visit_id) as "visits", count(distinct issue_id) as "issues",
       min(created_at) as "firstSeen", max(created_at) as "lastSeen" ${from}`),
@@ -154,7 +152,7 @@ export async function getErrorValues(
     ? ` and ${
         ch
           ? `positionCaseInsensitive(${column}, ${param('value')}) > 0`
-          : `position(${param('value')} in lower(${column})) > 0`
+          : `instr(lower(${column}), ${param('value')}) > 0`
       }`
     : '';
   const rows = await run(

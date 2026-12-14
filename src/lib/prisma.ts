@@ -1,5 +1,5 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { readReplicas } from '@prisma/extension-read-replicas';
+import { mkdirSync } from 'node:fs';
+import { dirname, isAbsolute, resolve } from 'node:path';
 import debug from 'debug';
 import { PrismaClient } from '@/generated/prisma/client';
 import {
@@ -10,6 +10,7 @@ import {
   SESSION_COLUMNS,
 } from './constants';
 import { filtersObjectToArray } from './params';
+import { UmamiSqliteAdapterFactory } from './sqlite-adapter';
 import type { Operator, PropertyFilter, QueryFilters, QueryOptions } from './types';
 
 const log = debug('umami:prisma');
@@ -74,73 +75,70 @@ export function getRawQueryClient(
   return client;
 }
 
-// Always Z-suffixed so JS parses the already-shifted local value as an unambiguous
-// instant instead of re-interpreting it in the runtime's own timezone.
-const DATE_FORMATS = {
-  minute: 'YYYY-MM-DD"T"HH24:MI:00"Z"',
-  hour: 'YYYY-MM-DD"T"HH24:00:00"Z"',
-  day: 'YYYY-MM-DD"T"HH24:00:00"Z"',
-  month: 'YYYY-MM-01"T"HH24:00:00"Z"',
-  year: 'YYYY-01-01"T"HH24:00:00"Z"',
+// SQLite has no named-timezone support, so date helpers always operate in UTC
+// (stored values are UTC ISO8601). The `timezone` arguments are accepted for
+// API compatibility but ignored. Output stays Z-suffixed for the same reason
+// as before: JS parses the value as an unambiguous instant.
+const DATE_FORMATS: Record<string, string> = {
+  minute: '%Y-%m-%dT%H:%M:00Z',
+  hour: '%Y-%m-%dT%H:00:00Z',
+  day: '%Y-%m-%dT00:00:00Z',
+  month: '%Y-%m-01T00:00:00Z',
+  year: '%Y-01-01T00:00:00Z',
 };
 
-const DATE_STRING_FORMATS = {
-  utc: 'YYYY-MM-DD"T"HH24:MI:SS"Z"',
-  second: 'YYYY-MM-DD"T"HH24:MI:SS"Z"',
-};
-
-function isUtcTimezone(timezone?: string) {
-  return timezone?.toLowerCase() === 'utc';
-}
+const DATE_STRING_FORMAT = '%Y-%m-%dT%H:%M:%SZ';
 
 function getAddIntervalQuery(field: string, interval: string): string {
-  return `${field} + interval '${interval}'`;
+  const trimmed = interval.trim();
+  const sign = trimmed.startsWith('-') ? '' : '+';
+
+  // Format like stored values ('...T...+00:00'): datetime() alone returns a
+  // space-separated string that sorts before 'T' in comparisons.
+  return `strftime('%Y-%m-%dT%H:%M:%f+00:00', datetime(${field}, '${sign}${trimmed}'))`;
 }
 
 function getDayDiffQuery(field1: string, field2: string): string {
-  return `${field1}::date - ${field2}::date`;
+  return `cast(julianday(date(${field1})) - julianday(date(${field2})) as integer)`;
 }
+
+const CAST_TYPE_MAP: Record<string, string> = {
+  float: 'REAL',
+  double: 'REAL',
+  decimal: 'REAL',
+  bigint: 'INTEGER',
+  int: 'INTEGER',
+  integer: 'INTEGER',
+};
 
 function getCastColumnQuery(field: string, type: string): string {
-  return `${field}::${type}`;
+  const sqliteType = CAST_TYPE_MAP[type.toLowerCase()];
+
+  return sqliteType ? `cast(${field} as ${sqliteType})` : field;
 }
 
-function getDateSQL(field: string, unit: string, timezone?: string): string {
-  // Explicit `at time zone` even for UTC — `date_trunc` without one falls back to the
-  // DB session's ambient TimeZone setting, which this app never pins.
-  const tz = timezone && !isUtcTimezone(timezone) ? timezone : 'UTC';
-
-  return `to_char(date_trunc('${unit}', ${field} at time zone '${tz}'), '${DATE_FORMATS[unit]}')`;
+function getDateSQL(field: string, unit: string, _timezone?: string): string {
+  return `strftime('${DATE_FORMATS[unit] ?? DATE_FORMATS.minute}', ${field})`;
 }
 
-function getDateStringSQL(
-  field: string,
-  unit: keyof typeof DATE_STRING_FORMATS = 'utc',
-  timezone?: string,
-): string {
-  const isUtc = !timezone || isUtcTimezone(timezone);
-  const tz = isUtc ? 'UTC' : timezone;
-  const format = isUtc ? DATE_STRING_FORMATS.utc : DATE_STRING_FORMATS[unit];
-
-  return `to_char(${field} at time zone '${tz}', '${format}')`;
+function getDateStringSQL(field: string, _unit?: string, _timezone?: string): string {
+  return `strftime('${DATE_STRING_FORMAT}', ${field})`;
 }
 
-function getDateWeeklySQL(field: string, timezone?: string) {
-  const tz = timezone && !isUtcTimezone(timezone) ? timezone : 'UTC';
-
-  return `concat(extract(dow from (${field} at time zone '${tz}')), ':', to_char((${field} at time zone '${tz}'), 'HH24'))`;
+function getDateWeeklySQL(field: string, _timezone?: string) {
+  return `(strftime('%w', ${field}) || ':' || strftime('%H', ${field}))`;
 }
 
 export function getTimestampSQL(field: string) {
-  return `floor(extract(epoch from ${field}))`;
+  return `cast(unixepoch(${field}) as integer)`;
 }
 
 function getTimestampDiffSQL(field1: string, field2: string): string {
-  return `floor(extract(epoch from (${field2} - ${field1})))`;
+  return `cast(floor((julianday(${field2}) - julianday(${field1})) * 86400) as integer)`;
 }
 
 function getSearchSQL(column: string, param: string = 'search'): string {
-  return `and ${column} ilike {{${param}}}`;
+  return `and ${column} like {{${param}}}`;
 }
 
 function mapFilter(
@@ -166,13 +164,13 @@ function mapFilter(
     case OPERATORS.notEquals:
       return `coalesce(${table}.${column}, '') != ALL(${value})`;
     case OPERATORS.contains:
-      return `${table}.${column} ilike ${value}`;
+      return `${table}.${column} like ${value}`;
     case OPERATORS.doesNotContain:
-      return `coalesce(${table}.${column}, '') not ilike ${value}`;
+      return `coalesce(${table}.${column}, '') not like ${value}`;
     case OPERATORS.regex:
-      return `${table}.${column} ~* ${value}`;
+      return `${table}.${column} regexp ${value}`;
     case OPERATORS.notRegex:
-      return `coalesce(${table}.${column}, '') !~* ${value}`;
+      return `coalesce(${table}.${column}, '') not regexp ${value}`;
     default:
       return '';
   }
@@ -349,7 +347,7 @@ function parseFilters(filters: Record<string, any>, options?: QueryOptions) {
 function getPropertyFilterQuery(
   filters: PropertyFilter[] = [],
   propertyType: 'event' | 'session' = 'event',
-  timezone?: string,
+  _timezone?: string,
 ): {
   sql: string;
   params: Record<string, any>;
@@ -373,7 +371,7 @@ function getPropertyFilterQuery(
     let condition: string;
     switch (dataType) {
       case DATA_TYPE.number: {
-        const col = 'cast(number_value as decimal)';
+        const col = 'cast(number_value as real)';
         params[valParam] = parseFloat(value) || 0;
         const opMap: Record<string, string> = {
           [OPERATORS.equals]: `${col} = {{${valParam}}}`,
@@ -389,15 +387,12 @@ function getPropertyFilterQuery(
       case DATA_TYPE.date: {
         if (!value) return;
         params[valParam] = value;
-        const dateCol =
-          timezone && !isUtcTimezone(timezone)
-            ? `(date_value at time zone {{timezone}})::date`
-            : `(date_value at time zone 'utc')::date`;
+        const dateCol = `date(date_value)`;
         const opMap: Record<string, string> = {
-          [OPERATORS.before]: `${dateCol} < {{${valParam}::date}}`,
-          [OPERATORS.after]: `${dateCol} > {{${valParam}::date}}`,
+          [OPERATORS.before]: `${dateCol} < date({{${valParam}}})`,
+          [OPERATORS.after]: `${dateCol} > date({{${valParam}}})`,
         };
-        condition = opMap[operator] ?? `${dateCol} = {{${valParam}::date}}`;
+        condition = opMap[operator] ?? `${dateCol} = date({{${valParam}}})`;
         break;
       }
       case DATA_TYPE.array: {
@@ -407,12 +402,12 @@ function getPropertyFilterQuery(
           operator === OPERATORS.contains
             ? `exists (
                 select 1
-                from jsonb_array_elements_text(coalesce(string_value, '[]')::jsonb) as array_item(value)
+                from json_each(coalesce(string_value, '[]')) as array_item
                 where array_item.value = {{${valParam}}}
               )`
             : `not exists (
                 select 1
-                from jsonb_array_elements_text(coalesce(string_value, '[]')::jsonb) as array_item(value)
+                from json_each(coalesce(string_value, '[]')) as array_item
                 where array_item.value = {{${valParam}}}
               )`;
         break;
@@ -433,15 +428,15 @@ function getPropertyFilterQuery(
           params[valParam] = value;
           condition =
             operator === OPERATORS.regex
-              ? `${col} ~* {{${valParam}}}`
-              : `${col} !~* {{${valParam}}}`;
+              ? `${col} regexp {{${valParam}}}`
+              : `${col} not regexp {{${valParam}}}`;
         } else {
           if (!value) return;
           params[valParam] = `%${value}%`;
           condition =
             operator === OPERATORS.contains
-              ? `${col} ilike {{${valParam}}}`
-              : `${col} not ilike {{${valParam}}}`;
+              ? `${col} like {{${valParam}}}`
+              : `${col} not like {{${valParam}}}`;
         }
         break;
       }
@@ -475,7 +470,7 @@ function getPropertyFilterQuery(
 
 function getEventPropertyFilterQuery(
   filters: PropertyFilter[] = [],
-  timezone?: string,
+  _timezone?: string,
 ): {
   sql: string;
   params: Record<string, any>;
@@ -498,7 +493,7 @@ function getEventPropertyFilterQuery(
 
     switch (dataType) {
       case DATA_TYPE.number: {
-        const col = 'cast(number_value as decimal)';
+        const col = 'cast(number_value as real)';
         params[valParam] = parseFloat(value) || 0;
         const opMap: Record<string, string> = {
           [OPERATORS.equals]: `${col} = {{${valParam}}}`,
@@ -514,15 +509,12 @@ function getEventPropertyFilterQuery(
       case DATA_TYPE.date: {
         if (!value) return;
         params[valParam] = value;
-        const dateCol =
-          timezone && !isUtcTimezone(timezone)
-            ? `(date_value at time zone {{timezone}})::date`
-            : `(date_value at time zone 'utc')::date`;
+        const dateCol = `date(date_value)`;
         const opMap: Record<string, string> = {
-          [OPERATORS.before]: `${dateCol} < {{${valParam}::date}}`,
-          [OPERATORS.after]: `${dateCol} > {{${valParam}::date}}`,
+          [OPERATORS.before]: `${dateCol} < date({{${valParam}}})`,
+          [OPERATORS.after]: `${dateCol} > date({{${valParam}}})`,
         };
-        condition = opMap[operator] ?? `${dateCol} = {{${valParam}::date}}`;
+        condition = opMap[operator] ?? `${dateCol} = date({{${valParam}}})`;
         break;
       }
       case DATA_TYPE.array: {
@@ -532,12 +524,12 @@ function getEventPropertyFilterQuery(
           operator === OPERATORS.contains
             ? `exists (
                 select 1
-                from jsonb_array_elements_text(coalesce(string_value, '[]')::jsonb) as array_item(value)
+                from json_each(coalesce(string_value, '[]')) as array_item
                 where array_item.value = {{${valParam}}}
               )`
             : `not exists (
                 select 1
-                from jsonb_array_elements_text(coalesce(string_value, '[]')::jsonb) as array_item(value)
+                from json_each(coalesce(string_value, '[]')) as array_item
                 where array_item.value = {{${valParam}}}
               )`;
         break;
@@ -561,16 +553,16 @@ function getEventPropertyFilterQuery(
           params[valParam] = value;
           condition =
             operator === OPERATORS.regex
-              ? `${col} ~* {{${valParam}}}`
-              : `${col} !~* {{${valParam}}}`;
+              ? `${col} regexp {{${valParam}}}`
+              : `${col} not regexp {{${valParam}}}`;
         } else {
           if (!value) return;
 
           params[valParam] = `%${value}%`;
           condition =
             operator === OPERATORS.contains
-              ? `${col} ilike {{${valParam}}}`
-              : `${col} not ilike {{${valParam}}}`;
+              ? `${col} like {{${valParam}}}`
+              : `${col} not like {{${valParam}}}`;
         }
         break;
       }
@@ -601,7 +593,7 @@ function getEventPropertyFilterQuery(
 
 function getSessionPropertyFilterQuery(
   filters: PropertyFilter[] = [],
-  timezone?: string,
+  _timezone?: string,
 ): {
   sql: string;
   params: Record<string, any>;
@@ -624,7 +616,7 @@ function getSessionPropertyFilterQuery(
 
     switch (dataType) {
       case DATA_TYPE.number: {
-        const col = 'cast(number_value as decimal)';
+        const col = 'cast(number_value as real)';
         params[valParam] = parseFloat(value) || 0;
         const opMap: Record<string, string> = {
           [OPERATORS.equals]: `${col} = {{${valParam}}}`,
@@ -640,15 +632,12 @@ function getSessionPropertyFilterQuery(
       case DATA_TYPE.date: {
         if (!value) return;
         params[valParam] = value;
-        const dateCol =
-          timezone && !isUtcTimezone(timezone)
-            ? `(date_value at time zone {{timezone}})::date`
-            : `(date_value at time zone 'utc')::date`;
+        const dateCol = `date(date_value)`;
         const opMap: Record<string, string> = {
-          [OPERATORS.before]: `${dateCol} < {{${valParam}::date}}`,
-          [OPERATORS.after]: `${dateCol} > {{${valParam}::date}}`,
+          [OPERATORS.before]: `${dateCol} < date({{${valParam}}})`,
+          [OPERATORS.after]: `${dateCol} > date({{${valParam}}})`,
         };
-        condition = opMap[operator] ?? `${dateCol} = {{${valParam}::date}}`;
+        condition = opMap[operator] ?? `${dateCol} = date({{${valParam}}})`;
         break;
       }
       case DATA_TYPE.array: {
@@ -658,12 +647,12 @@ function getSessionPropertyFilterQuery(
           operator === OPERATORS.contains
             ? `exists (
                 select 1
-                from jsonb_array_elements_text(coalesce(string_value, '[]')::jsonb) as array_item(value)
+                from json_each(coalesce(string_value, '[]')) as array_item
                 where array_item.value = {{${valParam}}}
               )`
             : `not exists (
                 select 1
-                from jsonb_array_elements_text(coalesce(string_value, '[]')::jsonb) as array_item(value)
+                from json_each(coalesce(string_value, '[]')) as array_item
                 where array_item.value = {{${valParam}}}
               )`;
         break;
@@ -687,16 +676,16 @@ function getSessionPropertyFilterQuery(
           params[valParam] = value;
           condition =
             operator === OPERATORS.regex
-              ? `${col} ~* {{${valParam}}}`
-              : `${col} !~* {{${valParam}}}`;
+              ? `${col} regexp {{${valParam}}}`
+              : `${col} not regexp {{${valParam}}}`;
         } else {
           if (!value) return;
 
           params[valParam] = `%${value}%`;
           condition =
             operator === OPERATORS.contains
-              ? `${col} ilike {{${valParam}}}`
-              : `${col} not ilike {{${valParam}}}`;
+              ? `${col} like {{${valParam}}}`
+              : `${col} not like {{${valParam}}}`;
         }
         break;
       }
@@ -725,6 +714,69 @@ function getSessionPropertyFilterQuery(
   };
 }
 
+function normalizeParam(value: any) {
+  if (value === undefined) {
+    return null;
+  }
+  // Prisma Decimal instances cannot be bound by better-sqlite3.
+  if (value && typeof value === 'object' && value.constructor?.name === 'Decimal') {
+    return Number(value);
+  }
+  return value;
+}
+
+// Query templates throughout the codebase use Postgres-flavoured syntax
+// inside {{param}} placeholders and fragments (= ANY(...), ilike, ~*,
+// jsonb_array_elements_text). Translate that dialect to SQLite here, at the
+// single execution point, so templates can stay unchanged.
+function translateQueryForSqlite(sql: string, data: Record<string, any>, params: any[]): string {
+  const expandList = (name: string) => {
+    const raw = data[name];
+    const values = Array.isArray(raw) ? raw : [raw];
+
+    if (!values.length) {
+      return 'NULL';
+    }
+
+    values.forEach(value => {
+      params.push(normalizeParam(value));
+    });
+
+    return values.map(() => '?').join(', ');
+  };
+
+  // Single-pass replacement so bound params stay in placeholder order.
+  const placeholders =
+    /(!=|<>)\s*ALL\(\{\{\s*(\w+)(?:::[\w[\]]+)?\s*\}\}(?:::[\w[\]]+)?\)|=\s*ANY\(\{\{\s*(\w+)(?:::[\w[\]]+)?\s*\}\}(?:::[\w[\]]+)?\)|\{\{\s*(\w+)(?:::[\w[\]]+)?\s*\}\}/gi;
+
+  return sql
+    .replace(placeholders, (_match, _op, allName, anyName, plainName) => {
+      if (allName) {
+        return `NOT IN (${expandList(allName)})`;
+      }
+      if (anyName) {
+        return `IN (${expandList(anyName)})`;
+      }
+      params.push(normalizeParam(data[plainName]));
+      return '?';
+    })
+    .replace(/cross\s+join\s+lateral\s+/gi, 'cross join ')
+    .replace(
+      /jsonb_array_elements_text\(coalesce\(([\w.]+),\s*'\[\]'\)::jsonb\)\s+as\s+array_item\(value\)/gi,
+      (_match, column) => `json_each(coalesce(${column}, '[]')) as array_item`,
+    )
+    .replace(/mode\(\)\s*within\s+group\s*\(\s*order\s+by\s+([\w.]+)\s*\)/gi, 'mode($1)')
+    .replace(
+      /percentile_cont\((0\.\d+)\)\s*within\s+group\s*\(\s*order\s+by\s+([\w.]+)\s*\)/gi,
+      (_match, p, column) => `percentile_cont_${String(p).replace('.', '')}(${column})`,
+    )
+    .replace(/\barray_agg\(/g, 'json_group_array(')
+    .replace(/!~\*/g, 'NOT REGEXP')
+    .replace(/~\*/g, 'REGEXP')
+    .replace(/\bilike\b/gi, 'like')
+    .replace(/::int\b/gi, '');
+}
+
 async function executeRawQuery(
   sql: string,
   data: Record<string, any>,
@@ -736,27 +788,15 @@ async function executeRawQuery(
     log('PARAMETERS:\n', data);
     log('NAME:\n', name);
   }
-  const params = [];
-  const schema = getSchema();
+  const params: any[] = [];
 
-  const query = sql?.replaceAll(/\{\{\s*(\w+)(::\w+)?\s*}}/g, (...args) => {
-    const [, name, type] = args;
+  const query = sql ? translateQueryForSqlite(sql, data, params) : sql;
 
-    const value = data[name];
-
-    params.push(value);
-
-    return `$${params.length}${type ?? ''}`;
-  });
-
-  const queryClient = getRawQueryClient(client, {
-    useReplica: !!process.env.DATABASE_REPLICA_URL,
-    write,
-  });
-
-  if (schema) {
-    await queryClient.$executeRawUnsafe(`SET search_path TO "${schema}";`);
+  if (process.env.LOG_QUERY) {
+    log('SQLITE QUERY:\n', query);
   }
+
+  const queryClient = getRawQueryClient(client, { write });
 
   return queryClient.$queryRawUnsafe(query, ...params);
 }
@@ -776,18 +816,18 @@ async function pagedQuery<T>(model: string, criteria: T, filters?: QueryFilters)
   // Independent queries; run concurrently (mirrors pagedRawQuery).
   const [data, count] = await Promise.all([
     client[model].findMany({
-    ...criteria,
-    ...{
-      ...(size > 0 && { take: +size, skip: +size * (+page - 1) }),
-      ...(orderBy && {
-        orderBy: [
-          {
-            [orderBy]: sortDescending ? 'desc' : 'asc',
-          },
-        ],
-      }),
-    },
-  }),
+      ...criteria,
+      ...{
+        ...(size > 0 && { take: +size, skip: +size * (+page - 1) }),
+        ...(orderBy && {
+          orderBy: [
+            {
+              [orderBy]: sortDescending ? 'desc' : 'asc',
+            },
+          ],
+        }),
+      },
+    }),
     client[model].count({ where: (criteria as any).where }),
   ]);
 
@@ -865,33 +905,39 @@ function transaction(input: any, options?: any) {
   return client.$transaction(input, options);
 }
 
+// SQLite has no schemas (the Postgres search_path concept does not apply).
 export function getSchema() {
-  const databaseUrl = process.env.DATABASE_URL;
+  return null;
+}
 
-  if (!databaseUrl) {
-    throw new Error('DATABASE_URL is not set.');
+function resolveSqlitePath(url: string): string {
+  if (url === ':memory:') {
+    return url;
   }
 
-  const connectionUrl = new URL(databaseUrl);
+  const rawPath = url.replace(/^file:/, '').split('?')[0];
 
-  return connectionUrl.searchParams.get('schema');
+  return isAbsolute(rawPath) ? rawPath : resolve(process.cwd(), rawPath);
 }
 
 function getClient() {
   const url = process.env.DATABASE_URL;
-  const replicaUrl = process.env.DATABASE_REPLICA_URL;
   const logQuery = process.env.LOG_QUERY;
 
   if (!url) {
     throw new Error('DATABASE_URL is not set.');
   }
 
-  const schema = getSchema();
+  const dbPath = resolveSqlitePath(url);
 
-  const baseAdapter = new PrismaPg({ connectionString: url }, { schema });
+  if (dbPath !== ':memory:') {
+    mkdirSync(dirname(dbPath), { recursive: true });
+  }
+
+  const adapter = new UmamiSqliteAdapterFactory(dbPath);
 
   const baseClient = new PrismaClient({
-    adapter: baseAdapter,
+    adapter,
     errorFormat: 'pretty',
     ...(logQuery ? PRISMA_LOG_OPTIONS : {}),
   });
@@ -900,34 +946,9 @@ function getClient() {
     baseClient.$on('query', log);
   }
 
-  if (!replicaUrl) {
-    log('Prisma initialized');
-    globalThis[PRISMA] ??= baseClient;
-    return baseClient;
-  }
-
-  const replicaAdapter = new PrismaPg({ connectionString: replicaUrl }, { schema });
-
-  const replicaClient = new PrismaClient({
-    adapter: replicaAdapter,
-    errorFormat: 'pretty',
-    ...(logQuery ? PRISMA_LOG_OPTIONS : {}),
-  });
-
-  if (logQuery) {
-    replicaClient.$on('query', log);
-  }
-
-  const extended = baseClient.$extends(
-    readReplicas({
-      replicas: [replicaClient],
-    }),
-  );
-
-  log('Prisma initialized (with replica)');
-  globalThis[PRISMA] ??= extended;
-
-  return extended;
+  log('Prisma initialized (sqlite)');
+  globalThis[PRISMA] ??= baseClient;
+  return baseClient;
 }
 
 const client = (globalThis[PRISMA] || getClient()) as ReturnType<typeof getClient>;

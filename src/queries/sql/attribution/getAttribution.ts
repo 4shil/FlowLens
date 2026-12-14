@@ -156,9 +156,11 @@ async function relationalQuery(
   ] as const;
 
   const dimensionCtes = dimensions
-    .map(([name, query]) => `
+    .map(
+      ([name, query]) => `
     ${name} AS (${query}
-    )`)
+    )`,
+    )
     .join(',');
   const totalQuery = `
     select
@@ -173,7 +175,10 @@ async function relationalQuery(
         and website_event.${column} = {{step}}
         ${filterQuery}`;
   const jsonDimensions = dimensions
-    .map(([name]) => `        '${name}', coalesce((select json_agg(dim_row order by dim_row.value desc) from ${name} dim_row), '[]'::json)`)
+    .map(
+      ([name]) =>
+        `        '${name}', json(coalesce((select json_group_array(json_object('name', dim_row.name, 'value', dim_row.value)) from (select * from ${name} order by value desc) dim_row), '[]'))`,
+    )
     .join(',\n');
   const query = `
     ${eventQuery}
@@ -181,12 +186,16 @@ async function relationalQuery(
     ${dimensionCtes},
     total AS (${totalQuery}
     )
-    select json_build_object(
+    select json_object(
 ${jsonDimensions},
-        'total', (select row_to_json(total_row) from total total_row)
+        'total', json((select json_object('pageviews', pageviews, 'visitors', visitors, 'visits', visits) from total))
     ) as result`;
 
-  return rawQuery(query, queryParams).then(result => result?.[0]?.result);
+  return rawQuery(query, queryParams).then(result => {
+    const value = result?.[0]?.result;
+
+    return typeof value === 'string' ? JSON.parse(value) : value;
+  });
 }
 
 async function clickhouseQuery(

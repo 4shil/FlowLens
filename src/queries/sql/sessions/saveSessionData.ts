@@ -86,7 +86,7 @@ export async function relationalQuery({
         {{dateValue}},
         {{dataType}},
         {{distinctId}},
-        coalesce({{createdAt}}, now())
+        coalesce({{createdAt}}, strftime('%Y-%m-%dT%H:%M:%f+00:00', 'now'))
       )
       on conflict (session_id, data_key)
       do update set

@@ -26,6 +26,10 @@ describe('getDatabaseType', () => {
     expect(db.getDatabaseType('postgresql://user:pass@localhost:5432/umami')).toBe('postgresql');
   });
 
+  test('maps a file: url to sqlite', () => {
+    expect(db.getDatabaseType('file:./flowlens.db')).toBe('sqlite');
+  });
+
   test('returns the raw scheme for other databases', () => {
     expect(db.getDatabaseType('mysql://user:pass@localhost:3306/umami')).toBe('mysql');
   });
@@ -71,6 +75,15 @@ describe('runQuery', () => {
     expect(prisma).toHaveBeenCalledTimes(1);
   });
 
+  test('runs the prisma query for a sqlite database', async () => {
+    vi.stubEnv('CLICKHOUSE_URL', '');
+    vi.stubEnv('DATABASE_URL', 'file:./flowlens.db');
+    const prisma = vi.fn().mockResolvedValue('prisma-result');
+
+    await expect(db.runQuery({ prisma })).resolves.toBe('prisma-result');
+    expect(prisma).toHaveBeenCalledTimes(1);
+  });
+
   test('returns undefined for an unsupported database with no clickhouse', async () => {
     vi.stubEnv('CLICKHOUSE_URL', '');
     vi.stubEnv('DATABASE_URL', 'mysql://user:pass@localhost:3306/umami');
@@ -85,6 +98,13 @@ describe('isRelationalOnly', () => {
   test('returns true for a postgresql database without clickhouse', () => {
     vi.stubEnv('CLICKHOUSE_URL', '');
     vi.stubEnv('DATABASE_URL', 'postgresql://user:pass@localhost:5432/umami');
+
+    expect(db.isRelationalOnly()).toBe(true);
+  });
+
+  test('returns true for a sqlite database without clickhouse', () => {
+    vi.stubEnv('CLICKHOUSE_URL', '');
+    vi.stubEnv('DATABASE_URL', 'file:./flowlens.db');
 
     expect(db.isRelationalOnly()).toBe(true);
   });

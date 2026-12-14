@@ -189,7 +189,7 @@ describe('website delete dependencies', () => {
     redisDelMock.mockReset();
     redisSetMock.mockReset();
     delete process.env.CLOUD_MODE;
-    process.env.DATABASE_URL = 'postgresql://user:pass@localhost:5432/umami?schema=public';
+    process.env.DATABASE_URL = 'file:./flowlens.db';
   });
 
   test('deleteWebsite runs fast event-data cleanup, a relational safety pass, and heatmap cleanup before deleting website events', async () => {
@@ -206,15 +206,14 @@ describe('website delete dependencies', () => {
     expect(tx.heatmapEvent.deleteMany).toHaveBeenCalledWith({
       where: { websiteId: 'website-1' },
     });
-    expect(tx.$executeRawUnsafe).toHaveBeenNthCalledWith(1, 'SET search_path TO "public";');
     expect(tx.$executeRawUnsafe).toHaveBeenNthCalledWith(
-      2,
+      1,
       expect.stringContaining('delete from event_data'),
       'website-1',
     );
     expect(tx.$executeRawUnsafe).toHaveBeenNthCalledWith(
-      2,
-      expect.stringContaining('website_event.website_id = $1'),
+      1,
+      expect.stringContaining('website_id = ?'),
       'website-1',
     );
     expect(calls).toEqual([
@@ -226,7 +225,6 @@ describe('website delete dependencies', () => {
       'errorIssue',
       'errorRateLimit',
       'eventData',
-      'rawSql',
       'rawSql',
       'sessionData',
       'sessionLink',
@@ -254,10 +252,9 @@ describe('website delete dependencies', () => {
     expect(tx.heatmapEvent.deleteMany).toHaveBeenCalledWith({
       where: { websiteId: 'website-1' },
     });
-    expect(tx.$executeRawUnsafe).toHaveBeenNthCalledWith(1, 'SET search_path TO "public";');
     expect(tx.$executeRawUnsafe).toHaveBeenNthCalledWith(
-      2,
-      expect.stringContaining('website_event.website_id = $1'),
+      1,
+      expect.stringContaining('website_id = ?'),
       'website-1',
     );
     expect(calls).toEqual([
@@ -269,7 +266,6 @@ describe('website delete dependencies', () => {
       'errorIssue',
       'errorRateLimit',
       'eventData',
-      'rawSql',
       'rawSql',
       'sessionData',
       'sessionLink',
@@ -292,7 +288,7 @@ describe('website cache invalidation', () => {
     redisSetMock.mockReset();
     redisState.enabled = true;
     delete process.env.CLOUD_MODE;
-    process.env.DATABASE_URL = 'postgresql://user:pass@localhost:5432/umami?schema=public';
+    process.env.DATABASE_URL = 'file:./flowlens.db';
   });
 
   test('deleteWebsite drops the cached website on a self-hosted install', async () => {
