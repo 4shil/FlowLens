@@ -22,19 +22,29 @@ import {
   useUserWebsitesQuery,
 } from '@/components/hooks';
 import {
+  Activity,
+  AlertTriangle,
+  Clock,
+  Cpu,
+  Eye,
+  FileText,
+  GitBranch,
   Globe,
-  Grid2x2,
-  LayoutDashboard,
-  LinkIcon,
+  Layers,
+  MapPin,
+  MessageSquare,
   PanelLeft,
   PanelsLeftBottom,
-  Route,
   Settings,
+  Share2,
   ShieldAlert,
+  Sparkles,
+  Target,
+  TrendingUp,
   User,
 } from '@/components/icons';
 import { UserButton } from '@/components/input/UserButton';
-import { Logo, Network } from '@/components/svg';
+import { Funnel, Logo } from '@/components/svg';
 
 export function SideNav(props: any) {
   const { t, labels } = useMessages();
@@ -54,46 +64,87 @@ export function SideNav(props: any) {
     websiteList[0];
   const quickSiteId = websiteId || activeSite?.id;
 
-  const links = [
-    ...(!teamId
+  const sitePath = (sub: string) =>
+    quickSiteId ? renderUrl(`/websites/${quickSiteId}${sub}`, false) : renderUrl('/websites', false);
+
+  const sections = [
+    ...(quickSiteId
       ? [
           {
-            id: 'dashboard',
-            label: t(labels.dashboard),
-            path: '/dashboard',
-            icon: <PanelsLeftBottom />,
+            label: 'AI Workspace',
+            items: [
+              { id: 'intel-overview', label: 'AI Intelligence Overview', path: sitePath('/intelligence'), icon: <Sparkles /> },
+              { id: 'ai-ask', label: 'Ask FlowLens', path: sitePath('/ai/ask'), icon: <MessageSquare /> },
+              { id: 'ai-insights', label: 'Insight Centre', path: sitePath('/ai/insights'), icon: <Activity /> },
+            ],
+          },
+          {
+            label: 'Machine Learning',
+            items: [
+              { id: 'intel-anomalies', label: 'Anomaly Explorer', path: sitePath('/anomalies'), icon: <ShieldAlert /> },
+              { id: 'intel-clusters', label: 'Behavioural Clusters', path: sitePath('/intelligence/clusters'), icon: <Layers /> },
+              { id: 'intel-predictor', label: 'Journey Predictor', path: sitePath('/intelligence/predictor'), icon: <GitBranch /> },
+              { id: 'intel-friction', label: 'UX Friction', path: sitePath('/intelligence/friction'), icon: <AlertTriangle /> },
+              { id: 'intel-conversion', label: 'Conversion Intelligence', path: sitePath('/intelligence/conversion'), icon: <Target /> },
+              { id: 'intel-forecast', label: 'Traffic Forecasting', path: sitePath('/intelligence/forecasting'), icon: <TrendingUp /> },
+            ],
+          },
+          {
+            label: 'Analytics',
+            items: [
+              { id: 'ana-traffic', label: 'Traffic Overview', path: sitePath('/traffic'), icon: <Eye /> },
+              { id: 'ana-realtime', label: 'Real-Time Analytics', path: sitePath('/realtime'), icon: <Clock /> },
+              { id: 'ana-map', label: 'Visitor Map', path: sitePath('/visitor-map'), icon: <MapPin /> },
+              { id: 'ana-sessions', label: 'Session Explorer', path: sitePath('/sessions'), icon: <User /> },
+              { id: 'ana-master', label: 'Master Navigation Graph', path: sitePath('/master-graph'), icon: <Share2 /> },
+              { id: 'ana-funnels', label: t(labels.funnels), path: sitePath('/funnels'), icon: <Funnel /> },
+              { id: 'ana-reports', label: t(labels.reports || 'Reports'), path: sitePath('/reports'), icon: <FileText /> },
+            ],
           },
         ]
       : []),
     {
-      id: 'boards',
-      label: t(labels.boards),
-      path: '/boards',
-      icon: <LayoutDashboard />,
-    },
-    {
-      id: 'websites',
-      label: t(labels.websites),
-      path: '/websites',
-      icon: <Globe />,
-    },
-    {
-      id: 'links',
-      label: t(labels.links),
-      path: '/links',
-      icon: <LinkIcon />,
-    },
-    {
-      id: 'pixels',
-      label: t(labels.pixels),
-      path: '/pixels',
-      icon: <Grid2x2 />,
-    },
-    {
-      id: 'settings',
-      label: t(labels.settings),
-      path: '/settings',
-      icon: <Settings />,
+      label: 'System',
+      items: [
+        ...(!teamId
+          ? [
+              {
+                id: 'dashboard',
+                label: 'Dashboard Studio',
+                path: renderUrl('/dashboard', false),
+                icon: <PanelsLeftBottom />,
+              },
+            ]
+          : []),
+        ...(quickSiteId
+          ? [
+              {
+                id: 'model-management',
+                label: 'Model Management',
+                path: sitePath('/intelligence/models'),
+                icon: <Cpu />,
+              },
+            ]
+          : []),
+        {
+          id: 'ai-configuration',
+          label: 'AI Configuration',
+          path: renderUrl('/settings/ai', false),
+          icon: <Sparkles />,
+        },
+        {
+          id: 'websites',
+          label: 'Website Management',
+          path: renderUrl('/websites', false),
+          icon: <Globe />,
+        },
+        {
+          id: 'settings',
+          label: t(labels.settings),
+          path: renderUrl('/settings', false),
+          icon: <Settings />,
+        },
+      ],
     },
   ];
 
@@ -147,108 +198,61 @@ export function SideNav(props: any) {
           <AdminNav />
         ) : (
           <Column gap="2">
-            {links.map(({ id, path, label, icon }) => {
-              const isSelected = pathname.startsWith(renderUrl(path, false));
-              const content = (
-                <Row
-                  tabIndex={0}
-                  alignItems="center"
-                  justifyContent={isCollapsed ? 'center' : undefined}
-                  className={`fl-nav-item ${isSelected ? 'fl-nav-item-active' : ''}`}
-                  hover={{ backgroundColor: 'surface-sunken' }}
-                  minHeight="9"
-                >
-                  <IconLabel
-                    icon={icon}
-                    label={isCollapsed ? '' : label}
-                    weight={isSelected ? 'bold' : undefined}
-                    padding
-                  />
-                </Row>
-              );
-              return (
-                <Link
-                  key={id}
-                  href={renderUrl(path, false)}
-                  role="button"
-                  aria-current={isSelected ? 'page' : undefined}
-                >
-                  {isCollapsed ? (
-                    <TooltipTrigger delay={0}>
-                      {content}
-                      <Tooltip placement="right">{label}</Tooltip>
-                    </TooltipTrigger>
-                  ) : (
-                    content
-                  )}
-                </Link>
-              );
-            })}
-            {quickSiteId && (
-              <Column gap="1" marginTop="3" paddingTop="2" border="top">
+            {sections.map(section => (
+              <Column key={section.label} gap="1" marginBottom="1">
                 {!isCollapsed && (
-                  <Row paddingX="3" marginBottom="1">
+                  <Row paddingX="3" marginTop="2">
                     <Text size="xs" weight="bold" color="muted">
-                      FLOWLENS STUDIO
+                      {section.label.toUpperCase()}
                     </Text>
                   </Row>
                 )}
-                {[
-                  {
-                    id: 'quick-sessions',
-                    label: 'Sessions',
-                    href: renderUrl(`/websites/${quickSiteId}/sessions`, false),
-                    icon: <User />,
-                  },
-                  {
-                    id: 'quick-journey',
-                    label: 'User Journey',
-                    href: renderUrl(`/websites/${quickSiteId}/user-journey`, false),
-                    icon: <Route />,
-                  },
-                  {
-                    id: 'quick-master',
-                    label: 'Master Graph',
-                    href: renderUrl(`/websites/${quickSiteId}/master-graph`, false),
-                    icon: <Network />,
-                  },
-                  {
-                    id: 'quick-anomalies',
-                    label: 'Anomaly Detection',
-                    href: renderUrl(`/websites/${quickSiteId}/anomalies`, false),
-                    icon: <ShieldAlert />,
-                  },
-                ].map(item => {
-                  const rowEl = (
+                {section.items.map(({ id, path, label, icon }) => {
+                  const isSelected = pathname.startsWith(path.split('?')[0]);
+                  const content = (
                     <Row
                       tabIndex={0}
                       alignItems="center"
                       justifyContent={isCollapsed ? 'center' : undefined}
-                      className="fl-nav-item"
+                      className={`fl-nav-item ${isSelected ? 'fl-nav-item-active' : ''}`}
                       hover={{ backgroundColor: 'surface-sunken' }}
                       minHeight="9"
                     >
-                      <IconLabel icon={item.icon} label={isCollapsed ? '' : item.label} padding />
+                      <IconLabel
+                        icon={icon}
+                        label={isCollapsed ? '' : label}
+                        weight={isSelected ? 'bold' : undefined}
+                        padding
+                      />
                     </Row>
                   );
                   return (
-                    <Link key={item.id} href={item.href} role="button">
+                    <Link
+                      key={id}
+                      href={path}
+                      role="button"
+                      aria-current={isSelected ? 'page' : undefined}
+                    >
                       {isCollapsed ? (
                         <TooltipTrigger delay={0}>
-                          {rowEl}
-                          <Tooltip placement="right">{item.label}</Tooltip>
+                          {content}
+                          <Tooltip placement="right">{label}</Tooltip>
                         </TooltipTrigger>
                       ) : (
-                        rowEl
+                        content
                       )}
                     </Link>
                   );
                 })}
+              </Column>
+            ))}
+            {quickSiteId && (
+              <Column gap="1" marginTop="2" paddingTop="2" border="top">
                 <a
                   href={`/demo-store/index.html?websiteId=${quickSiteId}`}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ textDecoration: 'none', color: 'inherit' }}
+                  style={{ textDecoration: 'none' }}
                 >
                   <Row
                     tabIndex={0}
@@ -258,7 +262,11 @@ export function SideNav(props: any) {
                     hover={{ backgroundColor: 'surface-sunken' }}
                     minHeight="9"
                   >
-                    <IconLabel icon={<Globe />} label={isCollapsed ? '' : 'Demo Store'} padding />
+                    <IconLabel
+                      icon={<Eye />}
+                      label={isCollapsed ? '' : 'Open Demo Store →'}
+                      padding
+                    />
                   </Row>
                 </a>
               </Column>
@@ -266,31 +274,27 @@ export function SideNav(props: any) {
           </Column>
         )}
       </OverlayScrollArea>
-      <Row
-        paddingTop="2"
-        width="100%"
-        justifyContent={isCollapsed ? 'center' : undefined}
-        style={{ flexShrink: 0 }}
-      >
+      <Row padding="2" style={{ flexShrink: 0 }}>
         <UserButton showText={!isCollapsed} />
       </Row>
     </Column>
   );
 }
 
-const PanelButton = (props: ButtonProps) => {
+function PanelButton(props: ButtonProps) {
   const [isCollapsed, setIsCollapsed] = useGlobalState('sidenav-collapsed', false);
+
   return (
     <Button
-      aria-label="Toggle navigation"
-      onPress={() => setIsCollapsed(!isCollapsed)}
-      variant="zero"
+      variant="quiet"
+      size="sm"
       {...props}
-      style={{ padding: 0 }}
+      aria-label="Toggle navigation sidebar"
+      onPress={() => setIsCollapsed(!isCollapsed)}
     >
-      <Icon strokeColor="muted">
+      <Icon>
         <PanelLeft />
       </Icon>
     </Button>
   );
-};
+}

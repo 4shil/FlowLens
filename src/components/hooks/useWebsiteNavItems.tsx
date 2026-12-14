@@ -1,31 +1,32 @@
 import {
-  AlignEndHorizontal,
-  Bug,
-  ChartPie,
+  Activity,
+  AlertTriangle,
+  BarChart,
   Clock,
+  Cpu,
   Eye,
-  Flame,
-  Megaphone,
-  Route,
-  Search,
+  FileText,
+  GitBranch,
+  Globe,
+  Layers,
+  MapPin,
+  MessageSquare,
+  PanelsLeftBottom,
   Settings,
   Share2,
-  Sheet,
   ShieldAlert,
-  Tag,
+  Sparkles,
+  Target,
+  TrendingUp,
   User,
-  UserPlus,
-  Video,
 } from '@/components/icons';
-import { Funnel, Gauge, Lightning, Magnet, Money, Network, Path, Target } from '@/components/svg';
-import { useConfig } from './useConfig';
+import { Funnel } from '@/components/svg';
 import { useMessages } from './useMessages';
 import { useNavigation } from './useNavigation';
 
 export function useWebsiteNavItems(websiteId: string) {
   const { t, labels } = useMessages();
   const { pathname, renderUrl } = useNavigation();
-  const config = useConfig();
   const resetParams = {
     search: undefined,
     page: undefined,
@@ -43,186 +44,142 @@ export function useWebsiteNavItems(websiteId: string) {
 
   const items = [
     {
-      label: t(labels.traffic),
+      label: 'AI Workspace',
       items: [
         {
-          id: 'overview',
-          label: t(labels.overview),
-          icon: <Eye />,
-          path: renderPath(''),
+          id: 'intelligence-overview',
+          label: 'AI Intelligence Overview',
+          icon: <Sparkles />,
+          path: renderPath('/intelligence'),
         },
         {
-          id: 'events',
-          label: t(labels.events),
-          icon: <Lightning />,
-          path: renderPath('/events'),
+          id: 'ask-flowlens',
+          label: 'Ask FlowLens',
+          icon: <MessageSquare />,
+          path: renderPath('/ai/ask'),
+        },
+        {
+          id: 'insight-centre',
+          label: 'Insight Centre',
+          icon: <Activity />,
+          path: renderPath('/ai/insights'),
+        },
+      ],
+    },
+    {
+      label: 'Machine Learning',
+      items: [
+        {
+          id: 'anomalies',
+          label: 'Anomaly Explorer',
+          icon: <ShieldAlert />,
+          path: renderPath('/anomalies'),
+        },
+        {
+          id: 'clusters',
+          label: 'Behavioural Clusters',
+          icon: <Layers />,
+          path: renderPath('/intelligence/clusters'),
+        },
+        {
+          id: 'predictor',
+          label: 'Journey Predictor',
+          icon: <GitBranch />,
+          path: renderPath('/intelligence/predictor'),
+        },
+        {
+          id: 'friction',
+          label: 'UX Friction',
+          icon: <AlertTriangle />,
+          path: renderPath('/intelligence/friction'),
+        },
+        {
+          id: 'conversion',
+          label: 'Conversion Intelligence',
+          icon: <Target />,
+          path: renderPath('/intelligence/conversion'),
+        },
+        {
+          id: 'forecasting',
+          label: 'Traffic Forecasting',
+          icon: <TrendingUp />,
+          path: renderPath('/intelligence/forecasting'),
+        },
+      ],
+    },
+    {
+      label: 'Analytics',
+      items: [
+        {
+          id: 'traffic-overview',
+          label: 'Traffic Overview',
+          icon: <Eye />,
+          path: renderPath('/traffic'),
+        },
+        {
+          id: 'realtime',
+          label: 'Real-Time Analytics',
+          icon: <Clock />,
+          path: renderPath('/realtime'),
+        },
+        {
+          id: 'visitor-map',
+          label: 'Visitor Map',
+          icon: <MapPin />,
+          path: renderPath('/visitor-map'),
         },
         {
           id: 'sessions',
-          label: t(labels.sessions),
+          label: 'Session Explorer',
           icon: <User />,
           path: renderPath('/sessions'),
         },
         {
-          id: 'compare',
-          label: t(labels.compare),
-          icon: <AlignEndHorizontal />,
-          path: renderPath('/compare'),
+          id: 'master-graph',
+          label: 'Master Navigation Graph',
+          icon: <Share2 />,
+          path: renderPath('/master-graph'),
         },
         {
-          id: 'breakdown',
-          label: t(labels.breakdown),
-          icon: <Sheet />,
-          path: renderPath('/breakdown'),
-        },
-        // Google Search Console is a Cloud integration.
-        ...(config?.cloudMode
-          ? [
-              {
-                id: 'search-console',
-                label: t('searchConsole.searches'),
-                icon: <Search />,
-                path: renderPath('/search-console'),
-              },
-            ]
-          : []),
-      ],
-    },
-    {
-      label: t(labels.behavior),
-      items: [
-        {
-          id: 'goals',
-          label: t(labels.goals),
-          icon: <Target />,
-          path: renderPath('/goals'),
-        },
-        {
-          id: 'funnel',
+          id: 'funnels',
           label: t(labels.funnels),
           icon: <Funnel />,
           path: renderPath('/funnels'),
         },
         {
-          id: 'journeys',
-          label: t(labels.journeys),
-          icon: <Path />,
-          path: renderPath('/journeys'),
-        },
-        {
-          id: 'retention',
-          label: t(labels.retention),
-          icon: <Magnet />,
-          path: renderPath('/retention'),
-        },
-        {
-          id: 'replays',
-          label: t(labels.replays),
-          icon: <Video />,
-          path: renderPath('/replays'),
-        },
-        {
-          id: 'heatmaps',
-          label: t(labels.heatmaps),
-          icon: <Flame />,
-          path: renderPath('/heatmaps'),
+          id: 'reports',
+          label: t(labels.reports || 'Reports'),
+          icon: <FileText />,
+          path: renderPath('/reports'),
         },
       ],
     },
     {
-      label: t(labels.audience),
+      label: 'System',
       items: [
         {
-          id: 'segments',
-          label: t(labels.segments),
-          icon: <ChartPie />,
-          path: renderPath('/segments'),
+          id: 'studio',
+          label: 'Dashboard Studio',
+          icon: <PanelsLeftBottom />,
+          path: renderUrl('/dashboard', false),
         },
         {
-          id: 'cohorts',
-          label: t(labels.cohorts),
-          icon: <UserPlus />,
-          path: renderPath('/cohorts'),
-        },
-      ],
-    },
-    {
-      label: t(labels.growth),
-      items: [
-        // Google Ads is a Cloud integration.
-        ...(config?.cloudMode
-          ? [
-              {
-                id: 'google-ads',
-                label: t('googleAds.ads'),
-                icon: <Megaphone />,
-                path: renderPath('/google-ads'),
-              },
-            ]
-          : []),
-        {
-          id: 'utm',
-          label: t(labels.utm),
-          icon: <Tag />,
-          path: renderPath('/utm'),
+          id: 'model-management',
+          label: 'Model Management',
+          icon: <Cpu />,
+          path: renderPath('/intelligence/models'),
         },
         {
-          id: 'revenue',
-          label: t(labels.revenue),
-          icon: <Money />,
-          path: renderPath('/revenue'),
+          id: 'ai-configuration',
+          label: 'AI Configuration',
+          icon: <BarChart />,
+          path: renderUrl('/settings/ai', false),
         },
         {
-          id: 'attribution',
-          label: t(labels.attribution),
-          icon: <Network />,
-          path: renderPath('/attribution'),
-        },
-      ],
-    },
-    {
-      label: t(labels.monitoring),
-      items: [
-        {
-          id: 'realtime',
-          label: t(labels.realtime),
-          icon: <Clock />,
-          path: renderPath('/realtime'),
-        },
-        {
-          id: 'performance',
-          label: t(labels.performance),
-          icon: <Gauge />,
-          path: renderPath('/performance'),
-        },
-        {
-          id: 'errors',
-          label: t('errorTracking.title'),
-          icon: <Bug />,
-          path: renderPath('/errors'),
-        },
-      ],
-    },
-    {
-      label: 'FlowLens',
-      items: [
-        {
-          id: 'user-journey',
-          label: 'User Journey',
-          icon: <Route />,
-          path: renderPath('/user-journey'),
-        },
-        {
-          id: 'master-graph',
-          label: 'Master Graph',
-          icon: <Share2 />,
-          path: renderPath('/master-graph'),
-        },
-        {
-          id: 'anomalies',
-          label: 'Anomaly Detection',
-          icon: <ShieldAlert />,
-          path: renderPath('/anomalies'),
+          id: 'websites',
+          label: 'Website Management',
+          icon: <Globe />,
+          path: renderUrl('/websites', false),
         },
         {
           id: 'settings',
@@ -236,12 +193,20 @@ export function useWebsiteNavItems(websiteId: string) {
 
   const selectedKey = items
     .flatMap(e => e.items)
-    .find(
-      ({ path }) =>
-        path &&
-        (pathname.endsWith(path.split('?')[0]) ||
-          (path.split('?')[0].endsWith('/errors') && pathname.includes('/errors/'))),
-    )?.id;
+    .find(({ id, path }) => {
+      if (!path) return false;
+      const base = path.split('?')[0];
+      if (id === 'intelligence-overview' && pathname.endsWith(`/websites/${websiteId}`)) {
+        return true;
+      }
+      return (
+        pathname.endsWith(base) ||
+        (base.endsWith('/reports') &&
+          ['/attribution', '/breakdown', '/retention', '/goals', '/cohorts', '/utm', '/revenue', '/performance', '/errors', '/events', '/compare', '/journeys', '/segments'].some(
+            sub => pathname.includes(sub),
+          ))
+      );
+    })?.id;
 
   return { items, selectedKey, renderPath };
 }

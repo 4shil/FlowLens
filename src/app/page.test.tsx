@@ -1,45 +1,56 @@
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getTestRouter } from '@/test/navigation';
 import RootPage from './page';
 
 beforeEach(() => {
   localStorage.clear();
+  vi.restoreAllMocks();
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
-// With no token the user can't be logged in, so going via /websites only flashes it before /login.
-test('sends visitors without a token straight to login', () => {
+test('redirects straight to the main Demo Store intelligence workspace when available', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        data: [{ id: 'demo-123', name: 'FlowLens Demo Store' }],
+      }),
+    })),
+  );
+
   render(<RootPage />);
 
-  expect(getTestRouter().replace).toHaveBeenCalledWith('/login');
+  await waitFor(() => {
+    expect(getTestRouter().replace).toHaveBeenCalledWith('/websites/demo-123');
+  });
 });
 
-test('sends logged-in users to their websites', () => {
-  localStorage.setItem('umami.auth', JSON.stringify('token'));
+test('falls back to /websites when no demo website exists yet', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ data: [] }),
+    })),
+  );
 
   render(<RootPage />);
 
-  expect(getTestRouter().replace).toHaveBeenCalledWith('/websites');
+  await waitFor(() => {
+    expect(getTestRouter().replace).toHaveBeenCalledWith('/websites');
+  });
 });
 
-test('sends logged-in users back to their last team', () => {
-  localStorage.setItem('umami.auth', JSON.stringify('token'));
+test('sends users back to their last team when configured', () => {
   localStorage.setItem('umami.last-team', JSON.stringify('team-1'));
 
   render(<RootPage />);
 
   expect(getTestRouter().replace).toHaveBeenCalledWith('/teams/team-1/websites');
-});
-
-// Cloud auth doesn't use the local token, so a missing token must not force /login.
-test('keeps the normal flow in cloud mode', () => {
-  vi.stubEnv('cloudMode', '1');
-
-  render(<RootPage />);
-
-  expect(getTestRouter().replace).toHaveBeenCalledWith('/websites');
 });

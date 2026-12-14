@@ -2,7 +2,7 @@ import { Column, Row, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
 import { IconLabel } from '@/components/common/IconLabel';
 import Link from '@/components/common/Link';
 import { useMessages, useNavigation } from '@/components/hooks';
-import { ArrowLeft, KeyRound, Settings2, ShieldCheck, UserCircle, Users } from '@/components/icons';
+import { ArrowLeft, KeyRound, Settings2, ShieldCheck, Sparkles, UserCircle, Users } from '@/components/icons';
 
 export function SettingsNav({
   isCollapsed,
@@ -47,6 +47,12 @@ export function SettingsNav({
           label: t(labels.apiKeys),
           path: renderUrl('/settings/api-keys'),
           icon: <KeyRound />,
+        },
+        {
+          id: 'ai',
+          label: 'AI Configuration',
+          path: renderUrl('/settings/ai'),
+          icon: <Sparkles />,
         },
       ],
     },

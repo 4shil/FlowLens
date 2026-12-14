@@ -2,6 +2,7 @@
 import { Column, Row } from '@umami/react-zen';
 import { useState } from 'react';
 import { ExpandedViewModal } from '@/app/(main)/websites/[websiteId]/ExpandedViewModal';
+import { IntelligenceOverviewPage } from '@/app/(main)/websites/[websiteId]/intelligence/IntelligenceOverviewPage';
 import { Panel } from '@/components/common/Panel';
 import { useNavigation } from '@/components/hooks';
 import { DialogButton } from '@/components/input/DialogButton';
@@ -18,13 +19,33 @@ import { WebsitePanels } from './WebsitePanels';
 export function WebsitePage({ websiteId }: { websiteId: string }) {
   const { pathname } = useNavigation();
   const isShare = pathname.includes('/share/');
-  const [viewMode, setViewMode] = useState<'studio' | 'classic'>(isShare ? 'classic' : 'studio');
+  const [viewMode, setViewMode] = useState<'intelligence' | 'studio' | 'classic'>(
+    isShare ? 'classic' : 'intelligence',
+  );
   const [annotationRange, setAnnotationRange] = useState<AnnotationRange | null>(null);
 
   return (
     <Column gap>
       {!isShare && (
-        <Row gap="2" alignItems="center">
+        <Row gap="2" alignItems="center" wrap="wrap">
+          <button
+            type="button"
+            data-test="website-view-intelligence-btn"
+            onClick={() => setViewMode('intelligence')}
+            style={{
+              padding: '6px 12px',
+              borderRadius: 8,
+              border: '1px solid var(--fl-border-subtle)',
+              background:
+                viewMode === 'intelligence' ? 'var(--zen-primary)' : 'var(--zen-surface)',
+              color: viewMode === 'intelligence' ? 'var(--zen-primary-fg)' : 'var(--zen-fg)',
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            AI Intelligence Overview
+          </button>
           <button
             type="button"
             data-test="website-view-studio-btn"
@@ -40,7 +61,7 @@ export function WebsitePage({ websiteId }: { websiteId: string }) {
               cursor: 'pointer',
             }}
           >
-            Studio Templates
+            Dashboard Studio
           </button>
           <button
             type="button"
@@ -57,12 +78,14 @@ export function WebsitePage({ websiteId }: { websiteId: string }) {
               cursor: 'pointer',
             }}
           >
-            Classic Metrics
+            Traffic Overview
           </button>
         </Row>
       )}
 
-      {viewMode === 'studio' && !isShare ? (
+      {viewMode === 'intelligence' && !isShare ? (
+        <IntelligenceOverviewPage websiteId={websiteId} />
+      ) : viewMode === 'studio' && !isShare ? (
         <StudioDashboard fixedWebsiteId={websiteId} />
       ) : (
         <>
